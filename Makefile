@@ -1,0 +1,53 @@
+##
+## EPITECH PROJECT, 2026
+## Makefile
+## File description:
+## compile
+##
+
+CC      = gcc
+CXX     = clang++
+
+CFLAGS   = -Wall -Wextra -Werror -std=c17
+CXXFLAGS = -Wall -Wextra -Werror -std=c++20
+CPPFLAGS = -I./include
+
+SERVER_NAME = zappy_server
+SERVER_SRC  = src/server/main.c
+SERVER_OBJ  = $(SERVER_SRC:.c=.o)
+
+GUI_NAME = zappy_gui
+GUI_SRC  = src/gui/main.cpp
+GUI_OBJ  = $(GUI_SRC:.cpp=.o)
+
+AI_NAME = zappy_ai
+
+all: zappy_server zappy_gui zappy_ai
+
+zappy_server: $(SERVER_OBJ)
+	$(CC) $(SERVER_OBJ) -o $(SERVER_NAME) $(CFLAGS)
+
+zappy_gui: $(GUI_OBJ)
+	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS)
+
+zappy_ai:
+	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
+	@echo '#!/bin/sh' > $(AI_NAME)
+	@echo 'exec python3 $(CURDIR)/src/ai/main.py "$$@"' >> $(AI_NAME)
+	chmod +x $(AI_NAME)
+
+%.o: %.c
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
+
+clean:
+	rm -f $(SERVER_OBJ) $(GUI_OBJ)
+
+fclean: clean
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME)
+
+re: fclean all
+
+.PHONY: all zappy_server zappy_gui zappy_ai clean fclean re
