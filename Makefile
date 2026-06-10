@@ -12,9 +12,13 @@ CFLAGS   = -Wall -Wextra -Werror -std=c17
 CXXFLAGS = -Wall -Wextra -Werror -std=c++20
 CPPFLAGS = -I./include
 
-SERVER_NAME = zappy_server
-SERVER_SRC  = src/server/main.c
-SERVER_OBJ  = $(SERVER_SRC:.c=.o)
+SERVER_NAME	=	zappy_server
+SERVER_SRC	=	src/server/main.cpp 		\
+				src/server/socket.cpp		\
+				src/parsing/parsing.cpp		\
+				src/Utils/help.cpp
+
+SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
 
 GUI_NAME = zappy_gui
 GUI_SRC  = src/gui/main.cpp
@@ -24,8 +28,8 @@ AI_NAME = zappy_ai
 
 all: zappy_server zappy_gui zappy_ai
 
-zappy_server: $(SERVER_OBJ)
-	$(CC) $(SERVER_OBJ) -o $(SERVER_NAME) $(CFLAGS)
+zappy_server:	$(SERVER_OBJ)
+	$(CXX) $(SERVER_OBJ) -o $(SERVER_NAME) $(CXXFLAGS)
 
 zappy_gui: $(GUI_OBJ)
 	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS)
