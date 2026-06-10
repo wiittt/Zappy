@@ -9,6 +9,7 @@ from message import receive_message
 from macros import *
 
 #? Movements
+
 def forward(socket):
     socket.send(b"Forward\n")
     response = receive_message(socket)

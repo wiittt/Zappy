@@ -31,5 +31,4 @@ def receive_message(sock):
     if response.startswith("eject:"):
         handle_eject(response)
         return receive_message(sock)
-
     return response
