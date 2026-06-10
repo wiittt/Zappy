@@ -7,7 +7,7 @@ on:
     branches: [ "dev" ]
 
 env:
-  EXECUTABLES: "zappy_server zappy_ai zappy_graphical"
+  EXECUTABLES: "zappy_server zappy_ai zappy_gui"
 
 jobs:
   build:
