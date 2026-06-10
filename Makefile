@@ -47,7 +47,7 @@ zappy_ai:
 	@echo 'exec python3 $(CURDIR)/src/ai/main.py "$$@"' >> $(AI_NAME)
 	chmod +x $(AI_NAME)
 
-tests:	$(TEST_OBJ)
+test:	$(TEST_OBJ)
 	$(CXX) $(TEST_OBJ) -o $(TEST_NAME) $(CXXFLAGS) -lcriterion	
 
 %.o: %.c
