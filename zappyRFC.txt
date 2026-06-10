@@ -1,0 +1,194 @@
+EPITECH Zappy RFC Protocol
+
+
+///////////\\\\\\\\\\\
+\\\\\\\\\\\///////////
+
+
+Zappy is a network game where several teams confront each other on a tile map
+(Trantor) containing resources. The winning team is the first one where at least
+6 players reach the maximum elevation (level 8).
+
+There are two distinct protocols, both carried over TCP sockets on the port given
+to the server.
+
+    - AI  <-> server : drives one drone (player) through orders.
+    - GUI <-> server : observes the world.
+
+General rules:
+
+    A client that has not completed the connection handshake cannot send game
+    commands.
+    The team name GRAPHIC is reserved: a client announcing GRAPHIC is treated as
+    a graphical client and speaks the GUI protocol, not the AI one.
+    An AI client can only connect if its team still has a free slot (an egg
+    waiting to hatch), otherwise the server refuses the new player.
+    Clients cannot communicate or exchange data outside of the game, everything
+    must pass through the server.
+    Every command and every reply is a character string terminated by a newline
+    "\n". On a bad or unknown command, the server answers "ko" (AI) or "suc"/"sbp"
+    (GUI).
+
+
+///////////\\\\\\\\\\\
+\\\\\\\\\\\///////////
+
+
+Connection Handshake
+
+-> : sent by the client to the server
+<- : sent by the server to the client
+
+            <- WELCOME\n
+            -> TEAM-NAME\n            (a real team name, or GRAPHIC for the GUI)
+            <- CLIENT-NUM\n           (remaining slots for TEAM-NAME, >= 1 to join)
+            <- X Y\n                  (world width X and height Y)
+
+
+///////////\\\\\\\\\\\
+\\\\\\\\\\\///////////
+
+
+AI Protocol : Client to Server commands
+
+The client sends its requests without waiting for them to be done. Up to 10
+requests may be buffered at once, any sent beyond that limit are ignored until
+the buffer drains. The server executes requests in the order received, and a
+command's execution time only blocks the player that issued it.
+
+Execution time is action / f, where f is the reciprocal of the time unit
+(default f = 100). Below are listed the supported commands :
+
+            Forward <CRLF>                   : move up one tile          [7/f]   -> ok
+            Right <CRLF>                     : turn 90 degrees right     [7/f]   -> ok
+            Left <CRLF>                      : turn 90 degrees left      [7/f]   -> ok
+            Look <CRLF>                      : look around               [7/f]   -> [tile0, tile1, ...]
+            Inventory <CRLF>                 : list inventory + life     [1/f]   -> [linemate n, sibur n, ...]
+            Broadcast "<text>" <CRLF>        : broadcast a message       [7/f]   -> ok
+            Connect_nbr <CRLF>               : remaining team slots      [-]     -> value
+            Fork <CRLF>                      : lay an egg (new slot)     [42/f]  -> ok
+            Eject <CRLF>                     : push players off the tile [7/f]   -> ok/ko
+            Take "<object>" <CRLF>           : take an object            [7/f]   -> ok/ko
+            Set "<object>" <CRLF>            : set an object down        [7/f]   -> ok/ko
+            Incantation <CRLF>               : start an elevation ritual [300/f] -> Elevation underway
+                                                                                    Current level: K
+                                                                                    / ko
+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+            <object> is one of : food, linemate, deraumere, sibur, mendiane, phiras, thystame
+
+            Look returns one entry per visible tile, comma-separated, ordered as
+            tile 0 (the player's own tile) outward. Each tile lists its contents
+            (players and objects) separated by spaces; an empty tile is empty.
+                e.g. [player, , , thystame, , food, , , , , thystame, , , , , , ]
+
+            Inventory returns each resource and the remaining life units of the
+            drone.
+                e.g. [food 345, sibur 3, phiras 5, ..., deraumere 0]
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+
+AI Protocol : Asynchronous Server to Client events
+
+These are pushed by the server independently of the client's own commands:
+
+            <- message K, <text>\n          : a broadcast was heard, K is the tile
+                                              direction the sound comes from (0 if
+                                              emitted from the player's own tile).
+            <- eject: K\n                    : the player was ejected, K is the
+                                              direction it was pushed from.
+            <- dead\n                        : the drone ran out of food and died.
+
+
+///////////\\\\\\\\\\\
+\\\\\\\\\\\///////////
+
+
+GUI Protocol : Client to Server requests
+
+The graphical client authenticates with GRAPHIC during the handshake, then
+buffers incoming and outgoing data the same way the server does.
+
+            msz <CRLF>                       : ask for the map size
+            bct X Y <CRLF>                   : ask for the content of one tile
+            mct <CRLF>                       : ask for the content of every tile
+            tna <CRLF>                       : ask for the name of every team
+            ppo "<#n>" <CRLF>                : ask for a player's position
+            plv "<#n>" <CRLF>                : ask for a player's level
+            pin "<#n>" <CRLF>                : ask for a player's inventory
+            sgt <CRLF>                       : ask for the current time unit
+            sst "<T>" <CRLF>                 : set the time unit (f)
+
+
+GUI Protocol : Server to Client responses and events
+
+            <- msz X Y\n                                 : map size
+            <- bct X Y q0 q1 q2 q3 q4 q5 q6\n            : content of a tile
+            <- tna N\n                                   : name of a team (one per team)
+            <- pnw #n X Y O L N\n                        : connection of a new player
+            <- ppo #n X Y O\n                            : player's position
+            <- plv #n L\n                                : player's level
+            <- pin #n X Y q0 q1 q2 q3 q4 q5 q6\n         : player's inventory
+            <- pex #n\n                                  : expulsion
+            <- pbc #n M\n                                : player broadcast
+            <- pic X Y L #n #n ...\n                     : start of an incantation
+            <- pie X Y R\n                               : end of an incantation (R = result)
+            <- pfk #n\n                                  : egg laid by a player
+            <- pdr #n i\n                                : resource i dropped
+            <- pgt #n i\n                                : resource i collected
+            <- pdi #n\n                                  : death of a player
+            <- enw #e #n X Y\n                           : an egg was laid by a player
+            <- ebo #e\n                                  : a player connected for an egg
+            <- edi #e\n                                  : death of an egg
+            <- sgt T\n                                   : current time unit
+            <- sst T\n                                   : time unit modified
+            <- seg N\n                                   : end of game (N = winning team)
+            <- smg M\n                                   : message from the server
+            <- suc\n                                     : unknown command
+            <- sbp\n                                     : bad command parameter
+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+            Optimisation: the server pushes only what changed. A change not caused
+            by a player (e.g. a resource respawn) pushes the single affected tile
+            (bct). Player actions (pgt, pdr, ...) are signalled by their own events
+            so the GUI is never notified twice for the same change.
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+
+///////////\\\\\\\\\\\
+\\\\\\\\\\\///////////
+
+
+Reference : symbols, resources and elevation
+
+Symbols used above:
+
+            X, Y    : horizontal / vertical position (or width / height)
+            #n      : player number              e : egg number
+            O       : orientation 1(N) 2(E) 3(S) 4(W)
+            L       : player or incantation level
+            T       : time unit (frequency f)    N : team name
+            M       : message text               R : incantation result
+            K       : tile direction of a sound / ejection
+            i       : resource number            q0..q6 : per-resource quantities
+
+Resource numbering (used by q0..q6 and the i field):
+
+            q0 food      q1 linemate   q2 deraumere   q3 sibur
+            q4 mendiane  q5 phiras     q6 thystame
+
+Spawn quantity per resource = map_width * map_height * density :
+
+            food 0.5   linemate 0.3   deraumere 0.15   sibur 0.1
+            mendiane 0.1   phiras 0.08   thystame 0.05
+
+Elevation requirements (players of the same level + stones, all on one tile):
+
+            level   players  linemate deraumere sibur mendiane phiras thystame
+            1 -> 2     1         1        0        0       0       0       0
+            2 -> 3     2         1        1        1       0       0       0
+            3 -> 4     2         2        0        1       0       2       0
+            4 -> 5     4         1        1        2       0       1       0
+            5 -> 6     4         1        2        1       3       0       0
+            6 -> 7     6         1        2        3       0       1       0
+            7 -> 8     6         2        2        2       2       2       1
