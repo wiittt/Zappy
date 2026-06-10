@@ -28,7 +28,7 @@ def parsing(argv):
         if i + 1 >= nb_args:
             break
         if argv[i] == "-p":
-            port = argv[i + 1]
+            port = int(argv[i + 1])
         if argv[i] == "-n":
             name = argv[i + 1]
         if argv[i] == "-h":
