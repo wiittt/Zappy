@@ -1,0 +1,33 @@
+name: Compilation check
+
+on:
+  push:
+    branches: [ "dev" ]
+  pull_request:
+    branches: [ "dev" ]
+
+env:
+  EXECUTABLES: "zappy_server zappy_ai zappy_graphical"
+
+jobs:
+  build:
+    runs-on: self-hosted
+    container:
+      image: epitechcontent/epitest-docker:latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+    - name: Test compilation
+      run: |
+        timeout 2m make
+    - name: Clean compilation
+      run: make clean
+    - name: Loop for executable
+      run: |
+        for exec in $EXECUTABLES; do
+          if [ ! -x "$exec" ]; then
+            exit 1
+          fi
+        done
