@@ -28,10 +28,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-"""     my_socket = connect_to_server("localhost", PORT)
-
-    welcome = my_socket.recv(MSG_SIZE).decode("utf-8")
-    print(f"Received: {welcome}")
-    response = my_socket.recv(MSG_SIZE).decode("utf-8")
-    print(f"Received: {response}") """
