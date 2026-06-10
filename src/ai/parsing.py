@@ -28,13 +28,14 @@ def parsing(argv):
         if i + 1 >= nb_args:
             break
         if argv[i] == "-p":
+            if not argv[i + 1].isnumeric():
+                return None
             port = int(argv[i + 1])
         if argv[i] == "-n":
             name = argv[i + 1]
         if argv[i] == "-h":
             machine = argv[i + 1]
-    if (port is None or not port.isnumeric()) or \
-        machine is None or name is None:
+    if port is None or machine is None or name is None:
         return None
 
     return Parsing_t(port, name, machine)
