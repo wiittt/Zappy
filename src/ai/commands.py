@@ -37,7 +37,7 @@ def inventory(socket):
     return inv
 
 def broadcast_text(socket, text):
-    socket.send(b"Broadcast " + text.encode() + b"\n")
+    socket.send(b"Broadcast \"" + text.encode() + b"\"\n")
     response = receive_message(socket)
     return response
 
@@ -61,12 +61,12 @@ def eject_player_from_this_tile(socket):
 #? Interact
 
 def take_object(socket, obj):
-    socket.send(b"Take " + obj.encode() + b"\n")
+    socket.send(b"Take \"" + obj.encode() + b"\"\n")
     response = receive_message(socket)
     return response
 
 def set_object_down(socket, obj):
-    socket.send(b"Set " + obj.encode() + b"\n")
+    socket.send(b"Set \"" + obj.encode() + b"\"\n")
     response = receive_message(socket)
     return response
 
