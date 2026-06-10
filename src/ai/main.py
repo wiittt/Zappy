@@ -5,26 +5,29 @@
 ## the main
 ##
 
-import socket
 import sys
-from parsing import *
-from macros import *
+import socket
 
-def connect_to_server(host, port):
-    my_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    my_socket.connect((host, port)) 
-    return my_socket
+from macros import *
+from parsing import *
+from connection import *
+from zappy_map import *
+
+def game_loop(zappy_map, client_socket):
+    return SUCCESS
 
 def main():
     parse = parsing(sys.argv)
     if parse is None:
         print_help()
         return ERROR_ARG
-
-    print(f"Port: {parse.port}")
-    print(f"Name: {parse.name}")
-    print(f"Machine: {parse.machine}")
-    return SUCCESS
+    client_socket = handle_connection(parse.port, parse.name, parse.machine)
+    if client_socket == CONNECTION_ERROR:
+        return CONNECTION_ERROR
+    zappy_map = init_map(client_socket)
+    if zappy_map == CONNECTION_ERROR:
+        return MAP_ERROR
+    return game_loop(zappy_map, client_socket)
 
 if __name__ == "__main__":
     sys.exit(main())
