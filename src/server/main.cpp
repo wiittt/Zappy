@@ -19,6 +19,5 @@ int main(const int ac, char *const *av)
     Server server = Server::parsingServer(ac, av);
     if (server.getPort() == 0)
         return 84;
-    std::cout << "Server is running on port " << server.getPort() << " with a map of " << server.getWidth() << "x" << server.getHeight() << " and " << server.getTeamNames().size() << " teams." << std::endl;
-    return 0;
+    return server.startServer();
 }

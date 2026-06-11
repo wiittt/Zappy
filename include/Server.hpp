@@ -10,6 +10,14 @@
 
 #include <vector>
 #include <string>
+#include "Socket.hpp"
+#include "Client.hpp"
+#include <unordered_map>
+#include <Player.hpp>
+#include <GraphicClient.hpp>
+#include <functional>
+#include <Team.hpp>
+#include <poll.h>
 
 class Server {
     public:
@@ -19,19 +27,41 @@ class Server {
         ~Server() = default;
 
         static Server parsingServer(const int ac, char *const *av);
+    
+        // Server Handling
+        int startServer();
+        void setupPoll();
+        void pollLoop();
+        void checkActivity();
+        void acceptNewClient();
+        void handleClientData(size_t index);
+        void dispatchCommand(int fd, const std::string &inputUser);
+        void removeClient(int fd);
+        void registerGuiCommands();
+        void registerPlayerCommands();
+        std::vector<std::string> parseCommand(const std::string &inputUser, std::string &cmd);
+        void setPlayerTeamAndInit(std::string teamName, int fd);
+        void help(int fd)
+        {
+            _clients[fd].getSocket().write("This is a help command brochacho\n");
+        };
 
+        // Setters
         void setPort(int port) { _port = port; }
         void setWidth(int width) { _width = width; }
         void setHeight(int height) { _height = height; }
         void setTeamNames(char const *teamName) { if (teamName) _teamNames.push_back(std::string(teamName)); }
         void setClientsNb(int clientsNb) { _clientsNb = clientsNb; }
         void setFreq(int freq) { _freq = freq; }
+        
+        // Getters
         int getPort(void) const { return _port; }
         int getWidth(void) const { return _width; }
         int getHeight(void) const { return _height; }
         const std::vector<std::string> &getTeamNames(void) const { return _teamNames; }
         int getClientsNb(void) const { return _clientsNb; }
         int getFreq(void) const { return _freq; }
+
     private:
         int _port;
         int _width;
@@ -39,6 +69,15 @@ class Server {
         std::vector<std::string> _teamNames;
         int _clientsNb;
         int _freq;
+        bool _running;
+        server::Socket _serverSocket;
+        std::vector<struct pollfd> _pollFds;
+        std::unordered_map<std::string, zappy::Team> _teams;
+        std::unordered_map<int, server::Client> _clients;
+        std::unordered_map<int, zappy::Player> _players;
+        std::unordered_map<int, zappy::GraphicClient> _graphicClients;
+        std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
+        std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
 };
 
 #endif /* !SERVER_HPP_ */
