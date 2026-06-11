@@ -58,22 +58,7 @@ class Player {
         void addThystame(int thystame) {_thystame += thystame;}
 
         // Utils
-        void processAction() {
-            if (_currentAction.empty() || _actionduration <= 0)
-                return;
-            if (_inActionTimer > 0) {
-                _inActionTimer -= _actionduration;
-                if (_inActionTimer <= 0) {
-                    _inActionTimer = 0;
-                    _currentAction.clear();
-                    _actionduration = 0;
-                }
-                return;
-            }
-            _currentAction.clear();
-            _actionduration = 0;
-            _inActionTimer = 0;
-        }
+        void processAction();
 
     private:
         size_t _level;

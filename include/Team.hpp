@@ -29,12 +29,7 @@ class Team {
         void addCurrentPlayers(int currentPlayers) {_currentPlayers += currentPlayers;}
 
         // Substract
-        void subCurrentPlayers(int currentPlayers)
-        {
-            _currentPlayers -= currentPlayers;
-            if (_currentPlayers < 0)
-                _currentPlayers = 0;
-        }
+        void subCurrentPlayers(int currentPlayers);
 
     private:
         std::string _name;

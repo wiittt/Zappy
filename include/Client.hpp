@@ -10,6 +10,7 @@
 #include <string>
 #include "Socket.hpp"
 #include <deque>
+#include <vector>
 
 namespace server {
 class Client {
@@ -18,23 +19,19 @@ class Client {
         Client(const std::string &team, int fd) : _team(team), _fd(fd) {};
         ~Client() = default;
 
+        // Getters
         const std::string &getClientTeam() const { return _team;}
         std::deque<std::vector<std::string>> &getCmdBuffer() {return _cmdBuffer;}
         int getFd() const {return _fd;}
-
-
-        void setClientTeam(const std::string &team) { _team = team;}
         server::Socket &getSocket() { return _socket; }
-        
+
+        // Setters
+        void setClientTeam(const std::string &team) { _team = team;}
         void setSocket(server::Socket &socket) { _socket = std::move(socket); }
         void setfd(int fd) {_fd = fd;}
 
-        void addToBuffer(std::vector<std::string> &cmdVec)
-        {
-            if (_cmdBuffer.size() >= 10)
-                return;
-            _cmdBuffer.push_back(cmdVec);
-        }
+        // Utils
+        void addToBuffer(std::vector<std::string> &cmdVec);
 
     private:
         std::string _team;
