@@ -21,10 +21,14 @@
 
 class Server {
     public:
-        Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq): 
-            _port(port), _width(width), _height(height), _teamNames(teamNames), _clientsNb(clientsNb), _freq(freq) {};
-        Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(100) {};
-        ~Server() = default;
+        Server();
+        Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq);
+        ~Server();
+
+        // Le constructeur de copie est implicitement supprimé car "server::Socket" n'est pas copiable (dans le parsing du server).
+        // Donc on autorise explicitement le déplacement pour pouvoir retourner l'instance de Server par valeur (donc tout son contenu avec).
+        Server(Server &&) noexcept = default;
+        Server &operator=(Server &&) noexcept = default;
 
         static Server parsingServer(const int ac, char *const *av);
     
