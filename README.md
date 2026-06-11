@@ -54,9 +54,10 @@ The AI is coded in **Python** and has the task to handle the behavior of the cli
 ### Prerequisites
 
 Python 3 must be installed on your machine:
-\```bash
+
+```bash
 python3 --version  # should be 3.x
-\```
+```
 
 ### Starting the AI
 
