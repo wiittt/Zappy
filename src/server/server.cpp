@@ -76,9 +76,8 @@ void Server::acceptNewClient()
     if (fd >= 0) {
         struct pollfd pfd = {fd, POLLIN, 0};
         _pollFds.push_back(pfd);
-        server::Client newClient("None");
-        newClient.setSocket(newClientSocket);
-        _clients.emplace(fd, newClient);
+        _clients.try_emplace(fd, "None");
+        _clients[fd].setSocket(newClientSocket);
         _clients[fd].getSocket().write("WELCOME\n");
     }
 }
@@ -87,12 +86,11 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
 {
     // If the client is GUI
     if (teamName == "GRAPHIC") {
-         _clients[fd].getSocket().write(1 + "\n");
+         _clients[fd].getSocket().write(std::to_string(1) + "\n");
         _clients[fd].setClientTeam(teamName);
-        zappy::GraphicClient newGui;
-        _graphicClients.emplace(fd, newGui);
-        std::string mapSize = _width + " ";
-        mapSize += _height + "\n";
+        _graphicClients.try_emplace(fd);
+        std::string mapSize = std::to_string(_width) + " ";
+        mapSize += std::to_string(_height) + "\n";
         _clients[fd].getSocket().write(mapSize);
         return;
     }
@@ -100,13 +98,12 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
     for (auto &it : _teamNames) {
         if (it == teamName) {
             int slotsFree = _teams[teamName].getMaxPlayers() - _teams[teamName].getCurrentPlayers();
-            _clients[fd].getSocket().write(slotsFree + "\n");
+            _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
             if (slotsFree >=1) {
-                zappy::Player newPlayer(0, 0, teamName);                                        // A changer en position des oeufs
-                _players.emplace(fd, newPlayer);
+                _players.try_emplace(fd, 0, 0, teamName);
                 _clients[fd].setClientTeam(teamName);
-                std::string mapSize = _width + " ";
-                mapSize += _height + "\n";
+                std::string mapSize = std::to_string(_width) + " ";
+                mapSize += std::to_string(_height) + "\n";
                 _clients[fd].getSocket().write(mapSize);
                 _teams[teamName].addCurrentPlayers(1);
                 return;
