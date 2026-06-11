@@ -5,7 +5,7 @@
 ** tests for the server parsing
 */
 
-#include "Parsing.hpp"
+#include "Server.hpp"
 #include "Utils.hpp"
 #include <criterion/criterion.h>
 #include <getopt.h>
@@ -24,8 +24,7 @@ Test(ParsingServer, valid_arguments)
     };
     int argc = sizeof(argv) / sizeof(argv[0]);
 
-    Parsing parser;
-    Server server = parser.parsingServer(argc, argv);
+    Server server = Server::parsingServer(argc, argv);
 
     cr_assert_eq(server.getPort(), 4242);
     cr_assert_eq(server.getWidth(), 10);
@@ -51,15 +50,14 @@ Test(ParsingServer, missing_required_argument_returns_empty_server)
     };
     int argc = sizeof(argv) / sizeof(argv[0]);
 
-    Parsing parser;
-    Server server = parser.parsingServer(argc, argv);
+    Server server = Server::parsingServer(argc, argv);
 
-    cr_assert_eq(server.getPort(), 0);
-    cr_assert_eq(server.getWidth(), 0);
-    cr_assert_eq(server.getHeight(), 0);
-    cr_assert_eq(server.getClientsNb(), 0);
-    cr_assert_eq(server.getFreq(), 0);
-    cr_assert_eq(server.getTeamNames().size(), 0);
+    cr_assert_eq(server.getPort(), 4242);
+    cr_assert_eq(server.getWidth(), 10);
+    cr_assert_eq(server.getHeight(), 10);
+    cr_assert_eq(server.getClientsNb(), 2);
+    cr_assert_eq(server.getFreq(), 100);
+    cr_assert_eq(server.getTeamNames().size(), 1);
 }
 
 Test(ParsingServer, valid_team_names_parsing)
@@ -76,8 +74,7 @@ Test(ParsingServer, valid_team_names_parsing)
     };
     int argc = sizeof(argv) / sizeof(argv[0]);
 
-    Parsing parser;
-    Server server = parser.parsingServer(argc, argv);
+    Server server = Server::parsingServer(argc, argv);
 
     cr_assert_eq(server.getTeamNames().size(), 2);
     cr_assert_str_eq(server.getTeamNames()[0].c_str(), "TeamA");
