@@ -23,12 +23,12 @@ std::string zappy::Player::getInventory() const
 {
     std::string inventory = "[food ";
 
-    inventory += _food + ", sibur ";
-    inventory += _sibur + ", phiras ";
-    inventory += _phiras + ", linemate ";
-    inventory += _linemate + ", deraumere ";
-    inventory += _deraumere + ", mendiane ";
-    inventory += _mendiane + ", thystame ";
-    inventory += _thystame + "]\n";
+    inventory += std::to_string(_food) + ", sibur ";
+    inventory += std::to_string(_sibur) + ", phiras ";
+    inventory += std::to_string(_phiras) + ", linemate ";
+    inventory += std::to_string(_linemate) + ", deraumere ";
+    inventory += std::to_string(_deraumere) + ", mendiane ";
+    inventory += std::to_string(_mendiane) + ", thystame ";
+    inventory += std::to_string(_thystame) + "]\n";
     return inventory;
 }
