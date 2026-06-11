@@ -21,10 +21,13 @@
 
 class Server {
     public:
-        Server();
-        Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq);
-        ~Server();
+        Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq): 
+            _port(port), _width(width), _height(height), _teamNames(teamNames), _clientsNb(clientsNb), _freq(freq) {};
+        Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(100) {};
+        ~Server() = default;
 
+        static Server parsingServer(const int ac, char *const *av);
+    
         // Server Handling
         int startServer();
         void setupPoll();
@@ -47,7 +50,7 @@ class Server {
         void setPort(int port) { _port = port; }
         void setWidth(int width) { _width = width; }
         void setHeight(int height) { _height = height; }
-        void setTeamNames(char const *teamName) { _teamNames.push_back(std::string(teamName)); }
+        void setTeamNames(char const *teamName) { if (teamName) _teamNames.push_back(std::string(teamName)); }
         void setClientsNb(int clientsNb) { _clientsNb = clientsNb; }
         void setFreq(int freq) { _freq = freq; }
         
@@ -75,9 +78,6 @@ class Server {
         std::unordered_map<int, zappy::GraphicClient> _graphicClients;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
-
-
-        
 };
 
 #endif /* !SERVER_HPP_ */

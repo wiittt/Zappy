@@ -15,10 +15,10 @@ class map_t:
         self.map_X = map_X
         self.map_Y = map_Y
 
-def init_map(client_socket):
-    full_map = receive_message(client_socket)
+def init_map(client_socket) -> map_t:
+    full_map: str = receive_message(client_socket)
 
-    parts = full_map.split()
+    parts: tuple = full_map.split()
     if len(parts) != 2 or not parts[0].isnumeric() or not parts[1].isnumeric():
         return CONNECTION_ERROR
     return map_t(int(parts[0]), int(parts[1]))

@@ -17,10 +17,10 @@ def print_help():
     print("USAGE: ./zappy_ai -p port -n name -h machine")
 
 def parsing(argv):
-    port = None
-    name = None
-    machine = None
-    nb_args = len(argv)
+    port: int | None = None
+    name: str = None
+    machine: str = None
+    nb_args: int = len(argv)
 
     if nb_args != 7:
         return None

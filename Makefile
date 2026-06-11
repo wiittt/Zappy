@@ -12,20 +12,55 @@ CFLAGS   = -Wall -Wextra -Werror -std=c17
 CXXFLAGS = -Wall -Wextra -Werror -std=c++20
 CPPFLAGS = -I./include
 
+## SERVER COMPILATION
+
 SERVER_NAME	=	zappy_server
 SERVER_SRC	=	src/server/main.cpp 		\
-				src/server/socket.cpp		\
-				src/server/server.cpp 		\
+      			src/server/socket.cpp		\
+			    src/server/server.cpp 		\
 				src/server/Player.cpp 		\
+				src/server/parsing.cpp		\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
 
+## GUI COMPILATION
+
 GUI_NAME = zappy_gui
-GUI_SRC  = src/gui/main.cpp
+GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+GUI_SRC  = src/gui/main.cpp 						\
+           src/gui/Application.cpp 					\
+           src/gui/core/Core.cpp 					\
+           src/gui/network/NetworkClient.cpp 		\
+           src/gui/protocol/ProtocolManager.cpp 	\
+           src/gui/graphics/RaylibRenderer.cpp
+
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 
+## AI COMPILATION
+
 AI_NAME = zappy_ai
+
+## TESTS GUI
+
+GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
+                src/gui/tests/test_ProtocolManager.cpp \
+                src/gui/Application.cpp \
+                src/gui/core/Core.cpp \
+                src/gui/network/NetworkClient.cpp \
+                src/gui/protocol/ProtocolManager.cpp \
+                src/gui/graphics/RaylibRenderer.cpp
+
+## TESTS SERVER
+
+TEST_SERVER_NAME	=	tests/ParsingServer/tests
+TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
+					src/server/parsing.cpp		\
+					src/Utils/help.cpp
+
+TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)
+
+## RULES
 
 all: zappy_server zappy_gui zappy_ai
 
@@ -33,13 +68,21 @@ zappy_server:	$(SERVER_OBJ)
 	$(CXX) $(SERVER_OBJ) -o $(SERVER_NAME) $(CXXFLAGS)
 
 zappy_gui: $(GUI_OBJ)
-	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS)
+	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS) $(GUI_LIBS)
 
 zappy_ai:
 	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
 	@echo '#!/bin/sh' > $(AI_NAME)
 	@echo 'exec python3 $(CURDIR)/src/ai/main.py "$$@"' >> $(AI_NAME)
 	chmod +x $(AI_NAME)
+
+test_server:	$(TEST_SERVER_OBJ)
+	$(CXX) $(TEST_SERVER_OBJ) -o $(TEST_SERVER_NAME) $(CXXFLAGS) -lcriterion
+	./$(TEST_SERVER_NAME)
+
+tests_gui:
+	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
+	./unit_tests_gui
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
@@ -48,11 +91,13 @@ zappy_ai:
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(SERVER_OBJ) $(GUI_OBJ)
+	rm -f $(SERVER_OBJ) $(GUI_OBJ) $(TEST_SERVER_OBJ)
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME)
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(TEST_SERVER_NAME) unit_tests_gui
+	rm -f $(SERVER_OBJ) $(GUI_OBJ)
+	rm -f *.gcno *.gcda
 
 re: fclean all
 
-.PHONY: all zappy_server zappy_gui zappy_ai clean fclean re
+.PHONY: all zappy_server zappy_gui zappy_ai tests_gui clean fclean re
