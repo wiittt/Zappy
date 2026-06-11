@@ -41,6 +41,13 @@ GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
 
 AI_NAME = zappy_ai
 
+TEST_NAME	=	tests/ParsingServer/tests
+TEST_SRC	=	tests/ParsingServer/tests.cpp \
+				src/parsing/parsing.cpp		\
+				src/Utils/help.cpp
+
+TEST_OBJ	=	$(TEST_SRC:.cpp=.o)
+
 all: zappy_server zappy_gui zappy_ai
 
 zappy_server:	$(SERVER_OBJ)
@@ -55,6 +62,9 @@ zappy_ai:
 	@echo 'exec python3 $(CURDIR)/src/ai/main.py "$$@"' >> $(AI_NAME)
 	chmod +x $(AI_NAME)
 
+test:	$(TEST_OBJ)
+	$(CXX) $(TEST_OBJ) -o $(TEST_NAME) $(CXXFLAGS) -lcriterion
+
 tests_gui:
 	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
 	./unit_tests_gui
@@ -66,11 +76,12 @@ tests_gui:
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(SERVER_OBJ) $(GUI_OBJ)
-	rm -f *.gcno *.gcda
+	rm -f $(SERVER_OBJ) $(GUI_OBJ) $(TEST_OBJ)
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) unit_tests_gui
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(TEST_NAME) unit_tests_gui
+	rm -f $(SERVER_OBJ) $(GUI_OBJ)
+	rm -f *.gcno *.gcda
 
 re: fclean all
 

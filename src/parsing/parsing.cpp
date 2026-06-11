@@ -37,7 +37,7 @@ Server Parsing::parsingServer(const int ac, char *const *av)
             case 'n': {
                 optind--; 
                 while (optind < ac && av[optind][0] != '-') {
-                    server.setTeamNames(av[opt]);
+                    server.setTeamNames(av[optind]);
                     optind++;
                 }
                 break;
