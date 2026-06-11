@@ -13,11 +13,14 @@ from parsing import *
 from connection import *
 from zappy_map import *
 
-def game_loop(zappy_map, client_socket):
+def game_loop(zappy_map, client_socket) -> int:
     return SUCCESS
 
-def main():
-    parse = parsing(sys.argv)
+def main() -> int:
+    zappy_map: map_t | None = None
+    client_socket: socket.socket | None = None
+    parse: Parsing_t = parsing(sys.argv)
+
     if parse is None:
         print_help()
         return ERROR_ARG

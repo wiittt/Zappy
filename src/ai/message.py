@@ -19,7 +19,7 @@ def handle_eject(response):
     direction = parts[1] if len(parts) > 1 else "unknown"
     print(f"Ejected from direction {direction}")
 
-def receive_message(sock):
+def receive_message(sock) -> str:
     response = sock.recv(MSG_SIZE).decode("utf-8").strip()
 
     if response == "dead":

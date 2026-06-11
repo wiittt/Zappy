@@ -10,68 +10,68 @@ from macros import *
 
 #? Movements
 
-def forward(socket):
+def forward(socket) -> str:
     socket.send(b"Forward\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
-def right(socket):
+def right(socket) -> str:
     socket.send(b"Right\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
-def left(socket):
+def left(socket) -> str:
     socket.send(b"Left\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
 #? Actions
 
-def look_arround(socket):
+def look_arround(socket) -> str:
     socket.send(b"Look\n")
     tiles = receive_message(socket)
     return tiles
 
-def inventory(socket):
+def inventory(socket) -> str:
     socket.send(b"Inventory\n")
-    inv = receive_message(socket)
+    inv: str = receive_message(socket)
     return inv
 
-def broadcast_text(socket, text):
+def broadcast_text(socket, text) -> str:
     socket.send(b"Broadcast \"" + text.encode() + b"\"\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
 #? Infos
 
-def number_if_teams_unused_slots(socket):
+def number_if_teams_unused_slots(socket) -> int:
     socket.send(b"Connect_nbr\n")
-    nb_teams = receive_message(socket)
-    return nb_teams
+    nb_teams: str = receive_message(socket)
+    return int(nb_teams)
 
-def fork_a_player(socket):
+def fork_a_player(socket) -> str:
     socket.send(b"Fork\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
-def eject_player_from_this_tile(socket):
+def eject_player_from_this_tile(socket) -> str:
     socket.send(b"Eject\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
 #? Interact
 
-def take_object(socket, obj):
+def take_object(socket, obj) -> str:
     socket.send(b"Take \"" + obj.encode() + b"\"\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
-def set_object_down(socket, obj):
+def set_object_down(socket, obj) -> str:
     socket.send(b"Set \"" + obj.encode() + b"\"\n")
-    response = receive_message(socket)
+    response: str = receive_message(socket)
     return response
 
-def start_incantation(socket):
+def start_incantation(socket) -> str:
     socket.send(b"Incantation\n")
-    incantation = receive_message(socket)
+    incantation: str = receive_message(socket)
     return incantation

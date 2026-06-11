@@ -10,7 +10,7 @@ from macros import *
 
 from message import receive_message
 
-def connect_to_server(host, port):
+def connect_to_server(host, port) -> socket.socket | int:
     try:
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client_socket.connect((host, port))
@@ -20,18 +20,18 @@ def connect_to_server(host, port):
     except OSError as e:
         print(f"Connection failed: {e}")
         return CONNECTION_ERROR
-    response = receive_message(client_socket)
+    response: str = receive_message(client_socket)
     if response != "WELCOME":
         return CONNECTION_ERROR
     return client_socket
 
-def handle_connection(port, team_name, host):
+def handle_connection(port, team_name, host) -> socket.socket | int:
     try:
         client_socket = connect_to_server(host, port)
         if client_socket == CONNECTION_ERROR:
             return CONNECTION_ERROR
         client_socket.send(team_name.encode() + b"\n")
-        client_num = receive_message(client_socket)
+        client_num: str = receive_message(client_socket)
         if not client_num.isnumeric() or int(client_num) == 0:
             return CONNECTION_ERROR
         return client_socket
