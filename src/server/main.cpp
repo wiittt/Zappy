@@ -19,5 +19,5 @@ int main(const int ac, char *const *av)
     Server server = parsing.parsingServer(ac, av);
     if (server.getPort() == 0)
         return 84;
-    return 0;
+    return server.startServer();
 }
