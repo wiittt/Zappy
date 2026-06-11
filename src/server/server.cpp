@@ -9,6 +9,7 @@
 #include <algorithm>
 #include "Server.hpp"
 #include "poll.h"
+#include <sstream>
 
 Server::Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq): 
     _port(port), _width(width), _height(height), _teamNames(teamNames), _clientsNb(clientsNb), _freq(freq)
@@ -35,6 +36,7 @@ int Server::startServer()
     setupPoll();
     while (_running) {
         pollLoop();
+
     }
     return 0;
 }
@@ -115,26 +117,25 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
 
 void Server::dispatchCommand(int fd, const std::string &inputUser)
 {
-    std::string cmdName;
-    std::vector<std::string> args = parseCommand(inputUser, cmdName);
+    std::vector<std::string> cmdVec = parseCommand(inputUser);
     
     if (_clients[fd].getClientTeam() == "None") {
-        setPlayerTeamAndInit(cmdName, fd);
+        setPlayerTeamAndInit(cmdVec[0], fd);
         return;
     } else if (_clients[fd].getClientTeam() == "GRAPHIC") {
-        auto it = _graphicCommands.find(cmdName);
+        auto it = _graphicCommands.find(cmdVec[0]);
         if (it != _graphicCommands.end()) {
-            it->second(fd, args);
+            _clients[fd].addToBuffer(cmdVec);
             return;
         }
         _clients[fd].getSocket().write("suc\n");
     } else {
-        auto it = _playerCommands.find(cmdName);
+        auto it = _playerCommands.find(cmdVec[0]);
         if (it != _playerCommands.end()) {
-            it->second(fd, args);
+            _clients[fd].addToBuffer(cmdVec);
             return;
         }
-        _clients[fd].getSocket().write("ko : unknown command \"" + cmdName
+        _clients[fd].getSocket().write("ko : unknown command \"" + cmdVec[0]
         + "\"\r\n");
     }
 }
@@ -196,30 +197,13 @@ void Server::registerPlayerCommands()
     };
 }
 
-std::vector<std::string> Server::parseCommand(const std::string &inputUser,
-    std::string &cmd)
+std::vector<std::string> Server::parseCommand(const std::string &inputUser)
 {
-    std::vector<std::string> args;
-    size_t pos = inputUser.find(' ');
-    size_t i = 0;
+    std::stringstream ss(inputUser);
+    std::string word;
+    std::vector<std::string> cmdVec;
 
-    if (pos == std::string::npos) {
-        cmd = inputUser;
-        i = inputUser.size();
-    } else {
-        cmd = inputUser.substr(0, pos);
-        i = pos;
-    }
-    while (i < inputUser.size()) {
-        i = inputUser.find('"', i);
-        if (i == std::string::npos)
-            break;
-        i++;
-        size_t end = inputUser.find('"', i);
-        if (end == std::string::npos)
-            break;
-        args.push_back(inputUser.substr(i, end - i));
-        i = end + 1;
-    }
-    return args;
+    while (ss >> word)
+        cmdVec.push_back(word);
+    return cmdVec;
 }
