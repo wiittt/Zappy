@@ -46,3 +46,29 @@ To launch the graphical client and connect to the server:
 
 - `-p port`: Network port on which the server is listening.
 - `-h machine`: (Optional) The server host. Default is `127.0.0.1`.
+
+## Artificial Intelligence (AI)
+
+The AI is coded in **Python** and has the task to handle the behavior of the client during the game.
+
+### Prerequisites
+
+Python 3 must be installed on your machine:
+\```bash
+python3 --version  # should be 3.x
+\```
+
+### Starting the AI
+
+To start the AI, you will need to first launch the server. (see server part)
+Once the server started, you will need to provide the required arguments defined below:
+
+```bash
+./zappy_ai -p port -n name -h machine
+```
+
+*(Note: Run `make zappy_ai` to generate the executable wrapper, or `make` for all binaries.)*
+
+- `-p port`: Network port on which the server is listening.
+- `-n name`: Name of the team to join.
+- `-h machine`: (Optional) The server host. Default is `localhost`.
