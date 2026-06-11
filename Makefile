@@ -17,7 +17,14 @@ SERVER_SRC  = src/server/main.c
 SERVER_OBJ  = $(SERVER_SRC:.c=.o)
 
 GUI_NAME = zappy_gui
-GUI_SRC  = src/gui/main.cpp
+GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+GUI_SRC  = src/gui/main.cpp 						\
+           src/gui/Application.cpp 					\
+           src/gui/core/Core.cpp 					\
+           src/gui/network/NetworkClient.cpp 		\
+           src/gui/protocol/ProtocolManager.cpp 	\
+           src/gui/graphics/RaylibRenderer.cpp		\
+
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 
 AI_NAME = zappy_ai
@@ -28,7 +35,7 @@ zappy_server: $(SERVER_OBJ)
 	$(CC) $(SERVER_OBJ) -o $(SERVER_NAME) $(CFLAGS)
 
 zappy_gui: $(GUI_OBJ)
-	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS)
+	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS) $(GUI_LIBS)
 
 zappy_ai:
 	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
