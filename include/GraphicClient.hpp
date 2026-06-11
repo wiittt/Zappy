@@ -11,11 +11,11 @@
 namespace zappy {
 class GraphicClient {
     public:
-        GraphicClient();
-        ~GraphicClient();
+        GraphicClient() = default;
+        ~GraphicClient() = default;
 
     private:
-        
+
 };
 }
 
