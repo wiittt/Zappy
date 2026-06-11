@@ -15,7 +15,8 @@ CPPFLAGS = -I./include
 SERVER_NAME	=	zappy_server
 SERVER_SRC	=	src/server/main.cpp 		\
 				src/server/socket.cpp		\
-				src/parsing/parsing.cpp		\
+				src/server/server.cpp 		\
+				src/server/Player.cpp 		\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
