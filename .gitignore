@@ -3,6 +3,9 @@ zappy_gui
 zappy_ai
 compile_commands.json
 *.o
+*.gcno
+*.gcda
+unit_tests_gui
 .cache
 .vscode
 *.so

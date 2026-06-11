@@ -23,9 +23,17 @@ GUI_SRC  = src/gui/main.cpp 						\
            src/gui/core/Core.cpp 					\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
-           src/gui/graphics/RaylibRenderer.cpp		\
+           src/gui/graphics/RaylibRenderer.cpp
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
+
+GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
+                src/gui/tests/test_ProtocolManager.cpp \
+                src/gui/Application.cpp \
+                src/gui/core/Core.cpp \
+                src/gui/network/NetworkClient.cpp \
+                src/gui/protocol/ProtocolManager.cpp \
+                src/gui/graphics/RaylibRenderer.cpp
 
 AI_NAME = zappy_ai
 
@@ -43,6 +51,10 @@ zappy_ai:
 	@echo 'exec python3 $(CURDIR)/src/ai/main.py "$$@"' >> $(AI_NAME)
 	chmod +x $(AI_NAME)
 
+tests_gui:
+	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
+	./unit_tests_gui
+
 %.o: %.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
@@ -51,10 +63,11 @@ zappy_ai:
 
 clean:
 	rm -f $(SERVER_OBJ) $(GUI_OBJ)
+	rm -f *.gcno *.gcda
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME)
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) unit_tests_gui
 
 re: fclean all
 
-.PHONY: all zappy_server zappy_gui zappy_ai clean fclean re
+.PHONY: all zappy_server zappy_gui zappy_ai tests_gui clean fclean re
