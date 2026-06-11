@@ -15,11 +15,13 @@ CPPFLAGS = -I./include
 ## SERVER COMPILATION
 
 SERVER_NAME	=	zappy_server
-SERVER_SRC	=	src/server/main.cpp 		\
-      			src/server/socket.cpp		\
-			    src/server/server.cpp 		\
-				src/server/Player.cpp 		\
-				src/server/parsing.cpp		\
+SERVER_SRC	=	src/server/main.cpp 				\
+      			src/server/socket.cpp				\
+			    src/server/server.cpp 				\
+				src/server/Player.cpp 				\
+				src/server/parsing.cpp				\
+				src/server/serverConnections.cpp	\
+				src/server/serverCommands.cpp		\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
