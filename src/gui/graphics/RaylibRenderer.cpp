@@ -42,17 +42,44 @@ Vector2 RaylibRenderer::cartesianToIsometric(int x, int y)
     };
 }
 
+static void DrawIsometricTile(Vector2 center, float width, float height, Color color)
+{
+    Vector2 top = { center.x, center.y - height / 2.0f };
+    Vector2 right = { center.x + width / 2.0f, center.y };
+    Vector2 bottom = { center.x, center.y + height / 2.0f };
+    Vector2 left = { center.x - width / 2.0f, center.y };
+
+    DrawTriangle(top, left, bottom, color);
+    DrawTriangle(top, bottom, right, color);
+
+    // bordures de la case
+    DrawLineEx(top, right, 1.5f, DARKGRAY);
+    DrawLineEx(right, bottom, 1.5f, DARKGRAY);
+    DrawLineEx(bottom, left, 1.5f, DARKGRAY);
+    DrawLineEx(left, top, 1.5f, DARKGRAY);
+}
+
 void RaylibRenderer::draw(const data::GameState& gameState)
 {
     BeginDrawing();
-    ClearBackground(RAYWHITE);
+    ClearBackground(Color{30, 30, 40, 255}); // sombre
     
+    float offsetX = 400.0f;
+    float offsetY = 150.0f;
+
     for (int y = 0; y < gameState.mapHeight; ++y) {
         for (int x = 0; x < gameState.mapWidth; ++x) {
             Vector2 iso = cartesianToIsometric(x, y);
-            DrawRectangleLines(400 + iso.x, 100 + iso.y, 32, 16, BLACK);
+            Vector2 tileCenter = { offsetX + iso.x, offsetY + iso.y };
+            
+            Color tileColor = ((x + y) % 2 == 0) 
+                ? Color{100, 180, 100, 255}   // Vert clair
+                : Color{80, 150, 80, 255};    // Vert foncé
+            
+            DrawIsometricTile(tileCenter, 64.0f, 32.0f, tileColor);
         }
     }
+    
     EndDrawing();
 }
 

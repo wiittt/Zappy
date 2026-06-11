@@ -1,3 +1,10 @@
+/*
+** EPITECH PROJECT, 2025
+** G-YEP-400-PAR-4-1-zappy-19
+** File description:
+** Application.cpp
+*/
+
 #include "Application.hpp"
 #include <iostream>
 #include <string>
