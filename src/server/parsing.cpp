@@ -5,18 +5,19 @@
 ** parsing
 */
 
-#include "Parsing.hpp"
+#include "Server.hpp"
 #include "Utils.hpp"
 #include <getopt.h>
 #include <iostream>
 
 // Parsing des arguments pour le binaire du server. Return un objet "vide" de la classe Server en cas d'erreur.
-Server Parsing::parsingServer(const int ac, char *const *av)
+Server Server::parsingServer(const int ac, char *const *av)
 {
     int opt;
     Server server;
     Utils utils;
 
+    server.setFreq(100); // Freq par defaut a 100 donc on initialise ici.
     while ((opt = getopt(ac, av, "p:x:y:n:c:f:")) != -1) {
         switch (opt) {
             case 'p':
@@ -35,7 +36,7 @@ Server Parsing::parsingServer(const int ac, char *const *av)
                 server.setFreq(std::atoi(optarg));
                 break;
             case 'n': {
-                optind--; 
+                server.setTeamNames(optarg);
                 while (optind < ac && av[optind][0] != '-') {
                     server.setTeamNames(av[optind]);
                     optind++;
@@ -47,7 +48,7 @@ Server Parsing::parsingServer(const int ac, char *const *av)
                 return Server();
         }
     }
-    if (server.getPort() == 0 || server.getWidth() == 0 || server.getHeight() == 0 || server.getTeamNames().empty() || server.getClientsNb() == 0 || server.getFreq() == 0) {
+    if (server.getPort() <= 0 || server.getWidth() <= 0 || server.getHeight() <= 0 || server.getTeamNames().empty() || server.getClientsNb() <= 0 || server.getFreq() <= 0) {
         std::cerr << "Error: invalids or missing arguments" << std::endl;
         utils.helpServer();
         return Server();

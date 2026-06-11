@@ -15,13 +15,15 @@ class Server {
     public:
         Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq): 
             _port(port), _width(width), _height(height), _teamNames(teamNames), _clientsNb(clientsNb), _freq(freq) {};
-        Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(0) {};
+        Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(100) {};
         ~Server() = default;
+
+        static Server parsingServer(const int ac, char *const *av);
 
         void setPort(int port) { _port = port; }
         void setWidth(int width) { _width = width; }
         void setHeight(int height) { _height = height; }
-        void setTeamNames(char const *teamName) { _teamNames.push_back(std::string(teamName)); }
+        void setTeamNames(char const *teamName) { if (teamName) _teamNames.push_back(std::string(teamName)); }
         void setClientsNb(int clientsNb) { _clientsNb = clientsNb; }
         void setFreq(int freq) { _freq = freq; }
         int getPort(void) const { return _port; }
