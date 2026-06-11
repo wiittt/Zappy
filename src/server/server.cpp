@@ -21,7 +21,7 @@ Server::Server(int port, int width, int height, const std::vector<std::string> &
     registerPlayerCommands();
 };
 
-Server::Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(0) {};
+Server::Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(100) {};
 
 Server::~Server()
 {
