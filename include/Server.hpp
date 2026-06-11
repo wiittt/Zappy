@@ -45,6 +45,8 @@ class Server {
         void registerPlayerCommands();
         std::vector<std::string> parseCommand(const std::string &inputUser);
         void setPlayerTeamAndInit(std::string teamName, int fd);
+        void processRequests();
+        void processGameLogic();
         
         // Commands
         void help(int fd)
