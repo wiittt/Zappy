@@ -29,6 +29,9 @@ class Player {
         int getPhiras() const {return _phiras;}
         int getThystame() const {return _thystame;}
         std::string getInventory() const;
+        int getInActionTimer() const {return _inActionTimer;}
+        const std::string &getCurrentAction() const {return _currentAction;}
+        int getActionDuration() const {return _actionduration;}
 
         // Setters
         void setLevel(size_t level) {_level = level;}
@@ -42,6 +45,8 @@ class Player {
         void setMendiane(int mendiane) {_mendiane = mendiane;}
         void setPhiras(int phiras) {_phiras = phiras;}
         void setThystame(int thystame) {_thystame = thystame;}
+        void setInActionTimer(int inActionTime) {_inActionTimer = inActionTime;}
+        void setActionDuration(int actionDuration) {_actionduration = actionDuration;}
 
         // Add
         void addFood(int food) {_food += food;}
@@ -51,6 +56,9 @@ class Player {
         void addMendiane(int mendiane) {_mendiane += mendiane;}
         void addPhiras(int phiras) {_phiras += phiras;}
         void addThystame(int thystame) {_thystame += thystame;}
+
+        // Utils
+        void processAction();
 
     private:
         size_t _level;
@@ -64,6 +72,9 @@ class Player {
         int _mendiane;
         int _phiras;
         int _thystame;
+        int _inActionTimer;
+        std::string _currentAction;
+        int _actionduration;
 };
 }
 

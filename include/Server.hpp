@@ -43,8 +43,12 @@ class Server {
         void removeClient(int fd);
         void registerGuiCommands();
         void registerPlayerCommands();
-        std::vector<std::string> parseCommand(const std::string &inputUser, std::string &cmd);
+        std::vector<std::string> parseCommand(const std::string &inputUser);
         void setPlayerTeamAndInit(std::string teamName, int fd);
+        void processRequests();
+        void processGameLogic();
+        
+        // Commands
         void help(int fd)
         {
             _clients[fd].getSocket().write("This is a help command brochacho\n");

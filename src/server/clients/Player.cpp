@@ -32,3 +32,21 @@ std::string zappy::Player::getInventory() const
     inventory += std::to_string(_thystame) + "]\n";
     return inventory;
 }
+
+void zappy::Player::processAction()
+{
+    if (_currentAction.empty() || _actionduration <= 0)
+        return;
+    if (_inActionTimer > 0) {
+        _inActionTimer -= _actionduration;
+        if (_inActionTimer <= 0) {
+            _inActionTimer = 0;
+            _currentAction.clear();
+            _actionduration = 0;
+        }
+        return;
+    }
+    _currentAction.clear();
+    _actionduration = 0;
+    _inActionTimer = 0;
+}
