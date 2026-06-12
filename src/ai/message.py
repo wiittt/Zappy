@@ -5,30 +5,32 @@
 ## handle the message send to and received from the server
 ##
 
-from macros import *
 import sys
+import socket 
 
-def handle_broadcast(response):
-    parts = response.split(", ", 1)
-    direction = parts[0].split(" ")[1]
-    text = parts[1] if len(parts) > 1 else ""
+from macros import *
+
+def handle_broadcast(response: str):
+    parts: tuple = response.split(", ", 1)
+    direction: str = parts[0].split(" ")[1]
+    text: str = parts[1] if len(parts) > 1 else ""
     print(f"Broadcast received from direction {direction}: {text}")
 
 def handle_eject(response):
-    parts = response.split(": ")
-    direction = parts[1] if len(parts) > 1 else "unknown"
+    parts: tuple = response.split(": ")
+    direction: str = parts[1] if len(parts) > 1 else "unknown"
     print(f"Ejected from direction {direction}")
 
-def receive_message(sock) -> str:
-    response = sock.recv(MSG_SIZE).decode("utf-8").strip()
+def receive_message(client_socket: socket.socket) -> str:
+    response: str = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
 
     if response == "dead":
         print("Player is dead, exiting.")
         sys.exit(0)
     if response.startswith("message"):
         handle_broadcast(response)
-        return receive_message(sock)
+        return receive_message(client_socket)
     if response.startswith("eject:"):
         handle_eject(response)
-        return receive_message(sock)
+        return receive_message(client_socket)
     return response
