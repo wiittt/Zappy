@@ -59,7 +59,14 @@ GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
 
 TEST_SERVER_NAME	=	tests/ParsingServer/tests
 TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
-					src/server/parsing.cpp		\
+					src/server/parsing/parsing.cpp						\
+					src/server/serverHandling/socket.cpp				\
+					src/server/serverHandling/server.cpp				\
+					src/server/serverHandling/serverConnections.cpp		\
+					src/server/serverHandling/serverCommands.cpp		\
+					src/server/clients/Player.cpp						\
+					src/server/clients/Client.cpp						\
+					src/server/data/Team.cpp							\
 					src/Utils/help.cpp
 
 TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)
