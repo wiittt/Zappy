@@ -8,7 +8,7 @@
 from macros import *
 
 class Parsing_t:
-    def __init__(self, port, name, machine):
+    def __init__(self, port: int, name: str, machine: str):
         self.port = port
         self.name = name
         self.machine = machine

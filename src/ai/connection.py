@@ -10,9 +10,9 @@ from macros import *
 
 from message import receive_message
 
-def connect_to_server(host, port) -> socket.socket | int:
+def connect_to_server(host: str, port: int) -> socket.socket | int:
     try:
-        client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        client_socket: socket.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client_socket.connect((host, port))
     except ConnectionRefusedError:
         print(f"Connection refused: no server running on {host}:{port}")
@@ -25,9 +25,9 @@ def connect_to_server(host, port) -> socket.socket | int:
         return CONNECTION_ERROR
     return client_socket
 
-def handle_connection(port, team_name, host) -> socket.socket | int:
+def handle_connection(port: int, team_name: str, host: str) -> socket.socket | int:
     try:
-        client_socket = connect_to_server(host, port)
+        client_socket: socket.socket = connect_to_server(host, port)
         if client_socket == CONNECTION_ERROR:
             return CONNECTION_ERROR
         client_socket.send(team_name.encode() + b"\n")
