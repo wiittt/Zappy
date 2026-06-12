@@ -49,6 +49,12 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y libcriterion-dev
+        sudo apt install -y build-essential git cmake libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libxkbcommon-dev
+        git clone https://github.com/raysan5/raylib.git && cd raylib
+        mkdir build && cd build
+        cmake .. -DBUILD_EXAMPLES=OFF
+        make
+        sudo make install
     - name: Run unit tests
       run: |
         timeout 2m make tests_server
