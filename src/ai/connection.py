@@ -11,6 +11,7 @@ from macros import *
 from message import receive_message
 
 def connect_to_server(host: str, port: int) -> socket.socket | int:
+    """create the AI socket and wait for the WELCOME response from the server"""
     try:
         client_socket: socket.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         client_socket.connect((host, port))
@@ -26,6 +27,7 @@ def connect_to_server(host: str, port: int) -> socket.socket | int:
     return client_socket
 
 def handle_connection(port: int, team_name: str, host: str) -> socket.socket | int:
+    """wait for the connexion to be validated then get the ai number"""
     try:
         client_socket: socket.socket = connect_to_server(host, port)
         if client_socket == CONNECTION_ERROR:
