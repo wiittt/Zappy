@@ -11,75 +11,94 @@ namespace zappy::gui::graphics {
 
 RaylibRenderer::RaylibRenderer() = default;
 
-RaylibRenderer::~RaylibRenderer()
-{
-    close();
-}
+RaylibRenderer::~RaylibRenderer() { close(); }
 
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
     SetTargetFPS(60);
+
+    camera_.position = Vector3{ 10.0f, 15.0f, 10.0f };
+    camera_.target = Vector3{ 0.0f, 0.0f, 0.0f };
+    camera_.up = Vector3{ 0.0f, 1.0f, 0.0f };
+    camera_.fovy = 45.0f;
+    camera_.projection = CAMERA_PERSPECTIVE;
 }
 
 void RaylibRenderer::close()
 {
-    if (IsWindowReady()) {
-        CloseWindow();
+    if (IsWindowReady()) CloseWindow();
+}
+
+bool RaylibRenderer::shouldClose() const { return WindowShouldClose(); }
+
+void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
+{
+    float posX = static_cast<float>(x);
+    float posZ = static_cast<float>(y);
+
+    if (inv.food > 0)     DrawSphere(Vector3{posX - 0.2f, 0.6f, posZ - 0.2f}, 0.1f, RED);
+    if (inv.linemate > 0) DrawSphere(Vector3{posX + 0.2f, 0.6f, posZ - 0.2f}, 0.1f, BLUE);
+    if (inv.sibur > 0)    DrawSphere(Vector3{posX - 0.2f, 0.6f, posZ + 0.2f}, 0.1f, GREEN);
+}
+
+void RaylibRenderer::drawPlayers(const data::GameState& gameState)
+{
+    for (const auto& [id, player] : gameState.players) {
+        float posX = static_cast<float>(player.x);
+        float posZ = static_cast<float>(player.y);
+        
+        DrawCylinder(Vector3{posX, 1.0f, posZ}, 0.3f, 0.3f, 1.0f, 16, PURPLE);
+        DrawCylinderWires(Vector3{posX, 1.0f, posZ}, 0.3f, 0.3f, 1.0f, 16, BLACK);
     }
 }
 
-bool RaylibRenderer::shouldClose() const
+void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
-    return WindowShouldClose();
-}
-
-Vector2 RaylibRenderer::cartesianToIsometric(int x, int y)
-{
-    return {
-        static_cast<float>(x - y) * 32.0f,
-        static_cast<float>(x + y) * 16.0f
+    camera_.target = Vector3{ 
+        static_cast<float>(gameState.mapWidth) / 2.0f, 
+        0.0f, 
+        static_cast<float>(gameState.mapHeight) / 2.0f 
     };
-}
 
-static void DrawIsometricTile(Vector2 center, float width, float height, Color color)
-{
-    Vector2 top = { center.x, center.y - height / 2.0f };
-    Vector2 right = { center.x + width / 2.0f, center.y };
-    Vector2 bottom = { center.x, center.y + height / 2.0f };
-    Vector2 left = { center.x - width / 2.0f, center.y };
+    for (int y = 0; y < gameState.mapHeight; ++y) {
+        for (int x = 0; x < gameState.mapWidth; ++x) {
+            Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
+            
+            Color tileColor = ((x + y) % 2 == 0) ? Color{100, 180, 100, 255} : Color{80, 150, 80, 255};
+            
+            DrawCube(pos, 1.0f, 1.0f, 1.0f, tileColor);
+            DrawCubeWires(pos, 1.0f, 1.0f, 1.0f, DARKGRAY);
 
-    DrawTriangle(top, left, bottom, color);
-    DrawTriangle(top, bottom, right, color);
-
-    // bordures de la case
-    DrawLineEx(top, right, 1.5f, DARKGRAY);
-    DrawLineEx(right, bottom, 1.5f, DARKGRAY);
-    DrawLineEx(bottom, left, 1.5f, DARKGRAY);
-    DrawLineEx(left, top, 1.5f, DARKGRAY);
+            if (!gameState.map.empty()) {
+                int index = y * gameState.mapWidth + x;
+                drawResources(x, y, gameState.map[index].resources);
+            }
+        }
+    }
 }
 
 void RaylibRenderer::draw(const data::GameState& gameState)
 {
-    BeginDrawing();
-    ClearBackground(Color{30, 30, 40, 255}); // sombre
-    
-    float offsetX = 400.0f;
-    float offsetY = 150.0f;
+    UpdateCamera(&camera_, CAMERA_FREE);
 
-    for (int y = 0; y < gameState.mapHeight; ++y) {
-        for (int x = 0; x < gameState.mapWidth; ++x) {
-            Vector2 iso = cartesianToIsometric(x, y);
-            Vector2 tileCenter = { offsetX + iso.x, offsetY + iso.y };
-            
-            Color tileColor = ((x + y) % 2 == 0) 
-                ? Color{100, 180, 100, 255}   // Vert clair
-                : Color{80, 150, 80, 255};    // Vert foncé
-            
-            DrawIsometricTile(tileCenter, 64.0f, 32.0f, tileColor);
-        }
-    }
+    BeginDrawing();
+    ClearBackground(Color{30, 30, 40, 255});
+
+    BeginMode3D(camera_);
     
+    DrawGrid(20, 1.0f);
+
+    if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
+        drawMap(gameState);
+        drawPlayers(gameState);
+    }
+
+    EndMode3D();
+
+    DrawFPS(10, 10);
+    DrawText("Zappy 3D - Pre-alpha", 10, 40, 20, LIGHTGRAY);
+
     EndDrawing();
 }
 
