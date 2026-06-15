@@ -9,6 +9,13 @@
 #define PLAYER_HPP_
 #include <string>
 
+enum Direction {
+    NORTH,
+    EAST,
+    SOUTH,
+    WEST
+};
+
 namespace zappy {
 class Player {
     public:
@@ -30,6 +37,7 @@ class Player {
         int getThystame() const {return _thystame;}
         std::string getInventory() const;
         int getInActionTimer() const {return _inActionTimer;}
+        Direction getDirection() const {return _direction;}
         const std::string &getCurrentAction() const {return _currentAction;}
         int getActionDuration() const {return _actionduration;}
 
@@ -47,6 +55,7 @@ class Player {
         void setThystame(int thystame) {_thystame = thystame;}
         void setInActionTimer(int inActionTime) {_inActionTimer = inActionTime;}
         void setActionDuration(int actionDuration) {_actionduration = actionDuration;}
+        void setDirection(Direction direction) {_direction = direction;}
 
         // Add
         void addFood(int food) {_food += food;}
@@ -64,6 +73,7 @@ class Player {
         size_t _level;
         size_t _x;
         size_t _y;
+        Direction _direction;
         std::string _teamName;
         int _food;
         int _linemate;
