@@ -25,10 +25,24 @@ def handle_eject(response):
 
     print(f"Ejected from direction {direction}")
 
+def send_message(client_socket: socket.socket, data: bytes) -> None:
+    """send data to the server and exit cleanly if the connection is lost"""
+    try:
+        send_message(data)
+    except (BrokenPipeError, OSError):
+        print("Connection to server lost.") 
+        sys.exit(0)
+
 def receive_message(client_socket: socket.socket) -> str:
     """handle the responses from the server and exit safely on player death"""
-    response: str = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
-
+    try:
+        response: str = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
+    except (BrokenPipeError, ConnectionResetError, OSError):
+        print("Connection to server lost.")
+        sys.exit(0)
+    if not response:
+        print("Server closed the connection.")
+        sys.exit(0)
     if response == "dead":
         print("Player is dead, exiting.")
         sys.exit(0)
