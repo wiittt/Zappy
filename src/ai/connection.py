@@ -8,7 +8,7 @@
 import socket
 from macros import *
 
-from message import receive_message
+from message import receive_message, send_message
 
 def connect_to_server(host: str, port: int) -> socket.socket | int:
     """create the AI socket and wait for the WELCOME response from the server"""
@@ -32,7 +32,7 @@ def handle_connection(port: int, team_name: str, host: str) -> socket.socket | i
         client_socket: socket.socket = connect_to_server(host, port)
         if client_socket == CONNECTION_ERROR:
             return CONNECTION_ERROR
-        client_socket.send(team_name.encode() + b"\n")
+        send_message(team_name.encode() + b"\n")
         client_num: str = receive_message(client_socket)
         if not client_num.isnumeric() or int(client_num) == 0:
             return CONNECTION_ERROR
