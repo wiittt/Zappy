@@ -6,9 +6,16 @@
 */
 
 #include "ProtocolManager.hpp"
-#include <string>
+#include <iostream>
 
 namespace zappy::gui::protocol {
+
+ProtocolManager::ProtocolManager()
+{
+    commandMap_["msz"] = &ProtocolManager::handleMsz;
+    commandMap_["bct"] = &ProtocolManager::handleBct;
+    commandMap_["pnw"] = &ProtocolManager::handlePnw;
+}
 
 void ProtocolManager::processMessage(const std::string& message, data::GameState& gameState)
 {
@@ -16,12 +23,12 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
-    if (cmd == "msz") {
-        handleMsz(iss, gameState);
-    } else if (cmd == "bct") {
-        handleBct(iss, gameState);
-    } else if (cmd == "pnw") {
-        handlePnw(iss, gameState);
+    auto it = commandMap_.find(cmd);
+    
+    if (it != commandMap_.end()) {
+        (this->*(it->second))(iss, gameState);
+    } else {
+        std::cerr << "[Protocol] Undefined command : " << cmd << '\n';
     }
 }
 
