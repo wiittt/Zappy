@@ -31,7 +31,7 @@ zappy::PlayerCommands::PlayerCommands()
 
 // Avancer d'une case (Temps: 7/f, Réponse: ok)
 std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth,
-    size_t mapHeight, std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles)
+    size_t mapHeight, std::map<std::pair<size_t, size_t>, Tile> &tiles)
 {
     size_t x = player.getX();
     size_t y = player.getY();
@@ -99,20 +99,23 @@ std::string zappy::PlayerCommands::left(Player &player)
 
 // Champ de vision (Temps: 7/f, Réponse: [tile1, tile2,...])
 std::string zappy::PlayerCommands::look(const Player player,
-    std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles)
+    std::map<std::pair<size_t, size_t>, Tile> &tiles)
 {
-    size_t x = player.getX();
-    size_t y = player.getY();
-    size_t rangeRight = 0;
-    size_t rangeLeft = 0;
-    size_t level = player.getLevel();
-    std::string objectsSeen = "[";
-
-    for (size_t distance = 1; distance <= level; distance++) {
-        //for (size_t row = x)
-    }
-    objectsSeen += "]\n";
-    return objectsSeen;
+    (void)player;
+    (void)tiles;
+    //size_t x = player.getX();
+    //size_t y = player.getY();
+    //size_t rangeRight = 0;
+    //size_t rangeLeft = 0;
+    //size_t level = player.getLevel();
+    //std::string objectsSeen = "[";
+//
+    //for (size_t distance = 1; distance <= level; distance++) {
+    //    //for (size_t row = x)
+    //}
+    //objectsSeen += "]\n";
+    //return objectsSeen;
+    return "ok\n";
 }
 
 // Voir l'inventaire et le temps restant à vivre (Temps: 1/f, Réponse: [linemate n, sibur n,...])
@@ -164,7 +167,6 @@ size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
     (target.getDirection() == SOUTH) ? offset = 4 : offset;
     (target.getDirection() == WEST) ? offset = 6 : offset;
     return ((K - 1 + offset) % 8) + 1;
-
 }
 
 // Émettre un message texte à tous les joueurs (Temps: 7/f, Réponse: ok)
@@ -177,13 +179,15 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 
     for (auto &clientObj : _clients) {
         int clientFd = clientObj.second.getFd();
+        if (clientFd == player.getFd())
+            continue;
         if (_players.find(clientFd) != _players.end()) {
             zappy::Player &targetPlayer = _players[clientFd];
             size_t k = getTrajectory(targetPlayer, broadCasterX, broadCasterY, mapWidth, mapHeight);
-            std::string message = "message " + std::to_string(k) + ", \"" + text + "\"\n";
+            std::string message = "message " + std::to_string(k) + ", " + text + "\n";
             clientObj.second.getSocket().write(message);
         } else if (clientObj.second.getClientTeam() == "GRAPHIC") {
-            std::string message = "pbc #" + std::to_string(player.getFd()) + " \"" + text + "\"\n";
+            std::string message = "pbc #" + std::to_string(player.getFd()) + " " + text + "\n";
             clientObj.second.getSocket().write(message);
         }
     }
@@ -193,35 +197,43 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 // Demander le nombre de slots d'équipe inutilisés (Temps: Instantané, Réponse: valeur)
 void zappy::PlayerCommands::connectNbr(const Player player)
 {
+    (void)player;
     return;
 }
 
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
 void zappy::PlayerCommands::fork(const Player player)
 {
+    (void)player;
     return;
 }
 
 // Expulser les joueurs de la case actuelle dans la direction du regard (Temps: 7/f, Réponse: ok / ko)
 void zappy::PlayerCommands::eject(const Player player)
 {
+    (void)player;
     return;
 }
 
 // Ramasser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 void zappy::PlayerCommands::takeObject(const Player player, const std::string &object)
 {
+    (void)player;
+    (void)object;
     return;
 }
 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 void zappy::PlayerCommands::setObject(const Player player, const std::string &object)
 {
+    (void)player;
+    (void)object;
     return;
 }
 
 // Lancer le rituel d'élévation de niveau (Temps: 300/f, Réponse: "Elevation underway" puis "Current level: k" / ko)
 void zappy::PlayerCommands::incantation(const Player player)
 {
+    (void)player;
     return;
 }
