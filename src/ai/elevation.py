@@ -7,8 +7,9 @@
 
 import socket
 
-from commands import inventory, start_incantation
 from macros import *
+from trantorian import *
+from commands import start_incantation
 
 ELEVATION_REQUIREMENTS = {
     1: {"linemate": 1},
@@ -20,24 +21,6 @@ ELEVATION_REQUIREMENTS = {
     7: {"linemate": 2, "deraumere": 2, "sibur": 2, "mendiane": 2, "phiras": 2, "thystame": 1}
 }
 
-class stones_t:
-    def __init__(self):
-        self.stones_name = {
-            "linemate": 0,
-            "deraumere": 0,
-            "sibur": 0,
-            "mendiane": 0,
-            "phiras": 0,
-            "thystame": 0
-        }
-
-class trantorian_t:
-    """player infos, it's food, current level and number of stones"""
-    def __init__(self):
-        self.food = 0
-        self.level = 1
-        self.stones = stones_t()
-
 def check_elevation(trantorian: trantorian_t) -> str | None:
     """check if the player can elevate, return the missing stone otherwise"""
     if trantorian is None or trantorian.level not in ELEVATION_REQUIREMENTS:
@@ -48,10 +31,17 @@ def check_elevation(trantorian: trantorian_t) -> str | None:
             return stone
     return None
 
-def handle_elevation(trantorian: trantorian_t, client_socket: socket.socket) -> trantorian_t:
+def missing_stone(trantorian: trantorian_t, tile_contents: list) -> str | None:
+    """return True if the tile contains the stone needed for the next elevation"""
+    needed: str | None = check_elevation(trantorian)
+    if needed is None:
+        return None
+    return needed if needed in tile_contents else None
+
+def handle_elevation(trantorian: trantorian_t, player_socket: socket.socket) -> trantorian_t:
     """increases the player's level if the conditions are met"""
     if check_elevation(trantorian) is None:
-        response: str = start_incantation(client_socket)
+        response: str = start_incantation(player_socket)
         if response.startswith("Elevation underway"):
             trantorian.level += 1
     return trantorian
