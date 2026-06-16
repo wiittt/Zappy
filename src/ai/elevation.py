@@ -23,9 +23,11 @@ ELEVATION_REQUIREMENTS = {
 
 def check_elevation(trantorian: trantorian_t) -> str | None:
     """check if the player can elevate, return the missing stone otherwise"""
+    requirements: dict = []
+
     if trantorian is None or trantorian.level not in ELEVATION_REQUIREMENTS:
         return None
-    requirements: dict = ELEVATION_REQUIREMENTS[trantorian.level]
+    requirements = ELEVATION_REQUIREMENTS[trantorian.level]
     for stone, needed in requirements.items():
         if trantorian.stones.stones_name.get(stone, 0) < needed:
             return stone
@@ -34,14 +36,17 @@ def check_elevation(trantorian: trantorian_t) -> str | None:
 def missing_stone(trantorian: trantorian_t, tile_contents: list) -> str | None:
     """return True if the tile contains the stone needed for the next elevation"""
     needed: str | None = check_elevation(trantorian)
+
     if needed is None:
         return None
     return needed if needed in tile_contents else None
 
 def handle_elevation(trantorian: trantorian_t, player_socket: socket.socket) -> trantorian_t:
     """increases the player's level if the conditions are met"""
+    response: str = None
+
     if check_elevation(trantorian) is None:
-        response: str = start_incantation(player_socket)
+        response = start_incantation(player_socket)
         if response.startswith("Elevation underway"):
             trantorian.level += 1
     return trantorian
