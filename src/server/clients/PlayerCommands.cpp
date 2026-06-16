@@ -7,23 +7,71 @@
 
 #include "Player.hpp"
 #include "PlayerCommands.hpp"
+#include "Server.hpp"
 
 // Avancer d'une case (Temps: 7/f, Réponse: ok)
-void zappy::PlayerCommands::forward(const Player player)
+std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth, size_t mapHeight)
 {
-    return;
+    size_t x = player.getX();
+    size_t y = player.getY();
+
+    switch (player.getDirection()) {
+        case Direction::NORTH:
+            y = (y == 0) ? (mapHeight - 1) : (y - 1);
+            break;
+        case Direction::EAST:
+            x = (x + 1) % mapWidth;
+            break;
+        case Direction::SOUTH:
+            x = (x - 1 + mapWidth) % mapWidth;
+            break;
+        case Direction::WEST:
+            x = (x == 0) ? (mapWidth - 1) : (x - 1);
+            break;
+    }
+    player.setX(x);
+    player.setY(y);
+    return "ok\n";
 }
 
 // Tourner à droite de 90° (Temps: 7/f, Réponse: ok)
-void zappy::PlayerCommands::right(const Player player)
+std::string zappy::PlayerCommands::right(Player &player)
 {
-    return;
+    switch (player.getDirection()) {
+        case Direction::NORTH:
+            player.setDirection(Direction::EAST);
+            break;
+        case Direction::EAST:
+            player.setDirection(Direction::SOUTH);
+            break;
+        case Direction::SOUTH:
+            player.setDirection(Direction::WEST);
+            break;
+        case Direction::WEST:
+            player.setDirection(Direction::NORTH);
+            break;
+    }
+    return "ok\n";
 }
 
 // Tourner à gauche de 90° (Temps: 7/f, Réponse: ok)
-void zappy::PlayerCommands::left(const Player player)
+std::string zappy::PlayerCommands::left(Player &player)
 {
-    return;
+    switch (player.getDirection()) {
+        case Direction::NORTH:
+            player.setDirection(Direction::WEST);
+            break;
+        case Direction::WEST:
+            player.setDirection(Direction::SOUTH);
+            break;
+        case Direction::SOUTH:
+            player.setDirection(Direction::EAST);
+            break;
+        case Direction::EAST:
+            player.setDirection(Direction::NORTH);
+            break;
+    }
+    return "ok\n";
 }
 
 // Champ de vision (Temps: 7/f, Réponse: [tile1, tile2,...])
