@@ -7,13 +7,13 @@
 
 #include "Player.hpp"
 
-zappy::Player::Player() : _level(1), _x(0), _y(0), _teamName("None"), _food(10),
+zappy::Player::Player() : _level(1), _x(0), _y(0), _teamName("None"), _fd(-1), _food(10),
     _linemate(0), _deraumere(0), _sibur(0), _mendiane(0), _phiras(0), _thystame(0)
 {
 }
 
-zappy::Player::Player(size_t x, size_t y, const std::string &teamName)
-    : _level(1), _x(x), _y(y), _teamName(teamName), _food(10), _linemate(0),
+zappy::Player::Player(size_t x, size_t y, const std::string &teamName, int fd)
+    : _level(1), _x(x), _y(y), _teamName(teamName), _fd(fd), _food(10), _linemate(0),
     _deraumere(0), _sibur(0), _mendiane(0), _phiras(0), _thystame(0)
 {
 }
