@@ -16,13 +16,14 @@ RaylibRenderer::~RaylibRenderer() { close(); }
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
-    SetTargetFPS(60);
+    SetTargetFPS(120);
 
     camera_.position = Vector3{ 10.0f, 15.0f, 10.0f };
     camera_.target = Vector3{ 0.0f, 0.0f, 0.0f };
     camera_.up = Vector3{ 0.0f, 1.0f, 0.0f };
     camera_.fovy = 45.0f;
     camera_.projection = CAMERA_PERSPECTIVE;
+    DisableCursor();
 }
 
 void RaylibRenderer::close()
@@ -55,12 +56,6 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
 
 void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
-    camera_.target = Vector3{ 
-        static_cast<float>(gameState.mapWidth) / 2.0f, 
-        0.0f, 
-        static_cast<float>(gameState.mapHeight) / 2.0f 
-    };
-
     for (int y = 0; y < gameState.mapHeight; ++y) {
         for (int x = 0; x < gameState.mapWidth; ++x) {
             Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
@@ -80,13 +75,20 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
 
 void RaylibRenderer::draw(const data::GameState& gameState)
 {
-    UpdateCamera(&camera_, CAMERA_FREE);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+        if (IsCursorHidden()) {
+            EnableCursor();
+        } else {
+            DisableCursor();
+        }
+    }
+    if (IsCursorHidden()) {
+        UpdateCamera(&camera_, CAMERA_FREE);
+    }
 
     BeginDrawing();
     ClearBackground(Color{30, 30, 40, 255});
-
     BeginMode3D(camera_);
-    
     DrawGrid(20, 1.0f);
 
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
@@ -95,10 +97,8 @@ void RaylibRenderer::draw(const data::GameState& gameState)
     }
 
     EndMode3D();
-
     DrawFPS(10, 10);
-    DrawText("Zappy 3D - Pre-alpha", 10, 40, 20, LIGHTGRAY);
-
+    DrawText("Zappy 3D", 10, 40, 20, LIGHTGRAY);
     EndDrawing();
 }
 
