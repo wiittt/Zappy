@@ -17,9 +17,9 @@ class PlayerCommands {
         ~PlayerCommands() = default;
 
         // Player Commands
-        void forward(const Player player);
-        void right(const Player player);
-        void left(const Player player);
+        std::string forward(Player &player, size_t mapWidth, size_t mapHeight);
+        std::string right(Player &player);
+        std::string left(Player &player);
         void look(const Player player);
         std::string inventory(const Player player);
         void broadcast(const Player player, const std::string &text);
