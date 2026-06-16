@@ -56,6 +56,8 @@ def number_of_teams_unused_slots(player_socket: socket.socket) -> int:
     """return the number of remaining connection slots for the team"""
     send_message(player_socket, b"Connect_nbr\n")
     nb_teams: str = receive_message(player_socket)
+    if nb_teams.startswith("ko") or not nb_teams.isnumeric():
+        return 0
     return int(nb_teams)
 
 def fork_a_player(player_socket: socket.socket) -> str:
