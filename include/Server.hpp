@@ -18,6 +18,9 @@
 #include <functional>
 #include <Team.hpp>
 #include <poll.h>
+#include "PlayerCommands.hpp"
+#include <utility>
+#include <Tile.hpp>
 
 class Server {
     public:
@@ -86,6 +89,7 @@ class Server {
         std::unordered_map<int, zappy::GraphicClient> _graphicClients;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
+        std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
 };
 
 #endif /* !SERVER_HPP_ */

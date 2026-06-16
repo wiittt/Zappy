@@ -97,7 +97,7 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
             int slotsFree = _teams[teamName].getMaxPlayers() - _teams[teamName].getCurrentPlayers();
             _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
             if (slotsFree >=1) {
-                _players.try_emplace(fd, 0, 0, teamName);
+                _players.try_emplace(fd, 0, 0, teamName, fd);
                 _clients[fd].setClientTeam(teamName);
                 std::string mapSize = std::to_string(_width) + " ";
                 mapSize += std::to_string(_height) + "\n";
