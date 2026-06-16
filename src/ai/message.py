@@ -17,6 +17,7 @@ def handle_broadcast(response: str):
     parts: tuple = response.split(", ", 1)
     direction: str = parts[0].split(" ")[1]
     text: str = parts[1] if len(parts) > 1 else ""
+
     BROADCAST_RECEIVE.append({"direction": int(direction), "text": text})
 
 def handle_eject(response):
@@ -36,8 +37,10 @@ def send_message(client_socket: socket.socket, data: bytes) -> None:
 
 def receive_message(client_socket: socket.socket) -> str:
     """handle the responses from the server and exit safely on player death"""
+    response: str = None
+
     try:
-        response: str = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
+        response = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
     except (BrokenPipeError, ConnectionResetError, OSError):
         print("Connection to server lost.")
         sys.exit(0)
