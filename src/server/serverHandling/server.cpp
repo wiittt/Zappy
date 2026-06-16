@@ -17,6 +17,11 @@ Server::Server(int port, int width, int height, const std::vector<std::string> &
     _serverSocket.listen();
     registerGuiCommands();
     registerPlayerCommands();
+    for (int x = 0; x < _width; ++x) {
+        for (int y = 0; y < _height; ++y) {
+            _tiles[{x, y}] = zappy::Tile(x, y);
+        }
+    }
 };
 
 Server::Server(): _port(0), _width(0), _height(0), _clientsNb(0), _freq(100) {};
