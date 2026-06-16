@@ -10,11 +10,12 @@ import socket
 from macros import *
 from commands import *
 from zappy_map import *
-from elevation import trantorian_t, handle_elevation, check_elevation
+from message import BROADCAST_RECEIVE
+from elevation import trantorian_t, handle_elevation, missing_stone
 
-def get_inventory(trantorian: trantorian_t, client_socket: socket.socket) -> trantorian_t:
+def get_inventory(trantorian: trantorian_t, player_socket: socket.socket) -> trantorian_t:
     """parse the server inventory response and update the trantorian's food and stones"""
-    client_inventory: list = inventory(client_socket).strip("[] \n").split(',')
+    client_inventory: list = inventory(player_socket).strip("[] \n").split(',')
 
     if len(client_inventory) != 7:
         return
@@ -30,17 +31,17 @@ def get_inventory(trantorian: trantorian_t, client_socket: socket.socket) -> tra
             trantorian.stones.stones_name[name] = count
     return trantorian
 
-def handle_look(client_socket: socket.socket) -> tuple:
+def handle_look(player_socket: socket.socket) -> tuple:
     """send the look command and return a list of tiles, each tile being a list of objects on it"""
     result: list = []
-    look: tuple = look_arround(client_socket).strip("[] \n").split(',')
+    look: tuple = look_arround(player_socket).strip("[] \n").split(',')
 
     for entry in look:
         parts: list = entry.strip().split(' ')
         result.append(parts)
     return result
 
-def move_to_tile(index: int, client_socket: socket.socket) -> None:
+def move_to_tile(index: int, player_socket: socket.socket) -> None:
     """move the player toward a tile at a given index by computing its row and position"""
     row:int = 0
 
@@ -48,49 +49,57 @@ def move_to_tile(index: int, client_socket: socket.socket) -> None:
         row += 1
     center_of_row = row ** 2 + row
     if index < center_of_row:
-        left(client_socket)
-        forward(client_socket)
+        left(player_socket)
+        forward(player_socket)
     if index > center_of_row:
-        right(client_socket)
-        forward(client_socket)
+        right(player_socket)
+        forward(player_socket)
     if index == center_of_row:
-        forward(client_socket)
+        forward(player_socket)
 
-def missing_stone(trantorian: trantorian_t, tile_contents: list) -> str | None:
-    """return True if the tile contains the stone needed for the next elevation"""
-    needed: str | None = check_elevation(trantorian)
-    if needed is None:
-        return None
-    return needed if needed in tile_contents else None
+def search_for_player(player_socket: socket.socket, tiles: tuple, trantorian: trantorian_t) -> bool:
+    """Send it's level and see if other players of the same level are nearby. If so, move towards them to try to elevate."""
+    broadcast_text(player_socket, f"level {trantorian.level}")
+    for broadcast in BROADCAST_RECEIVE:
+        if f"level {trantorian.level}" in broadcast["text"]:
+            move_to_tile(broadcast["direction"], player_socket)
+            BROADCAST_RECEIVE.clear()
+            return True
+    BROADCAST_RECEIVE.clear()
+    return False
 
-def find_ressources(trantorian: trantorian_t, tiles: tuple, client_socket: socket.socket) -> None:
+def find_ressources(trantorian: trantorian_t, tiles: tuple, player_socket: socket.socket) -> None:
     """move toward food if running low, otherwise move toward the next needed stone"""
     if trantorian.food <= 10:
         for index, tile_contents in enumerate(tiles):
             if "food" in tile_contents:
-                move_to_tile(index, client_socket)
-                take_object(client_socket, "food")
+                move_to_tile(index, player_socket)
+                take_object(player_socket, "food")
                 return
-        forward(client_socket)
+        forward(player_socket)
     else:
         for index, tile_contents in enumerate(tiles):
-            stone: str | None = missing_stone(trantorian, tile_contents)
+            stone = missing_stone(trantorian, tile_contents)
             if stone is not None:
-                move_to_tile(index, client_socket)
-                take_object(client_socket, stone)
+                move_to_tile(index, player_socket)
+                take_object(player_socket, stone)
                 return
-        forward(client_socket)
+        if search_for_player(player_socket, tiles, trantorian):
+            return
+        forward(player_socket)
 
-def game_loop(zappy_map: map_t, client_socket: socket.socket) -> int:
+def game_loop(player_socket: socket.socket) -> int:
     """main loop: continuously update inventory, look around, find resources and attempt elevation"""
     trantorian: trantorian_t = trantorian_t()
 
     look: tuple
     while 1:
-        result: trantorian_t = get_inventory(trantorian, client_socket)
+        result: trantorian_t = get_inventory(trantorian, player_socket)
         if result is not None:
             trantorian = result
-        look: list = handle_look(client_socket)
-        find_ressources(trantorian, look, client_socket)
-        trantorian = handle_elevation(trantorian, client_socket)
+        if number_of_teams_unused_slots(player_socket) == 0:
+            fork_a_player(player_socket)
+        look: list = handle_look(player_socket)
+        find_ressources(trantorian, look, player_socket)
+        trantorian = handle_elevation(trantorian, player_socket)
     return SUCCESS
