@@ -29,7 +29,7 @@ def main() -> int:
     zappy_map = init_map(client_socket)
     if zappy_map == CONNECTION_ERROR:
         return MAP_ERROR
-    game_loop(zappy_map, client_socket)
+    game_loop(client_socket)
     return SUCCESS
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def handle_connection(port: int, team_name: str, host: str) -> socket.socket | i
         client_socket: socket.socket = connect_to_server(host, port)
         if client_socket == CONNECTION_ERROR:
             return CONNECTION_ERROR
-        send_message(team_name.encode() + b"\n")
+        client_socket.send(team_name.encode() + b"\n")
         client_num: str = receive_message(client_socket)
         if not client_num.isnumeric() or int(client_num) == 0:
             return CONNECTION_ERROR
