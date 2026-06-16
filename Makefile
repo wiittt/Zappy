@@ -24,6 +24,7 @@ SERVER_SRC	=	src/server/main.cpp 								\
 				src/server/serverHandling/serverConnections.cpp		\
 				src/server/serverHandling/serverCommands.cpp		\
 				src/server/data/Team.cpp							\
+				src/server/data/Tile.cpp							\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
@@ -67,6 +68,7 @@ TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
 					src/server/clients/Player.cpp						\
 					src/server/clients/Client.cpp						\
 					src/server/data/Team.cpp							\
+					src/server/data/Tile.cpp							\
 					src/Utils/help.cpp
 
 TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)

@@ -8,13 +8,35 @@
 #include "Player.hpp"
 #include "PlayerCommands.hpp"
 #include "Server.hpp"
+#include <cmath>
+
+#define LEFT -1
+#define DOWN -1
+#define UP 1
+#define RIGHT 1
+#define SAME 0
+
+zappy::PlayerCommands::PlayerCommands()
+{
+    _Kdirection[{0, 0}] = 0;
+    _Kdirection[{0, 1}] = 1;
+    _Kdirection[{-1, 1}] = 2;
+    _Kdirection[{-1, 0}] = 3;
+    _Kdirection[{-1, -1}] = 4;
+    _Kdirection[{0, -1}] = 5;
+    _Kdirection[{1, -1}] = 6;
+    _Kdirection[{1, 0}] = 7;
+    _Kdirection[{1, 1}] = 8;
+}
 
 // Avancer d'une case (Temps: 7/f, Réponse: ok)
-std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth, size_t mapHeight)
+std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth,
+    size_t mapHeight, std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles)
 {
     size_t x = player.getX();
     size_t y = player.getY();
 
+    tiles[{x, y}].removePlayersOnTile(1);
     switch (player.getDirection()) {
         case Direction::NORTH:
             y = (y == 0) ? (mapHeight - 1) : (y - 1);
@@ -31,6 +53,7 @@ std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth, size
     }
     player.setX(x);
     player.setY(y);
+    tiles[{x, y}].addPlayersOnTile(1);
     return "ok\n";
 }
 
@@ -75,9 +98,21 @@ std::string zappy::PlayerCommands::left(Player &player)
 }
 
 // Champ de vision (Temps: 7/f, Réponse: [tile1, tile2,...])
-void zappy::PlayerCommands::look(const Player player)
+std::string zappy::PlayerCommands::look(const Player player,
+    std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles)
 {
-    return;
+    size_t x = player.getX();
+    size_t y = player.getY();
+    size_t rangeRight = 0;
+    size_t rangeLeft = 0;
+    size_t level = player.getLevel();
+    std::string objectsSeen = "[";
+
+    for (size_t distance = 1; distance <= level; distance++) {
+        //for (size_t row = x)
+    }
+    objectsSeen += "]\n";
+    return objectsSeen;
 }
 
 // Voir l'inventaire et le temps restant à vivre (Temps: 1/f, Réponse: [linemate n, sibur n,...])
@@ -86,10 +121,73 @@ std::string zappy::PlayerCommands::inventory(const Player player)
     return player.getInventory();
 }
 
-// Émettre un message texte à tous les joueurs (Temps: 7/f, Réponse: ok)
-void zappy::PlayerCommands::broadcast(const Player player, const std::string &text)
+size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
+    size_t broadCasterX, size_t broadCasterY, size_t mapWidth, size_t mapHeight)
 {
-    return;
+    size_t targetX = target.getX();
+    size_t targetY = target.getY();
+    int directionX = 0;
+    int directionY = 0;
+    int K = 0;
+
+    if (targetX == broadCasterX && targetY == broadCasterY)
+        return 0;
+    // get direction from broadcaster to target on X axis
+    if (targetX == broadCasterX) {
+        directionX = SAME;
+    } else {
+        int tXRight = broadCasterX + (mapWidth - targetX);
+        int tXLeft = targetX + (mapWidth - broadCasterX);
+        int tXRelative = (targetX > broadCasterX) ? targetX - broadCasterX : broadCasterX - targetX;
+        if (std::min(tXLeft, tXRight) >= tXRelative)
+            directionX = (targetX > broadCasterX) ? LEFT : RIGHT;
+        else
+            directionX = (tXLeft < tXRight) ? LEFT : RIGHT;
+    }
+    // get direction from broadcaster to target on Y axis
+    if (targetY == broadCasterY) {
+        directionY = SAME;
+    } else {
+        int tYDown = broadCasterY + (mapHeight - targetY);
+        int tYUp = targetY + (mapHeight - broadCasterY);
+        int tYRelative = (targetY > broadCasterY) ? targetY - broadCasterY : broadCasterY - targetY;
+        if (std::min(tYUp, tYDown) >= tYRelative)
+            directionY = (targetY > broadCasterY) ? UP : DOWN;
+        else
+            directionY = (tYUp < tYDown) ? UP : DOWN;
+    }
+    // get K value from directionX and directionY
+    K = _Kdirection[{directionX, directionY}];
+    // offeset K value depending on target rotation
+    int offset = 0;
+    (target.getDirection() == EAST) ? offset = 2 : offset;
+    (target.getDirection() == SOUTH) ? offset = 4 : offset;
+    (target.getDirection() == WEST) ? offset = 6 : offset;
+    return ((K - 1 + offset) % 8) + 1;
+
+}
+
+// Émettre un message texte à tous les joueurs (Temps: 7/f, Réponse: ok)
+std::string zappy::PlayerCommands::broadcast(const Player player, const std::string &text,
+    std::unordered_map<int, server::Client> &_clients,
+    std::unordered_map<int, zappy::Player> &_players, size_t mapWidth, size_t mapHeight)
+{
+    size_t broadCasterX = player.getX();
+    size_t broadCasterY = player.getY();
+
+    for (auto &clientObj : _clients) {
+        int clientFd = clientObj.second.getFd();
+        if (_players.find(clientFd) != _players.end()) {
+            zappy::Player &targetPlayer = _players[clientFd];
+            size_t k = getTrajectory(targetPlayer, broadCasterX, broadCasterY, mapWidth, mapHeight);
+            std::string message = "message " + std::to_string(k) + ", \"" + text + "\"\n";
+            clientObj.second.getSocket().write(message);
+        } else if (clientObj.second.getClientTeam() == "GRAPHIC") {
+            std::string message = "pbc #" + std::to_string(player.getFd()) + " \"" + text + "\"\n";
+            clientObj.second.getSocket().write(message);
+        }
+    }
+    return "ok\n";
 }
 
 // Demander le nombre de slots d'équipe inutilisés (Temps: Instantané, Réponse: valeur)

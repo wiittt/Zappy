@@ -20,7 +20,7 @@ namespace zappy {
 class Player {
     public:
         Player();
-        Player(size_t x, size_t y, const std::string &teamName = "None");
+        Player(size_t x, size_t y, const std::string &teamName = "None", int fd = -1);
         ~Player() = default;
 
          // Getters
@@ -40,6 +40,7 @@ class Player {
         Direction getDirection() const {return _direction;}
         const std::string &getCurrentAction() const {return _currentAction;}
         int getActionDuration() const {return _actionduration;}
+        int getFd() const {return _fd;}
 
         // Setters
         void setLevel(size_t level) {_level = level;}
@@ -75,6 +76,7 @@ class Player {
         size_t _y;
         Direction _direction;
         std::string _teamName;
+        int _fd;
         int _food;
         int _linemate;
         int _deraumere;
