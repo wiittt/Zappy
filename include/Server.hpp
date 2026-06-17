@@ -22,6 +22,8 @@
 #include <utility>
 #include <Tile.hpp>
 
+#define FOOD_TIMER 126.0
+
 class Server {
     public:
         Server();
@@ -50,6 +52,8 @@ class Server {
         void setPlayerTeamAndInit(std::string teamName, int fd);
         void processRequests();
         void processGameLogic();
+        int computeNextTimeout();
+        void loopHunger();
         
         // Commands
         void help(int fd)

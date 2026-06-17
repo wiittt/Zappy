@@ -8,6 +8,7 @@
 #ifndef PLAYER_HPP_
 #define PLAYER_HPP_
 #include <string>
+#include <chrono>
 
 enum Direction {
     NORTH,
@@ -41,6 +42,9 @@ class Player {
         const std::string &getCurrentAction() const {return _currentAction;}
         int getActionDuration() const {return _actionduration;}
         int getFd() const {return _fd;}
+        std::chrono::steady_clock::time_point getNextHungerTime() const {return _nextHungerTime;}
+        bool getIsBusy() const {return _isBusy;}
+        std::chrono::steady_clock::time_point getActionEndTime() const {return _actionEndTime;}
 
         // Setters
         void setLevel(size_t level) {_level = level;}
@@ -57,6 +61,7 @@ class Player {
         void setInActionTimer(int inActionTime) {_inActionTimer = inActionTime;}
         void setActionDuration(int actionDuration) {_actionduration = actionDuration;}
         void setDirection(Direction direction) {_direction = direction;}
+        void setNextHungerTime(std::chrono::steady_clock::time_point nextHungerTime) {_nextHungerTime = nextHungerTime;}
 
         // Add
         void addFood(int food) {_food += food;}
@@ -87,6 +92,10 @@ class Player {
         int _inActionTimer;
         std::string _currentAction;
         int _actionduration;
+        bool _isBusy = false;
+        std::chrono::steady_clock::time_point _actionEndTime;
+        std::vector<std::string> _currentCommand;
+        std::chrono::steady_clock::time_point _nextHungerTime;
 };
 }
 
