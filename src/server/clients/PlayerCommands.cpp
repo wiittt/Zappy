@@ -36,7 +36,7 @@ std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth,
     size_t x = player.getX();
     size_t y = player.getY();
 
-    tiles[{x, y}].removePlayersOnTile(1);
+    tiles[{x, y}].removeContent("player", 1);
     switch (player.getDirection()) {
         case Direction::NORTH:
             y = (y == 0) ? (mapHeight - 1) : (y - 1);
@@ -53,7 +53,7 @@ std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth,
     }
     player.setX(x);
     player.setY(y);
-    tiles[{x, y}].addPlayersOnTile(1);
+    tiles[{x, y}].addContent("player", 1);
     return "ok\n";
 }
 
