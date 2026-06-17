@@ -40,6 +40,7 @@ class Server {
         // Server Handling
         int startServer();
         void setupPoll();
+        void setupWorld();
         void pollLoop();
         void checkActivity();
         void acceptNewClient();
