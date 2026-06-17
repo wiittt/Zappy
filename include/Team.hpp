@@ -31,6 +31,7 @@ class Team {
 
         // Substract
         void subCurrentPlayers(int currentPlayers);
+        void subMaxPlayers(int playerNb);
 
     private:
         std::string _name;

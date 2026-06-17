@@ -7,6 +7,13 @@
 
 #include "Team.hpp"
 
+void zappy::Team::subMaxPlayers(int playerNb)
+{
+    _maxPlayers -= playerNb;
+    if (_maxPlayers < 0)
+        _maxPlayers = 0;
+}
+
 void zappy::Team::subCurrentPlayers(int currentPlayers)
 {
     _currentPlayers -= currentPlayers;
