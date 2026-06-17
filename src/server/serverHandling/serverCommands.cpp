@@ -49,15 +49,39 @@ void Server::registerGuiCommands()
 
 void Server::registerPlayerCommands()
 {
-    _playerCommands["Help"] = [this](int fd,
-        const std::vector<std::string>& args) {
+    _playerCommands["Forward"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        help(fd);
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.forward(player, _width, _height, _tiles);
+            _clients[fd].getSocket().write(response);
+        }
     };
-    _playerCommands["Exit"] = [this](int fd,
-        const std::vector<std::string>& args) {
+    _playerCommands["Right"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        removeClient(fd);
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.right(player);
+            _clients[fd].getSocket().write(response);
+        }
+    };
+    _playerCommands["Left"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.left(player);
+            _clients[fd].getSocket().write(response);
+        }
+    };
+    _playerCommands["Broadcast"] = [this](int fd, const std::vector<std::string>& args) {
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string text = args.size() > 1 ? args[1] : "";
+            for (size_t i = 2; i < args.size(); ++i)
+                text += " " + args[i];
+            std::string response = _playerCommandsHandler.broadcast(player, text, _clients, _players, _width, _height);
+            _clients[fd].getSocket().write(response);
+        }
     };
 }
 
@@ -87,8 +111,7 @@ void Server::processRequests()
             // exec gui command
         } else {
             auto cmd = _playerCommands.find(cmdVec[0]);
-            (void)cmd;
-            // exec player command
+            cmd->second(it->first, cmdVec);
         }
     }
 }

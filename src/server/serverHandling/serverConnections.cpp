@@ -15,12 +15,28 @@ void Server::setupPoll()
     _running = true;
 }
 
+int Server::computeNextTimeout()
+{
+    auto now = std::chrono::steady_clock::now();
+    std::chrono::steady_clock::time_point closestEvent = now + std::chrono::seconds(1);
+
+    for (auto &[fd, player] : _players) {
+        if (player.getNextHungerTime() < closestEvent)
+            closestEvent = player.getNextHungerTime();
+        if (player.getIsBusy() && player.getActionEndTime() < closestEvent)
+            closestEvent = player.getActionEndTime();
+    }
+    if (closestEvent <= now)
+        return 0;
+    return std::chrono::duration_cast<std::chrono::milliseconds>(closestEvent - now).count();
+}
+
 void Server::pollLoop()
 {
-    if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
-        _running = false;
+    auto timeout = computeNextTimeout();
+
+    if (poll(_pollFds.data(), _pollFds.size(), timeout) < 0)
         return;
-    }
     checkActivity();
 }
 
@@ -74,8 +90,11 @@ void Server::removeClient(int fd)
     _clients.erase(fd);
     if (_graphicClients.find(fd) != _graphicClients.end())
         _graphicClients.erase(fd);
-    if (_players.find(fd) != _players.end())
+    if (_players.find(fd) != _players.end()) {
         _players.erase(fd);
+        _teams[_players[fd].getTeamName()].subCurrentPlayers(1);
+        _teams[_players[fd].getTeamName()].subMaxPlayers(1);
+    }
     std::erase_if(_pollFds, [fd](const struct pollfd& pfd) { return pfd.fd == fd; });
 }
 

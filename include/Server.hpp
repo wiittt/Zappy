@@ -22,6 +22,8 @@
 #include <utility>
 #include <Tile.hpp>
 
+#define FOOD_TIMER 126.0
+
 class Server {
     public:
         Server();
@@ -50,6 +52,8 @@ class Server {
         void setPlayerTeamAndInit(std::string teamName, int fd);
         void processRequests();
         void processGameLogic();
+        int computeNextTimeout();
+        void loopHunger();
         
         // Commands
         void help(int fd)
@@ -87,6 +91,7 @@ class Server {
         std::unordered_map<int, server::Client> _clients;
         std::unordered_map<int, zappy::Player> _players;
         std::unordered_map<int, zappy::GraphicClient> _graphicClients;
+        zappy::PlayerCommands _playerCommandsHandler;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
         std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
