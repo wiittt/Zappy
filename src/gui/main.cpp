@@ -9,5 +9,5 @@
 
 int main(int argc, char** argv)
 {
-    return zappy::gui::run(argc, argv);
+    return zappy::gui::Application::run(argc, argv);
 }
