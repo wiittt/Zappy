@@ -16,12 +16,12 @@ RaylibRenderer::~RaylibRenderer() { close(); }
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
-    SetTargetFPS(120);
+    SetTargetFPS(TARGET_FPS);
 
-    camera_.position = Vector3{ 10.0f, 15.0f, 10.0f };
-    camera_.target = Vector3{ 0.0f, 0.0f, 0.0f };
-    camera_.up = Vector3{ 0.0f, 1.0f, 0.0f };
-    camera_.fovy = 45.0f;
+    camera_.position = Vector3{ CAMERA_INIT_POS_X, CAMERA_INIT_POS_Y, CAMERA_INIT_POS_Z };
+    camera_.target = Vector3{ CAMERA_INIT_TARGET_X, CAMERA_INIT_TARGET_Y, CAMERA_INIT_TARGET_Z };
+    camera_.up = Vector3{ CAMERA_UP_X, CAMERA_UP_Y, CAMERA_UP_Z };
+    camera_.fovy = CAMERA_FOVY;
     camera_.projection = CAMERA_PERSPECTIVE;
     DisableCursor();
 }
@@ -38,9 +38,15 @@ void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
     float posX = static_cast<float>(x);
     float posZ = static_cast<float>(y);
 
-    if (inv.food > 0)     DrawSphere(Vector3{posX - 0.2f, 0.6f, posZ - 0.2f}, 0.1f, RED);
-    if (inv.linemate > 0) DrawSphere(Vector3{posX + 0.2f, 0.6f, posZ - 0.2f}, 0.1f, BLUE);
-    if (inv.sibur > 0)    DrawSphere(Vector3{posX - 0.2f, 0.6f, posZ + 0.2f}, 0.1f, GREEN);
+    if (inv.food > 0) {
+        DrawSphere(Vector3{posX + FOOD_OFFSET_X, RESOURCE_ELEVATION, posZ + FOOD_OFFSET_Z}, RESOURCE_RADIUS, RED);
+    }
+    if (inv.linemate > 0) {
+        DrawSphere(Vector3{posX + LINEMATE_OFFSET_X, RESOURCE_ELEVATION, posZ + LINEMATE_OFFSET_Z}, RESOURCE_RADIUS, BLUE);
+    }
+    if (inv.sibur > 0) {
+        DrawSphere(Vector3{posX + SIBUR_OFFSET_X, RESOURCE_ELEVATION, posZ + SIBUR_OFFSET_Z}, RESOURCE_RADIUS, GREEN);
+    }
 }
 
 void RaylibRenderer::drawPlayers(const data::GameState& gameState)
@@ -49,8 +55,8 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
         float posX = static_cast<float>(player.x);
         float posZ = static_cast<float>(player.y);
         
-        DrawCylinder(Vector3{posX, 1.0f, posZ}, 0.3f, 0.3f, 1.0f, 16, PURPLE);
-        DrawCylinderWires(Vector3{posX, 1.0f, posZ}, 0.3f, 0.3f, 1.0f, 16, BLACK);
+        DrawCylinder(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, PURPLE);
+        DrawCylinderWires(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, BLACK);
     }
 }
 
@@ -60,10 +66,10 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
         for (int x = 0; x < gameState.mapWidth; ++x) {
             Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
             
-            Color tileColor = ((x + y) % 2 == 0) ? Color{100, 180, 100, 255} : Color{80, 150, 80, 255};
+            Color tileColor = ((x + y) % 2 == 0) ? TILE_COLOR_EVEN : TILE_COLOR_ODD;
             
-            DrawCube(pos, 1.0f, 1.0f, 1.0f, tileColor);
-            DrawCubeWires(pos, 1.0f, 1.0f, 1.0f, DARKGRAY);
+            DrawCube(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, tileColor);
+            DrawCubeWires(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, DARKGRAY);
 
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
@@ -87,9 +93,9 @@ void RaylibRenderer::draw(const data::GameState& gameState)
     }
 
     BeginDrawing();
-    ClearBackground(Color{30, 30, 40, 255});
+    ClearBackground(BG_COLOR);
     BeginMode3D(camera_);
-    DrawGrid(20, 1.0f);
+    DrawGrid(GRID_SLICES, GRID_SPACING);
 
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
@@ -97,8 +103,8 @@ void RaylibRenderer::draw(const data::GameState& gameState)
     }
 
     EndMode3D();
-    DrawFPS(10, 10);
-    DrawText("Zappy 3D", 10, 40, 20, LIGHTGRAY);
+    DrawFPS(UI_FPS_X, UI_FPS_Y);
+    DrawText(UI_TITLE_TEXT, UI_TITLE_X, UI_TITLE_Y, UI_TITLE_FONT_SIZE, LIGHTGRAY);
     EndDrawing();
 }
 
