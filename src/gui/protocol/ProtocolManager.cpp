@@ -6,9 +6,16 @@
 */
 
 #include "ProtocolManager.hpp"
-#include <sstream>
+#include <iostream>
 
 namespace zappy::gui::protocol {
+
+ProtocolManager::ProtocolManager()
+{
+    commandMap_["msz"] = &ProtocolManager::handleMsz;
+    commandMap_["bct"] = &ProtocolManager::handleBct;
+    commandMap_["pnw"] = &ProtocolManager::handlePnw;
+}
 
 void ProtocolManager::processMessage(const std::string& message, data::GameState& gameState)
 {
@@ -16,9 +23,62 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
-    if (cmd == "msz") {
-        iss >> gameState.mapWidth >> gameState.mapHeight;
+    auto it = commandMap_.find(cmd);
+    
+    if (it != commandMap_.end()) {
+        (this->*(it->second))(iss, gameState);
+    } else {
+        std::cerr << "[Protocol] Undefined command : " << cmd << '\n';
     }
+}
+
+void ProtocolManager::handleMsz(std::istringstream& iss, data::GameState& gameState)
+{
+    iss >> gameState.mapWidth >> gameState.mapHeight;
+    
+    gameState.map.clear();
+    gameState.map.resize(gameState.mapWidth * gameState.mapHeight);
+    
+    for (int y = 0; y < gameState.mapHeight; ++y) {
+        for (int x = 0; x < gameState.mapWidth; ++x) {
+            int index = y * gameState.mapWidth + x;
+            gameState.map[index].x = x;
+            gameState.map[index].y = y;
+        }
+    }
+}
+
+void ProtocolManager::handleBct(std::istringstream& iss, data::GameState& gameState)
+{
+    int x = 0;
+    int y = 0;
+    iss >> x >> y;
+    
+    if (x >= 0 && x < gameState.mapWidth && y >= 0 && y < gameState.mapHeight) {
+        int index = y * gameState.mapWidth + x;
+        iss >> gameState.map[index].resources.food
+            >> gameState.map[index].resources.linemate
+            >> gameState.map[index].resources.deraumere
+            >> gameState.map[index].resources.sibur
+            >> gameState.map[index].resources.mendiane
+            >> gameState.map[index].resources.phiras
+            >> gameState.map[index].resources.thystame;
+    }
+}
+
+void ProtocolManager::handlePnw(std::istringstream& iss, data::GameState& gameState)
+{
+    data::Player p;
+    std::string idStr;
+    
+    iss >> idStr >> p.x >> p.y >> p.orientation >> p.level >> p.teamName;
+    
+    if (!idStr.empty() && idStr[0] == '#') {
+        p.id = std::stoi(idStr.substr(1));
+    } else if (!idStr.empty()) {
+        p.id = std::stoi(idStr);
+    }
+    gameState.players[p.id] = p;
 }
 
 }
