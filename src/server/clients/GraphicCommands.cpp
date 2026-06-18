@@ -105,6 +105,14 @@ std::string zappy::GraphicCommands::pin(const zappy::Player &player) const
     message += std::to_string(player.getSibur()) + " ";
     message += std::to_string(player.getMendiane()) + " ";
     message += std::to_string(player.getThystame()) + "\n";
-    message += "\n";    
+    return message;
+}
+
+std::string zappy::GraphicCommands::pbc(const int pFd, const std::string &text) const
+{
+    std::string message = "pbc #" + std::to_string(pFd);
+
+    message += " ";
+    message += text + "\n";
     return message;
 }     

@@ -100,6 +100,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.forward(player, _width, _height, _tiles);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Right"] = [this](int fd, const std::vector<std::string>& args) {
@@ -108,6 +109,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.right(player);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Left"] = [this](int fd, const std::vector<std::string>& args) {
@@ -116,6 +118,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.left(player);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Broadcast"] = [this](int fd, const std::vector<std::string>& args) {
@@ -126,6 +129,7 @@ void Server::registerPlayerCommands()
                 text += " " + args[i];
             std::string response = _playerCommandsHandler.broadcast(player, text, _clients, _players, _width, _height);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.pbc(fd, text));
         }
     };
 }
