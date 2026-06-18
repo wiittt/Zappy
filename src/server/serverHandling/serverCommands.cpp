@@ -20,6 +20,7 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
         auto it = _graphicCommands.find(cmdVec[0]);
         if (it != _graphicCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
+            std::cout << RED_TXT << "[DEBUG] Command received from GUI: " << inputUser << RESET_TXT << std::endl;
             return;
         }
         _clients[fd].getSocket().write("suc\n");
@@ -27,6 +28,7 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
         auto it = _playerCommands.find(cmdVec[0]);
         if (it != _playerCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
+            std::cout << RED_TXT << "[DEBUG] Command received from Player: " << inputUser << RESET_TXT << std::endl;
             return;
         }
         _clients[fd].getSocket().write("ko : unknown command \"" + cmdVec[0]
