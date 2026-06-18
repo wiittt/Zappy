@@ -57,6 +57,19 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
         
         DrawCylinder(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, PURPLE);
         DrawCylinderWires(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, BLACK);
+
+        float dirX = 0.0f;
+        float dirZ = 0.0f;
+        switch (player.orientation) {
+            case 1: dirZ = -1.0f; break; // North
+            case 2: dirX = 1.0f; break;  // East
+            case 3: dirZ = 1.0f; break;  // South
+            case 4: dirX = -1.0f; break; // West
+        }
+        Vector3 coneStart = { posX, PLAYER_ELEVATION, posZ };
+        Vector3 coneEnd = { posX + (dirX * VISION_CONE_LENGTH), PLAYER_ELEVATION, posZ + (dirZ * VISION_CONE_LENGTH) };
+        
+        DrawCylinderEx(coneStart, coneEnd, VISION_CONE_START_RADIUS, VISION_CONE_END_RADIUS, PLAYER_SLICES, VISION_CONE_COLOR);
     }
 }
 

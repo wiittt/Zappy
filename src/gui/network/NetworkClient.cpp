@@ -92,7 +92,7 @@ void NetworkClient::update()
                     if (!msg.empty() && msg.back() == '\r')
                         msg.pop_back();
                     if (msg == "WELCOME") {
-                        send("GRAPHIC\n");
+                        send("GRAPHIC\nmsz\nmct\n");
                     } else {
                         messages_.push(msg);
                     }
