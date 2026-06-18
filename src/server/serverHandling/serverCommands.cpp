@@ -114,3 +114,10 @@ void Server::processRequests()
         }
     }
 }
+
+void Server::writeToAllGui(const std::string &message)
+{
+    for (auto &it : _clients)
+        if (it.second.getClientTeam() == "GRAPHIC")
+            it.second.getSocket().write(message);
+}

@@ -55,6 +55,7 @@ class Server {
         void processGameLogic();
         int computeNextTimeout();
         void loopHunger();
+        void writeToAllGui(const std::string &message);
         
         // Commands
         void help(int fd)

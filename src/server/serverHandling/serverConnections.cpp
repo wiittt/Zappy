@@ -127,9 +127,7 @@ void Server::removeClient(int fd)
     _clients[fd].getSocket().close();
     _clients.erase(fd);
     if (_players.find(fd) != _players.end()) {
-        for (auto &it : _clients)
-            if (it.second.getClientTeam() == "GRAPHIC")
-                it.second.getSocket().write(_graphicCommandsHandler.pdi(_players[fd]));
+        writeToAllGui(_graphicCommandsHandler.pdi(_players[fd]));
         _players.erase(fd);
         _teams[_players[fd].getTeamName()].subCurrentPlayers(1);
         _teams[_players[fd].getTeamName()].subMaxPlayers(1);
@@ -162,9 +160,7 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
                 _teams[teamName].addCurrentPlayers(1);
                 
                 zappy::Player &p = _players[fd];
-                for (auto &it : _clients)
-                    if (it.second.getClientTeam() == "GRAPHIC")
-                        it.second.getSocket().write(_graphicCommandsHandler.pnw(p));
+                writeToAllGui(_graphicCommandsHandler.pnw(p));
                 return;
             }
         }
