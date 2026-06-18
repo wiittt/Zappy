@@ -45,10 +45,12 @@ void Server::registerGuiCommands()
         _clients[fd].getSocket().write(response);
     };
     _graphicCommands["mct"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
         std::string response = _graphicCommandsHandler.mct(_tiles);
         _clients[fd].getSocket().write(response);
     };
     _graphicCommands["tna"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
         std::string response = _graphicCommandsHandler.tna(_teamNames);
         _clients[fd].getSocket().write(response);
     };
@@ -118,6 +120,7 @@ void Server::processRequests()
         } else {
             auto cmd = _playerCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
+            std::cout << "\033[31m[DEBUG]\033[0m Client: " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
         }
     }
 }

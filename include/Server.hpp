@@ -21,6 +21,7 @@
 #include <utility>
 #include <Tile.hpp>
 #include "GraphicCommands.hpp"
+#include <iostream>
 
 #define FOOD_TIMER 126.0
 

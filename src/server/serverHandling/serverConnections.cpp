@@ -150,9 +150,9 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
             if (slotsFree >= 1) {
                 _players.try_emplace(fd, 0, 0, teamName, fd); // TODO: Gérer l'apparition aléatoire X,Y plus tard
                 _clients[fd].setClientTeam(teamName);
-                std::string slotsStr = std::to_string(slotsFree - 1) + "\n";
+                std::string slotsStr = std::to_string(slotsFree - 1);
                 
-                _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
+                _clients[fd].getSocket().write(std::to_string(slotsFree));
                 _clients[fd].getSocket().write(std::to_string(_width) + " " + std::to_string(_height) + "\n");
                 _teams[teamName].addCurrentPlayers(1);
                 
