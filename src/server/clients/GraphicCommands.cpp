@@ -73,3 +73,38 @@ std::string zappy::GraphicCommands::pdi(const zappy::Player &player) const
     message += "\n";
     return message;
 }
+
+std::string zappy::GraphicCommands::ppo(const zappy::Player &player) const
+{
+    std::string message = "ppo #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(player.getX());
+    message += " " + std::to_string(player.getY());
+    message += " " + std::to_string(player.getDirection());
+    message += "\n";    
+    return message;
+}        
+
+std::string zappy::GraphicCommands::plv(const zappy::Player &player) const
+{
+    std::string message = "plv #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(player.getLevel());
+    message += "\n";    
+    return message;
+}        
+
+std::string zappy::GraphicCommands::pin(const zappy::Player &player) const
+{
+    std::string message = "pin #" + std::to_string(player.getFd());
+
+    message += " ";
+    message += std::to_string(player.getFood()) + " ";
+    message += std::to_string(player.getLinemate()) + " ";
+    message += std::to_string(player.getDeraumere()) + " ";
+    message += std::to_string(player.getSibur()) + " ";
+    message += std::to_string(player.getMendiane()) + " ";
+    message += std::to_string(player.getThystame()) + "\n";
+    message += "\n";    
+    return message;
+}     
