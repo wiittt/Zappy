@@ -110,3 +110,26 @@ Once the server started, you will need to provide the required arguments defined
 - `-p port`: Network port on which the server is listening.
 - `-n name`: Name of the team to join.
 - `-h machine`: (Optional) The server host. Default is `localhost`.
+
+### Tests
+
+We use `pytest` to test the AI functions.
+
+To install pytest:
+
+```bash
+pip3 install pytest --break-system-packages
+```
+
+To run the tests:
+
+```bash
+make tests_ai
+```
+
+The test suite covers:
+
+- Argument parsing (`test_parsing.py`)
+- Server commands (`test_commands.py`)
+- Message handling and broadcast (`test_message.py`)
+- Elevation logic (`test_elevation.py`)

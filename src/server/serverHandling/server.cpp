@@ -7,6 +7,7 @@
 
 #include "Server.hpp"
 #include <algorithm>
+#include "Utils.hpp"
 
 Server::Server(int port, int width, int height, const std::vector<std::string> &teamNames, int clientsNb, int freq): 
     _port(port), _width(width), _height(height), _teamNames(teamNames), _clientsNb(clientsNb), _freq(freq)
@@ -78,8 +79,35 @@ void Server::loopHunger()
     return;
 }
 
+double Server::getActionDuration(const std::string &action)
+{
+    if (_actionsDuration.find(action) != _actionsDuration.end())
+        return (_actionsDuration[action] / _freq);
+    return 0;
+}
+
+void Server::loopAction()
+{
+    auto now = std::chrono::steady_clock::now();
+
+    for (auto &it : _players) {
+        if (!it.second.getIsBusy() || it.second.getActionEndTime() > now)
+            continue;
+        const std::vector<std::string> &cmdVec = it.second.getCurrentCommand();
+        auto cmd = _playerCommands.find(cmdVec[0]);
+        if (cmd != _playerCommands.end())
+            cmd->second(it.first, cmdVec);
+        std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it.first << ", Commands END of chrono: " << cmdVec[0] << std::endl;
+        it.second.setIsBusy(false);
+        it.second.removeCurrentCommand();
+    }
+    return;
+}
+        
+
 void Server::processGameLogic()
 {
     loopHunger();
+    loopAction();
     return;
 }
