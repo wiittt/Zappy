@@ -40,7 +40,8 @@ GUI_SRC  = src/gui/main.cpp 						\
            src/gui/core/Core.cpp 					\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
-           src/gui/graphics/RaylibRenderer.cpp
+           src/gui/graphics/RaylibRenderer.cpp		\
+		   src/server/serverHandling/socket.cpp 	\
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 

@@ -19,16 +19,31 @@ Core::Core(std::unique_ptr<network::INetworkClient> netObj,
 void Core::run(const std::string& host, int port)
 {
     network_->connect(host, port);
-    renderer_->init(800, 600, "Zappy GUI");
+    renderer_->init(1920, 1080, "Zappy GUI");
+    bool isAuthentified = false;
+    bool isMszSent = false;
+    bool isMctSent = false;
 
     while (!renderer_->shouldClose() && gameState_.isRunning) {
         network_->update();
+        if (isAuthentified && !isMszSent) {
+            network_->send("msz\n");
+            isMszSent = true;
+        }
         while (auto msg = network_->extractMessage()) {
+            if (*msg == "WELCOME") {
+                network_->send("GRAPHIC\n");
+                isAuthentified = true;
+                continue;
+            }
             protocol_->processMessage(*msg, gameState_);
+            if (!isMctSent && msg->find("msz") == 0) {
+                network_->send("mct\n");
+                isMctSent = true;
+            }
         }
         renderer_->draw(gameState_);
     }
-
     renderer_->close();
     network_->disconnect();
 }
