@@ -2,6 +2,43 @@
 
 Zappy is a multiplayer network game. This repository contains the code for the server, the graphical client (GUI), and the artificial intelligence (AI).
 
+## Server
+
+The server is developed in **C++** and manages game state, client connections, and synchronization between all players.
+
+### Prerequisites
+
+You need a standard development environment for C projects:
+
+```bash
+sudo apt update && sudo apt install -y build-essential git cmake
+```
+
+### Compilation
+
+Compile the server from the root of the project with:
+
+```bash
+make zappy_server
+```
+
+*(Note: Use `make` to compile all project binaries: server, gui, ai).*
+
+### Usage
+
+To launch the server:
+
+```bash
+./zappy_server -p <port> -x <width> -y <height> -n <team> -c <clients> -f <frequency>
+```
+
+- `-p port`: Port on which the server will listen.
+- `-x width`: Width of the game map.
+- `-y height`: Height of the game map.
+- `-n team`: Name of a team; repeat this option for each team.
+- `-c clients`: Number of clients allowed per team.
+- `-f frequency`: Game frequency.
+
 ## Graphical Client (GUI)
 
 The graphical client is developed in **C++20** and uses the **Raylib** library for rendering (currently 2D isometric, planned to evolve to 3D). It is based on a highly decoupled MVC architecture.
