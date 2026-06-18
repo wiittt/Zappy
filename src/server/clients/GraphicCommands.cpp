@@ -115,4 +115,12 @@ std::string zappy::GraphicCommands::pbc(const int pFd, const std::string &text) 
     message += " ";
     message += text + "\n";
     return message;
-}     
+}
+
+std::string zappy::GraphicCommands::sgt(const int f) const
+{
+    std::string message = "sgt " + std::to_string(f);
+
+    message += "\n";
+    return message;
+}
