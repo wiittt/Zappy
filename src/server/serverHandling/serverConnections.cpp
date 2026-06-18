@@ -152,13 +152,24 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
         if (it == teamName) {
             int slotsFree = _teams[teamName].getMaxPlayers() - _teams[teamName].getCurrentPlayers();
             _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
-            if (slotsFree >=1) {
-                _players.try_emplace(fd, 0, 0, teamName, fd);
+            if (slotsFree >= 1) {
+                _players.try_emplace(fd, 0, 0, teamName, fd); // TODO: Gérer l'apparition aléatoire X,Y plus tard
                 _clients[fd].setClientTeam(teamName);
-                std::string mapSize = std::to_string(_width) + " ";
-                mapSize += std::to_string(_height) + "\n";
-                _clients[fd].getSocket().write(mapSize);
+                std::string slotsStr = std::to_string(slotsFree - 1) + "\n";
+                
+                _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
+                _clients[fd].getSocket().write(std::to_string(_width) + " " + std::to_string(_height) + "\n");
                 _teams[teamName].addCurrentPlayers(1);
+                
+                zappy::Player &p = _players[fd];
+                std::string pnwMsg = "pnw #" + std::to_string(fd) + " " + 
+                                     std::to_string(p.getX()) + " " + 
+                                     std::to_string(p.getY()) + " 1 1 " + 
+                                     teamName + "\n";
+                
+                for (const auto &guiPair : _graphicClients) {
+                    _clients[guiPair.first].getSocket().write(pnwMsg);
+                }
                 return;
             }
         }

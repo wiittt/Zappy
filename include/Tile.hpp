@@ -21,6 +21,7 @@ class Tile {
         size_t getX() const {return _x;}
         size_t getY() const {return _y;}
         std::string getTileContent() const;
+        int getResourceQuantity(const std::string &resource) const;
 
         // Setters
         void setX(size_t x) {_x = x;}

@@ -22,6 +22,7 @@ namespace zappy::gui::protocol {
         void handleMsz(std::istringstream &iss, data::GameState &gameState);
         void handleBct(std::istringstream &iss, data::GameState &gameState);
         void handlePnw(std::istringstream &iss, data::GameState &gameState);
+        void handlePdi(std::istringstream &iss, data::GameState &gameState);
 
         using CommandHandler = void (ProtocolManager::*)(std::istringstream&, data::GameState&);
         std::unordered_map<std::string, CommandHandler> commandMap_;

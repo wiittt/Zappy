@@ -15,6 +15,7 @@ ProtocolManager::ProtocolManager()
     commandMap_["msz"] = &ProtocolManager::handleMsz;
     commandMap_["bct"] = &ProtocolManager::handleBct;
     commandMap_["pnw"] = &ProtocolManager::handlePnw;
+    commandMap_["pdi"] = &ProtocolManager::handlePdi;
 }
 
 void ProtocolManager::processMessage(const std::string& message, data::GameState& gameState)
@@ -45,6 +46,20 @@ void ProtocolManager::handleMsz(std::istringstream& iss, data::GameState& gameSt
             gameState.map[index].x = x;
             gameState.map[index].y = y;
         }
+    }
+}
+
+void ProtocolManager::handlePdi(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string idStr;
+    iss >> idStr;
+    
+    if (!idStr.empty() && idStr[0] == '#') {
+        int id = std::stoi(idStr.substr(1));
+        gameState.players.erase(id);
+    } else if (!idStr.empty()) {
+        int id = std::stoi(idStr);
+        gameState.players.erase(id);
     }
 }
 

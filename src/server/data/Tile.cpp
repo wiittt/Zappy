@@ -19,3 +19,11 @@ std::string zappy::Tile::getTileContent() const
           contentStr.pop_back();
      return contentStr;
 }
+
+int zappy::Tile::getResourceQuantity(const std::string &resource) const
+{
+    auto it = _content.find(resource);
+    if (it != _content.end())
+        return it->second;
+    return 0;
+}
