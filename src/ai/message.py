@@ -15,9 +15,8 @@ BROADCAST_RECEIVE: list = []
 def handle_broadcast(response: str):
     """get the text received and print it"""
     parts: tuple = response.split(", ", 1)
-    direction: str = parts[0].split(" ")[1]
+    direction: str = parts[0].split(" ")[1].strip(",")
     text: str = parts[1] if len(parts) > 1 else ""
-
     BROADCAST_RECEIVE.append({"direction": int(direction), "text": text})
 
 def handle_eject(response):
