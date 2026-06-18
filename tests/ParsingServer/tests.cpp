@@ -41,7 +41,7 @@ Test(ParsingServer, missing_required_argument_returns_empty_server)
     optind = 1;
     char *argv[] = {
         (char *)"zappy_server",
-        (char *)"-p", (char *)"4242",
+        // (char *)"-p", (char *)"4242",
         (char *)"-x", (char *)"10",
         (char *)"-y", (char *)"10",
         (char *)"-n", (char *)"TeamA",
@@ -52,12 +52,12 @@ Test(ParsingServer, missing_required_argument_returns_empty_server)
 
     Server server = Server::parsingServer(argc, argv);
 
-    cr_assert_eq(server.getPort(), 4242);
-    cr_assert_eq(server.getWidth(), 10);
-    cr_assert_eq(server.getHeight(), 10);
-    cr_assert_eq(server.getClientsNb(), 2);
+    cr_assert_eq(server.getPort(), 0);
+    cr_assert_eq(server.getWidth(), 0);
+    cr_assert_eq(server.getHeight(), 0);
+    cr_assert_eq(server.getClientsNb(), 0);
     cr_assert_eq(server.getFreq(), 100);
-    cr_assert_eq(server.getTeamNames().size(), 1);
+    cr_assert_eq(server.getTeamNames().size(), 0);
 }
 
 Test(ParsingServer, valid_team_names_parsing)

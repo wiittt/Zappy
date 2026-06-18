@@ -9,25 +9,13 @@
 
 std::string zappy::Tile::getTileContent() const
 {
-    std::string content;
+     std::string contentStr;
 
-    for (int i = 0; i < _food; i++)
-        content += "food ";
-    for (int i = 0; i < _linemate; i++)
-         content += "linemate ";
-    for (int i = 0; i < _deraumere; i++)
-         content += "deraumere ";
-    for (int i = 0; i < _sibur; i++)
-         content += "sibur ";
-    for (int i = 0; i < _mendiane; i++)
-         content += "mendiane ";
-    for (int i = 0; i < _phiras; i++)
-         content += "phiras ";
-    for (int i = 0; i < _thystame; i++)
-         content += "thystame ";
-    for (int i = 0; i < _playersOnTile; i++)
-         content += "player ";
-    if (!content.empty() && content.back() == ' ')
-        content.pop_back();
-   return content;
+     for (auto &it : _content) {
+          for (double quantity = it.second; quantity > 0; quantity--)
+               contentStr += it.first + " ";
+     }
+     if (contentStr.back() == ' ')
+          contentStr.pop_back();
+     return contentStr;
 }

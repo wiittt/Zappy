@@ -39,6 +39,7 @@ Server::~Server()
 int Server::startServer()
 {
     setupPoll();
+    setupWorld();
     while (_running) {
         pollLoop();
         processRequests();

@@ -28,10 +28,12 @@ NetworkClient::~NetworkClient()
 void NetworkClient::connect(const std::string& host, int port)
 {
     socketFd_ = socket(AF_INET, SOCK_STREAM, 0);
-    if (socketFd_ < 0) throw std::runtime_error("Socket creation failed");
+    if (socketFd_ < 0)
+        throw std::runtime_error("Socket creation failed");
 
     struct hostent* server = gethostbyname(host.c_str());
-    if (!server) throw std::runtime_error("Host resolution failed");
+    if (!server)
+        throw std::runtime_error("Host resolution failed");
 
     struct sockaddr_in serv_addr{};
     serv_addr.sin_family = AF_INET;
@@ -63,7 +65,8 @@ void NetworkClient::send(const std::string& message)
 
 void NetworkClient::update()
 {
-    if (!connected_ || socketFd_ < 0) return;
+    if (!connected_ || socketFd_ < 0)
+        return;
 
     struct pollfd pfd{};
     pfd.fd = socketFd_;
@@ -72,8 +75,10 @@ void NetworkClient::update()
     if (poll(&pfd, 1, 0) > 0) {
         if (pfd.revents & POLLOUT) {
             ssize_t sent = ::send(socketFd_, bufferOut_.c_str(), bufferOut_.size(), 0);
-            if (sent > 0) bufferOut_.erase(0, sent);
-            else if (sent < 0) connected_ = false;
+            if (sent > 0)
+                bufferOut_.erase(0, sent);
+            else if
+                (sent < 0) connected_ = false;
         }
         if (pfd.revents & POLLIN) {
             char tBuf[4096];
@@ -84,7 +89,8 @@ void NetworkClient::update()
                 while ((pos = bufferIn_.find('\n')) != std::string::npos) {
                     std::string msg = bufferIn_.substr(0, pos);
                     bufferIn_.erase(0, pos + 1);
-                    if (!msg.empty() && msg.back() == '\r') msg.pop_back();
+                    if (!msg.empty() && msg.back() == '\r')
+                        msg.pop_back();
                     if (msg == "WELCOME") {
                         send("GRAPHIC\n");
                     } else {
@@ -103,7 +109,8 @@ void NetworkClient::update()
 
 std::optional<std::string> NetworkClient::extractMessage()
 {
-    if (messages_.empty()) return std::nullopt;
+    if (messages_.empty())
+        return std::nullopt;
     std::string msg = messages_.front();
     messages_.pop();
     return msg;
