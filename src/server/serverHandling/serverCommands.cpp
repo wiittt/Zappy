@@ -44,6 +44,14 @@ void Server::registerGuiCommands()
         std::string response = _graphicCommandsHandler.bct(_tiles[{std::stoi(args[1]), std::stoi(args[2])}]);
         _clients[fd].getSocket().write(response);
     };
+    _graphicCommands["mct"] = [this](int fd, const std::vector<std::string>& args) {
+        std::string response = _graphicCommandsHandler.mct(_tiles);
+        _clients[fd].getSocket().write(response);
+    };
+    _graphicCommands["tna"] = [this](int fd, const std::vector<std::string>& args) {
+        std::string response = _graphicCommandsHandler.tna(_teamNames);
+        _clients[fd].getSocket().write(response);
+    };
 }
 
 void Server::registerPlayerCommands()
@@ -106,8 +114,7 @@ void Server::processRequests()
         it->second.getCmdBuffer().pop_front();
         if (it->second.getClientTeam() == "GRAPHIC") {
             auto cmd = _graphicCommands.find(cmdVec[0]);
-            (void)cmd;
-            // exec gui command
+            cmd->second(it->first, cmdVec);
         } else {
             auto cmd = _playerCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
