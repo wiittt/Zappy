@@ -54,6 +54,8 @@ AI_TESTS_NAME = test_ai
 ## TESTS GUI
 
 GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp 	\
+				src/gui/tests/test_Application.cpp		\
+				src/gui/tests/test_ProtocolManager.cpp	\
                 src/gui/Application.cpp 				\
            		src/gui/core/Core.cpp 					\
 		   		src/server/serverHandling/socket.cpp 	\

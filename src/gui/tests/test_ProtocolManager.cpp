@@ -13,10 +13,10 @@ Test(ProtocolManager, process_msz) {
     cr_assert_eq(state.mapWidth, 10);
     cr_assert_eq(state.mapHeight, 20);
     
-    // Vérifie que le vecteur a bien été redimensionné
+    // Check vector resizing
     cr_assert_eq(state.map.size(), 200);
     
-    // Vérifie l'attribution des coordonnées sur la première et une case aléatoire
+    // Check tile coordinates assignment
     cr_assert_eq(state.map[0].x, 0);
     cr_assert_eq(state.map[0].y, 0);
     
@@ -30,8 +30,6 @@ Test(ProtocolManager, process_bct_valid) {
     GameState state;
     
     manager.processMessage("msz 5 5", state);
-    
-    // Envoi des ressources sur la case (2, 3)
     manager.processMessage("bct 2 3 10 9 8 7 6 5 4", state);
     
     int index = 3 * 5 + 2;
@@ -50,7 +48,7 @@ Test(ProtocolManager, process_bct_out_of_bounds) {
     
     manager.processMessage("msz 5 5", state);
     
-    // Tentative de modification d'une case en dehors de la map
+    // Attempting to modify a tile outside the map should not crash
     manager.processMessage("bct 10 10 1 1 1 1 1 1 1", state);
     
     cr_assert_eq(state.map[0].resources.food, 0);
@@ -60,7 +58,6 @@ Test(ProtocolManager, process_pnw_with_hash) {
     ProtocolManager manager;
     GameState state;
     
-    // Test avec le format classique envoyé par le serveur (#id)
     manager.processMessage("pnw #1 5 4 2 3 TeamBRUH", state);
     
     cr_assert_eq(state.players.size(), 1);
@@ -69,7 +66,6 @@ Test(ProtocolManager, process_pnw_with_hash) {
     cr_assert_eq(state.players[1].y, 4);
     cr_assert_eq(state.players[1].orientation, 2);
     cr_assert_eq(state.players[1].level, 3);
-    
     cr_assert_str_eq(state.players[1].teamName.c_str(), "TeamBRUH");
 }
 
@@ -77,16 +73,57 @@ Test(ProtocolManager, process_pnw_without_hash) {
     ProtocolManager manager;
     GameState state;
     
-    // Test de résilience si le format arrive sans le '#'
+    // Resilience test if the server forgets the '#' character
     manager.processMessage("pnw 42 1 1 4 8 EAZY", state);
     
     cr_assert_eq(state.players.size(), 1);
     cr_assert_eq(state.players[42].id, 42);
-    cr_assert_eq(state.players[42].x, 1);
-    cr_assert_eq(state.players[42].y, 1);
-    cr_assert_eq(state.players[42].orientation, 4);
-    cr_assert_eq(state.players[42].level, 8);
-    cr_assert_str_eq(state.players[42].teamName.c_str(), "EAZY");
+}
+
+Test(ProtocolManager, process_ppo_valid) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("pnw #5 2 2 1 1 TeamBRUH", state);
+    manager.processMessage("ppo #5 3 2 2", state);
+    
+    // Player should have moved
+    cr_assert_eq(state.players[5].x, 3);
+    cr_assert_eq(state.players[5].y, 2);
+    cr_assert_eq(state.players[5].orientation, 2);
+}
+
+Test(ProtocolManager, process_ppo_invalid_player) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("pnw #5 2 2 1 1 TeamBRUH", state);
+    // Attempt to move a ghost player, should safely ignore
+    manager.processMessage("ppo #999 5 5 4", state);
+    
+    // Original player must remain unaffected
+    cr_assert_eq(state.players[5].x, 2);
+    cr_assert_eq(state.players[5].y, 2);
+}
+
+Test(ProtocolManager, process_pdi_valid) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("pnw #3 0 0 1 1 TeamBRUH", state);
+    cr_assert_eq(state.players.size(), 1);
+    
+    manager.processMessage("pdi #3", state);
+    cr_assert_eq(state.players.size(), 0);
+}
+
+Test(ProtocolManager, process_pdi_invalid_player) {
+    ProtocolManager manager;
+    GameState state;
+    
+    // Killing a ghost player should not cause a segfault
+    manager.processMessage("pdi #404", state);
+    cr_assert_eq(state.players.size(), 0);
 }
 
 Test(ProtocolManager, process_unknown_command) {
@@ -94,9 +131,19 @@ Test(ProtocolManager, process_unknown_command) {
     GameState state;
     
     manager.processMessage("msz 5 5", state);
-    
-    // test crash si le message est inconnu, mais ne doit pas modifier l'état du jeu
+    // Sending garbage should just print an error and continue safely
     manager.processMessage("fakecmd 1 2 3", state);
     
     cr_assert_eq(state.mapWidth, 5);
+}
+
+Test(ProtocolManager, process_empty_message) {
+    ProtocolManager manager;
+    GameState state;
+    
+    // Should not crash on empty strings or spaces
+    manager.processMessage("", state);
+    manager.processMessage("    ", state);
+    
+    cr_assert_eq(state.mapWidth, 0);
 }

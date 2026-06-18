@@ -19,8 +19,28 @@ Test(NetworkClient, connect_invalid_host) {
     }
 }
 
+Test(NetworkClient, disconnect_safety) {
+    NetworkClient client;
+    
+    // Disconnecting an already disconnected client should be safe
+    client.disconnect();
+    cr_assert_eq(client.isConnected(), false);
+}
+
+Test(NetworkClient, update_when_disconnected) {
+    NetworkClient client;
+    
+    // Updating without a connection should exit early without throwing
+    client.update();
+    cr_assert_eq(client.isConnected(), false);
+}
+
 Test(NetworkClient, send_and_extract_empty) {
     NetworkClient client;
+    
+    // Sending data when disconnected shouldn't crash
+    client.send("Test message");
+    
     auto msg = client.extractMessage();
     cr_assert(msg == std::nullopt);
 }
