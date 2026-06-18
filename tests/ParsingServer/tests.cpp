@@ -65,7 +65,7 @@ Test(ParsingServer, valid_team_names_parsing)
     optind = 1;
     char *argv[] = {
         (char *)"zappy_server",
-        (char *)"-p", (char *)"4242",
+        (char *)"-p", (char *)"4243",
         (char *)"-x", (char *)"10",
         (char *)"-y", (char *)"10",
         (char *)"-n", (char *)"TeamA", (char *)"TeamB",
