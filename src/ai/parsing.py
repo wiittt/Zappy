@@ -36,6 +36,8 @@ def parsing(argv):
             if not argv[i + 1].isnumeric():
                 return None
             port = int(argv[i + 1])
+            if port <= 0 or port > 65535:
+                return None
         if argv[i] == "-n":
             name = argv[i + 1]
         if argv[i] == "-h":

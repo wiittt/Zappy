@@ -48,6 +48,7 @@ GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 ## AI COMPILATION
 
 AI_NAME = zappy_ai
+AI_TESTS_NAME = test_ai
 
 ## TESTS GUI
 
@@ -102,6 +103,10 @@ tests_gui:
 	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
 	./unit_tests_gui
 
+tests_ai:
+	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
+	cd $(CURDIR) && python3 -m pytest Tests/ai/ -v
+
 %.o: %.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
@@ -112,10 +117,12 @@ clean:
 	rm -f $(SERVER_OBJ) $(GUI_OBJ) $(TEST_SERVER_OBJ)
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(TEST_SERVER_NAME) unit_tests_gui
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(AI_TESTS_NAME) $(TEST_SERVER_NAME) unit_tests_gui
 	rm -f $(SERVER_OBJ) $(GUI_OBJ)
 	rm -f *.gcno *.gcda
+	rm -rf .pytest_cache
+	find . -type d -name __pycache__ -exec rm -rf {} +
 
 re: fclean all
 
-.PHONY: all zappy_server zappy_gui zappy_ai tests_gui clean fclean re
+.PHONY: all zappy_server zappy_gui zappy_ai tests_server tests_gui tests_ai clean fclean re
