@@ -140,9 +140,6 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
     // If the client is GUI
     if (teamName == "GRAPHIC") {
         _clients[fd].setClientTeam(teamName);
-        std::string mapSize = "msz " + std::to_string(_width) + " ";
-        mapSize += std::to_string(_height) + "\n";
-        _clients[fd].getSocket().write(mapSize);
         return;
     }
     // Check if team exists and gives client a player class
