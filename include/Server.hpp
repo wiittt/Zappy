@@ -57,6 +57,7 @@ class Server {
         int computeNextTimeout();
         void loopHunger();
         void writeToAllGui(const std::string &message);
+        int checkPlayerId(const std::vector<std::string> &args, int fd);
         
         // Commands
         void help(int fd)

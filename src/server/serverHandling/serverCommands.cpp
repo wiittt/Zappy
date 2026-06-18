@@ -33,6 +33,21 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
     }
 }
 
+int Server::checkPlayerId(const std::vector<std::string> &args, int fd)
+{
+    if (args.size() != 2 || args[1].front() != '#' || args[1].size() <= 1) {
+        _clients[fd].getSocket().write("sbp\n");
+        return -84;
+    }
+    int pFd = std::stoi(args[1].c_str() + 1);
+    if (_players.find(pFd) == _players.end()) {
+       _clients[fd].getSocket().write("sbp\n");
+       return -84;
+    }
+    return pFd;
+}
+
+
 void Server::registerGuiCommands()
 {
     _graphicCommands["msz"] = [this](int fd, const std::vector<std::string> &args) {
@@ -40,20 +55,53 @@ void Server::registerGuiCommands()
         std::string response = _graphicCommandsHandler.msz(_width, _height);
         _clients[fd].getSocket().write(response);
     };
-    _graphicCommands["bct"] = [this](int fd, const std::vector<std::string>& args) {
+    _graphicCommands["bct"] = [this](int fd, const std::vector<std::string> &args) {
         std::string response = _graphicCommandsHandler.bct(_tiles[{std::stoi(args[1]), std::stoi(args[2])}]);
         _clients[fd].getSocket().write(response);
     };
-    _graphicCommands["mct"] = [this](int fd, const std::vector<std::string>& args) {
+    _graphicCommands["mct"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
         std::string response = _graphicCommandsHandler.mct(_tiles);
         _clients[fd].getSocket().write(response);
     };
-    _graphicCommands["tna"] = [this](int fd, const std::vector<std::string>& args) {
+    _graphicCommands["sgt"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        std::string response = _graphicCommandsHandler.sgt(_freq);
+        _clients[fd].getSocket().write(response);
+    };
+    _graphicCommands["tna"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
         std::string response = _graphicCommandsHandler.tna(_teamNames);
         _clients[fd].getSocket().write(response);
     };
+    _graphicCommands["ppo"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        int pFd = checkPlayerId(args, fd);
+        if (pFd == -84)
+            return;
+
+        std::string response = _graphicCommandsHandler.ppo(_players[pFd]);
+        _clients[fd].getSocket().write(response);
+    };
+    _graphicCommands["plv"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        int pFd = checkPlayerId(args, fd);
+        if (pFd == -84)
+            return;
+
+        std::string response = _graphicCommandsHandler.plv(_players[pFd]);
+        _clients[fd].getSocket().write(response);
+    };
+    _graphicCommands["pin"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        int pFd = checkPlayerId(args, fd);
+        if (pFd == -84)
+            return;
+
+        std::string response = _graphicCommandsHandler.pin(_players[pFd]);
+        _clients[fd].getSocket().write(response);
+    };
+    
 }
 
 void Server::registerPlayerCommands()
@@ -64,6 +112,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.forward(player, _width, _height, _tiles);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Right"] = [this](int fd, const std::vector<std::string>& args) {
@@ -72,6 +121,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.right(player);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Left"] = [this](int fd, const std::vector<std::string>& args) {
@@ -80,6 +130,7 @@ void Server::registerPlayerCommands()
             zappy::Player &player = _players[fd];
             std::string response = _playerCommandsHandler.left(player);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.ppo(_players[fd]));
         }
     };
     _playerCommands["Broadcast"] = [this](int fd, const std::vector<std::string>& args) {
@@ -90,6 +141,7 @@ void Server::registerPlayerCommands()
                 text += " " + args[i];
             std::string response = _playerCommandsHandler.broadcast(player, text, _clients, _players, _width, _height);
             _clients[fd].getSocket().write(response);
+            writeToAllGui(_graphicCommandsHandler.pbc(fd, text));
         }
     };
 }
