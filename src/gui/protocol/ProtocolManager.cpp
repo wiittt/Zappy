@@ -26,13 +26,14 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
-    std::cout << GREEN << "[Protocol] Received command: " << cmd << '\n';
+    std::cout << GREEN_TXT << "[Protocol] Received command: " << cmd << '\n';
     auto it = commandMap_.find(cmd);
     
     if (it != commandMap_.end()) {
         (this->*(it->second))(iss, gameState);
     } else {
-        std::cerr << YELLOW << "[Protocol] Undefined command : " << cmd << '\n';
+        std::cerr << YELLOW_TXT << "[Protocol] Undefined command : " << cmd << '\n';
+        std::cout << RESET_TXT;
     }
 }
 

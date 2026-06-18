@@ -94,14 +94,14 @@ void NetworkClient::update()
                     if (!msg.empty() && msg.back() == '\r')
                         msg.pop_back();
                     if (msg == "WELCOME") {
-                        std::cout << BLUE << "[NetworkClient] Received WELCOME\n" << std::endl;
+                        std::cout << BLUE_TXT << "[NetworkClient] Received WELCOME\n" << std::endl;
                         send("GRAPHIC\n");
-                        std::cout << BLUE << "[NetworkClient] Sent GRAPHIC\n" << std::endl;
+                        std::cout << BLUE_TXT << "[NetworkClient] Sent GRAPHIC\n" << std::endl;
                         send("msz\n");
-                        std::cout << BLUE << "[NetworkClient] Sent msz\n" << std::endl;
+                        std::cout << BLUE_TXT << "[NetworkClient] Sent msz\n" << std::endl;
                         send("mct\n");
-                        std::cout << BLUE << "[NetworkClient] Sent mct\n" << std::endl;
-                        std::cout << RESET;
+                        std::cout << BLUE_TXT << "[NetworkClient] Sent mct\n" << std::endl;
+                        std::cout << RESET_TXT;
                     } else {
                         messages_.push(msg);
                     }
