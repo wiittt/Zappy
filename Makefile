@@ -23,6 +23,7 @@ SERVER_SRC	=	src/server/main.cpp 								\
 				src/server/clients/Client.cpp						\
 				src/server/serverHandling/serverConnections.cpp		\
 				src/server/serverHandling/serverCommands.cpp		\
+				src/server/clients/GraphicCommands.cpp				\
 				src/server/clients/PlayerCommands.cpp				\
 				src/server/data/Team.cpp							\
 				src/server/data/Tile.cpp							\
@@ -68,6 +69,7 @@ TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
 					src/server/serverHandling/serverCommands.cpp		\
 					src/server/clients/Player.cpp						\
 					src/server/clients/PlayerCommands.cpp				\
+					src/server/clients/GraphicCommands.cpp				\
 					src/server/clients/Client.cpp						\
 					src/server/data/Team.cpp							\
 					src/server/data/Tile.cpp							\

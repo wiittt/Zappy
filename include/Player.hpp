@@ -9,6 +9,7 @@
 #define PLAYER_HPP_
 #include <string>
 #include <chrono>
+#include <vector>
 
 enum Direction {
     NORTH,

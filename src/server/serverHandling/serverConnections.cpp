@@ -126,9 +126,8 @@ void Server::removeClient(int fd)
 {
     _clients[fd].getSocket().close();
     _clients.erase(fd);
-    if (_graphicClients.find(fd) != _graphicClients.end())
-        _graphicClients.erase(fd);
     if (_players.find(fd) != _players.end()) {
+        writeToAllGui(_graphicCommandsHandler.pdi(_players[fd]));
         _players.erase(fd);
         _teams[_players[fd].getTeamName()].subCurrentPlayers(1);
         _teams[_players[fd].getTeamName()].subMaxPlayers(1);
@@ -141,10 +140,6 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
     // If the client is GUI
     if (teamName == "GRAPHIC") {
         _clients[fd].setClientTeam(teamName);
-        _graphicClients.try_emplace(fd);
-        std::string mapSize = "msz " + std::to_string(_width) + " ";
-        mapSize += std::to_string(_height) + "\n";
-        _clients[fd].getSocket().write(mapSize);
         return;
     }
     // Check if team exists and gives client a player class
@@ -155,21 +150,14 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
             if (slotsFree >= 1) {
                 _players.try_emplace(fd, 0, 0, teamName, fd); // TODO: Gérer l'apparition aléatoire X,Y plus tard
                 _clients[fd].setClientTeam(teamName);
-                std::string slotsStr = std::to_string(slotsFree - 1) + "\n";
+                std::string slotsStr = std::to_string(slotsFree - 1);
                 
-                _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
+                _clients[fd].getSocket().write(std::to_string(slotsFree));
                 _clients[fd].getSocket().write(std::to_string(_width) + " " + std::to_string(_height) + "\n");
                 _teams[teamName].addCurrentPlayers(1);
                 
                 zappy::Player &p = _players[fd];
-                std::string pnwMsg = "pnw #" + std::to_string(fd) + " " + 
-                                     std::to_string(p.getX()) + " " + 
-                                     std::to_string(p.getY()) + " 1 1 " + 
-                                     teamName + "\n";
-                
-                for (const auto &guiPair : _graphicClients) {
-                    _clients[guiPair.first].getSocket().write(pnwMsg);
-                }
+                writeToAllGui(_graphicCommandsHandler.pnw(p));
                 return;
             }
         }

@@ -14,13 +14,14 @@
 #include "Client.hpp"
 #include <unordered_map>
 #include <Player.hpp>
-#include <GraphicClient.hpp>
 #include <functional>
 #include <Team.hpp>
 #include <poll.h>
 #include "PlayerCommands.hpp"
 #include <utility>
 #include <Tile.hpp>
+#include "GraphicCommands.hpp"
+#include <iostream>
 
 #define FOOD_TIMER 126.0
 
@@ -55,6 +56,7 @@ class Server {
         void processGameLogic();
         int computeNextTimeout();
         void loopHunger();
+        void writeToAllGui(const std::string &message);
         
         // Commands
         void help(int fd)
@@ -91,8 +93,8 @@ class Server {
         std::unordered_map<std::string, zappy::Team> _teams;
         std::unordered_map<int, server::Client> _clients;
         std::unordered_map<int, zappy::Player> _players;
-        std::unordered_map<int, zappy::GraphicClient> _graphicClients;
         zappy::PlayerCommands _playerCommandsHandler;
+        zappy::GraphicCommands _graphicCommandsHandler;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
         std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
