@@ -18,6 +18,7 @@ ProtocolManager::ProtocolManager()
     commandMap_["bct"] = &ProtocolManager::handleBct;
     commandMap_["pnw"] = &ProtocolManager::handlePnw;
     commandMap_["pdi"] = &ProtocolManager::handlePdi;
+    commandMap_["ppo"] = &ProtocolManager::handlePpo;
 }
 
 void ProtocolManager::processMessage(const std::string& message, data::GameState& gameState)
@@ -26,7 +27,7 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
-    std::cout << GREEN_TXT << "[Protocol] Received command: " << cmd << '\n';
+    std::cout << GREEN_TXT << "[Protocol] Received command: " << cmd << '\n' << RESET_TXT;
     auto it = commandMap_.find(cmd);
     
     if (it != commandMap_.end()) {
@@ -98,6 +99,29 @@ void ProtocolManager::handlePnw(std::istringstream& iss, data::GameState& gameSt
         p.id = std::stoi(idStr);
     }
     gameState.players[p.id] = p;
+}
+
+void ProtocolManager::handlePpo(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string idStr;
+    int x = 0;
+    int y = 0;
+    int orientation = 1;
+    
+    iss >> idStr >> x >> y >> orientation;
+    
+    int id = -1;
+    if (!idStr.empty() && idStr[0] == '#') {
+        id = std::stoi(idStr.substr(1));
+    } else if (!idStr.empty()) {
+        id = std::stoi(idStr);
+    }
+    
+    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+        gameState.players[id].x = x;
+        gameState.players[id].y = y;
+        gameState.players[id].orientation = orientation;
+    }
 }
 
 }

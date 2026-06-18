@@ -8,8 +8,9 @@
 #ifndef ZAPPY_RAYLIBRENDERER_HPP
 #define ZAPPY_RAYLIBRENDERER_HPP
 
-#include "IRenderer.hpp"
 #include <raylib.h>
+#include <unordered_map>
+#include "IRenderer.hpp"
 
 namespace zappy::gui::graphics {
     class RaylibRenderer : public IRenderer {
@@ -24,6 +25,18 @@ namespace zappy::gui::graphics {
 
     private:
         Camera3D camera_;
+
+        struct VisualPlayer {
+            Vector3 pos;
+            Vector3 targetPos;    
+            Vector3 dir;         
+            Vector3 targetDir; 
+            float scale;          
+            bool isDying;
+        };
+        std::unordered_map<int, VisualPlayer> visualPlayers_;
+
+        void updatePlayerAnimations(const data::GameState& gameState);
         
         void drawMap(const data::GameState& gameState);
         void drawResources(int x, int y, const data::Inventory& inv);
@@ -65,6 +78,12 @@ namespace zappy::gui::graphics {
         static constexpr float PLAYER_RADIUS = 0.3f;
         static constexpr float PLAYER_HEIGHT = 1.0f;
         static constexpr int PLAYER_SLICES = 16;
+        static constexpr float ANIM_SPEED = 6.0f;
+        // Player Vision
+        static constexpr float VISION_CONE_LENGTH = 1.5f;
+        static constexpr float VISION_CONE_START_RADIUS = 0.0f;
+        static constexpr float VISION_CONE_END_RADIUS = 0.8f;
+        static constexpr Color VISION_CONE_COLOR = {255, 255, 0, 100};
 
         // Interface (UI)
         static constexpr int UI_FPS_X = 10;

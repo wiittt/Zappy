@@ -49,17 +49,6 @@ void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
     }
 }
 
-void RaylibRenderer::drawPlayers(const data::GameState& gameState)
-{
-    for (const auto& [id, player] : gameState.players) {
-        float posX = static_cast<float>(player.x);
-        float posZ = static_cast<float>(player.y);
-        
-        DrawCylinder(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, PURPLE);
-        DrawCylinderWires(Vector3{posX, PLAYER_ELEVATION, posZ}, PLAYER_RADIUS, PLAYER_RADIUS, PLAYER_HEIGHT, PLAYER_SLICES, BLACK);
-    }
-}
-
 void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
     for (int y = 0; y < gameState.mapHeight; ++y) {
