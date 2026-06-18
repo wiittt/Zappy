@@ -6,6 +6,7 @@
 */
 
 #include "Server.hpp"
+#include "Utils.hpp"
 #include <sstream>
 
 void Server::dispatchCommand(int fd, const std::string &inputUser)
@@ -169,11 +170,11 @@ void Server::processRequests()
         if (it->second.getClientTeam() == "GRAPHIC") {
             auto cmd = _graphicCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
-            std::cout << "\033[31m[DEBUG]\033[0m Client(GRAPHIC): " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client(GRAPHIC): " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
         } else {
             auto cmd = _playerCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
-            std::cout << "\033[31m[DEBUG]\033[0m Client: " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
         }
     }
 }
