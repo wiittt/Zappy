@@ -56,14 +56,11 @@ class Server {
         void processGameLogic();
         int computeNextTimeout();
         void loopHunger();
+        void loopAction();
+        double getActionDuration(const std::string &action);
         void writeToAllGui(const std::string &message);
         int checkPlayerId(const std::vector<std::string> &args, int fd);
-        
-        // Commands
-        void help(int fd)
-        {
-            _clients[fd].getSocket().write("This is a help command brochacho\n");
-        };
+
 
         // Setters
         void setPort(int port) { _port = port; }
@@ -99,6 +96,7 @@ class Server {
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _graphicCommands;
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
         std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
+        std::unordered_map<std::string, double> _actionsDuration;
 };
 
 #endif /* !SERVER_HPP_ */
