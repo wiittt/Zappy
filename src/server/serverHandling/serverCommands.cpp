@@ -90,6 +90,21 @@ void Server::registerGuiCommands()
             _clients[fd].getSocket().write("tna " + team + "\n");
         }
     };
+    // pdi : Un joueur est mort
+    _graphicCommands["pdi"] = [this](int fd, const std::vector<std::string>& args) {
+        if (args.size() >= 2) {
+            std::string idStr = args[1];
+            if (!idStr.empty() && idStr[0] == '#') {
+                int id = std::stoi(idStr.substr(1));
+                _players.erase(id);
+                _clients[fd].getSocket().write("pdi " + std::to_string(id) + "\n");
+            } else if (!idStr.empty()) {
+                int id = std::stoi(idStr);
+                _players.erase(id);
+                _clients[fd].getSocket().write("pdi " + std::to_string(id) + "\n");
+            }
+        }
+    };
 }
 
 void Server::registerPlayerCommands()
