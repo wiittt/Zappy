@@ -6,6 +6,7 @@
 ##
 
 import socket 
+import random
 
 from macros import *
 from commands import *
@@ -81,7 +82,7 @@ def find_ressources(trantorian: trantorian_t, tiles: tuple, player_socket: socke
                 move_to_tile(index, player_socket)
                 take_object(player_socket, "food")
                 return
-        forward(player_socket)
+        random.choice([forward, left, right])(player_socket)
     else:
         for index, tile_contents in enumerate(tiles):
             stone = missing_stone(trantorian, tile_contents)
@@ -91,7 +92,7 @@ def find_ressources(trantorian: trantorian_t, tiles: tuple, player_socket: socke
                 return
         if search_for_player(player_socket, trantorian):
             return
-        forward(player_socket)
+        random.choice([forward, left, right])(player_socket)
 
 def game_loop(player_socket: socket.socket) -> int:
     """main loop: continuously update inventory, look around, find resources and attempt elevation"""
