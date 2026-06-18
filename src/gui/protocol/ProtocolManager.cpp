@@ -5,8 +5,10 @@
 ** ProtocolManager.cpp
 */
 
-#include "ProtocolManager.hpp"
 #include <iostream>
+#include <raylib.h>
+#include "Utils.hpp"
+#include "ProtocolManager.hpp"
 
 namespace zappy::gui::protocol {
 
@@ -25,12 +27,13 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
+    std::cout << GREEN << "[Protocol] Received command: " << cmd << '\n';
     auto it = commandMap_.find(cmd);
     
     if (it != commandMap_.end()) {
         (this->*(it->second))(iss, gameState);
     } else {
-        std::cerr << "[Protocol] Undefined command : " << cmd << '\n';
+        std::cerr << YELLOW << "[Protocol] Undefined command : " << cmd << '\n';
     }
 }
 

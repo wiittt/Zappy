@@ -28,6 +28,11 @@ class GraphicCommands {
         std::string tna(std::vector<std::string> &teamNames) const;
         std::string pnw(const zappy::Player &player) const;
         std::string pdi(const zappy::Player &player) const;
+        std::string ppo(const zappy::Player &player) const;
+        std::string plv(const zappy::Player &player) const;
+        std::string pin(const zappy::Player &player) const;
+        std::string pbc(const int pFd, const std::string &text) const;
+        std::string sgt(const int f) const;
 };
 }
 

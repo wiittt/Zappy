@@ -5,7 +5,7 @@
 ** NetworkClient.cpp
 */
 
-#include "NetworkClient.hpp"
+#include <iostream>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>
@@ -13,6 +13,8 @@
 #include <netdb.h>
 #include <poll.h>
 #include <stdexcept>
+#include "Utils.hpp"
+#include "NetworkClient.hpp"
 
 namespace zappy::gui::network {
 
@@ -92,9 +94,14 @@ void NetworkClient::update()
                     if (!msg.empty() && msg.back() == '\r')
                         msg.pop_back();
                     if (msg == "WELCOME") {
+                        std::cout << BLUE << "[NetworkClient] Received WELCOME\n" << std::endl;
                         send("GRAPHIC\n");
+                        std::cout << BLUE << "[NetworkClient] Sent GRAPHIC\n" << std::endl;
                         send("msz\n");
+                        std::cout << BLUE << "[NetworkClient] Sent msz\n" << std::endl;
                         send("mct\n");
+                        std::cout << BLUE << "[NetworkClient] Sent mct\n" << std::endl;
+                        std::cout << RESET;
                     } else {
                         messages_.push(msg);
                     }
