@@ -47,6 +47,7 @@ GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 ## AI COMPILATION
 
 AI_NAME = zappy_ai
+AI_TESTS_NAME = test_ai
 
 ## TESTS GUI
 
@@ -100,6 +101,10 @@ tests_server:	$(TEST_SERVER_OBJ)
 tests_gui:
 	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
 	./unit_tests_gui
+
+tests_ai:
+	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
+	cd $(CURDIR) && python3 -m pytest Tests/ai/ -v
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
