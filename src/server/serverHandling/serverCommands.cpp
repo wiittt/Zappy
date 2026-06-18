@@ -33,6 +33,20 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
     }
 }
 
+int Server::checkPlayerId(const std::vector<std::string> &args, int fd)
+{
+    if (args.size() != 2 || args[1].front() != '#' || args[1].size() <= 1) {
+        _clients[fd].getSocket().write("sbp\n");
+        return;
+    }
+    int pFd = std::stoi(args[1].c_str() + 1);
+    if (_players.find(pFd) == _players.end()) {
+       _clients[fd].getSocket().write("sbp\n");
+    }
+    return pFd;
+}
+
+
 void Server::registerGuiCommands()
 {
     _graphicCommands["msz"] = [this](int fd, const std::vector<std::string> &args) {
@@ -56,42 +70,21 @@ void Server::registerGuiCommands()
     };
     _graphicCommands["ppo"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
-        if (args.size() != 2 || args[1].front() != '#' || args[1].size() <= 1) {
-            _clients[fd].getSocket().write("sbp\n");
-            return;
-        }
-        int pFd = std::stoi(args[1].c_str() + 1);
-        if (_players.find(pFd) == _players.end()) {
-           _clients[fd].getSocket().write("sbp\n");
-        }
+        int pFd = checkPlayerId(args, fd);
 
         std::string response = _graphicCommandsHandler.ppo(_players[pFd]);
         _clients[fd].getSocket().write(response);
     };
     _graphicCommands["plv"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
-        if (args.size() != 2 || args[1].front() != '#' || args[1].size() <= 1) {
-            _clients[fd].getSocket().write("sbp\n");
-            return;
-        }
-        int pFd = std::stoi(args[1].c_str() + 1);
-        if (_players.find(pFd) == _players.end()) {
-           _clients[fd].getSocket().write("sbp\n");
-        }
+        int pFd = checkPlayerId(args, fd);
 
         std::string response = _graphicCommandsHandler.plv(_players[pFd]);
         _clients[fd].getSocket().write(response);
     };
     _graphicCommands["pin"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
-        if (args.size() != 2 || args[1].front() != '#' || args[1].size() <= 1) {
-            _clients[fd].getSocket().write("sbp\n");
-            return;
-        }
-        int pFd = std::stoi(args[1].c_str() + 1);
-        if (_players.find(pFd) == _players.end()) {
-           _clients[fd].getSocket().write("sbp\n");
-        }
+        int pFd = checkPlayerId(args, fd);
 
         std::string response = _graphicCommandsHandler.pin(_players[pFd]);
         _clients[fd].getSocket().write(response);
