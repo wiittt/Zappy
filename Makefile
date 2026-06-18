@@ -63,6 +63,7 @@ GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
 
 TEST_SERVER_NAME	=	tests/ParsingServer/tests
 TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
+					tests/serverData/dataTests.cpp						\
 					src/server/parsing/parsing.cpp						\
 					src/server/serverHandling/socket.cpp				\
 					src/server/serverHandling/server.cpp				\
