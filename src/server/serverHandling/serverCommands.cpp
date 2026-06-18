@@ -35,75 +35,14 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
 
 void Server::registerGuiCommands()
 {
-    _graphicCommands["Help"] = [this](int fd,
-        const std::vector<std::string>& args) {
+    _graphicCommands["msz"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
-        help(fd);
+        std::string response = _graphicCommandsHandler.msz(_width, _height);
+        _clients[fd].getSocket().write(response);
     };
-    _graphicCommands["Exit"] = [this](int fd,
-        const std::vector<std::string>& args) {
-        (void)args;
-        removeClient(fd);
-    };
-    // msz : Taille de la carte
-    _graphicCommands["msz"] = [this](int fd, const std::vector<std::string>& args) {
-        (void)args;
-        std::string msg = "msz " + std::to_string(_width) + " " + std::to_string(_height) + "\n";
-        _clients[fd].getSocket().write(msg);
-    };
-
-    // bct X Y : Contenu d'une case
     _graphicCommands["bct"] = [this](int fd, const std::vector<std::string>& args) {
-        if (args.size() >= 3) {
-            int x = std::stoi(args[1]);
-            int y = std::stoi(args[2]);
-            if (x >= 0 && x < _width && y >= 0 && y < _height) {
-                zappy::Tile &t = _tiles[{x, y}];
-                std::string msg = "bct " + std::to_string(x) + " " + std::to_string(y) + " " +
-                    std::to_string(t.getResourceQuantity("food")) + " " +
-                    std::to_string(t.getResourceQuantity("linemate")) + " " +
-                    std::to_string(t.getResourceQuantity("deraumere")) + " " +
-                    std::to_string(t.getResourceQuantity("sibur")) + " " +
-                    std::to_string(t.getResourceQuantity("mendiane")) + " " +
-                    std::to_string(t.getResourceQuantity("phiras")) + " " +
-                    std::to_string(t.getResourceQuantity("thystame")) + "\n";
-                _clients[fd].getSocket().write(msg);
-            }
-        }
-    };
-
-    // mct : Contenu de toute la carte (boucle sur bct)
-    _graphicCommands["mct"] = [this](int fd, const std::vector<std::string>& args) {
-        (void)args;
-        for (int y = 0; y < _height; ++y) {
-            for (int x = 0; x < _width; ++x) {
-                std::vector<std::string> mockArgs = {"bct", std::to_string(x), std::to_string(y)};
-                _graphicCommands["bct"](fd, mockArgs); 
-            }
-        }
-    };
-
-    // tna : Nom des équipes
-    _graphicCommands["tna"] = [this](int fd, const std::vector<std::string>& args) {
-        (void)args;
-        for (const auto &team : _teamNames) {
-            _clients[fd].getSocket().write("tna " + team + "\n");
-        }
-    };
-    // pdi : Un joueur est mort
-    _graphicCommands["pdi"] = [this](int fd, const std::vector<std::string>& args) {
-        if (args.size() >= 2) {
-            std::string idStr = args[1];
-            if (!idStr.empty() && idStr[0] == '#') {
-                int id = std::stoi(idStr.substr(1));
-                _players.erase(id);
-                _clients[fd].getSocket().write("pdi " + std::to_string(id) + "\n");
-            } else if (!idStr.empty()) {
-                int id = std::stoi(idStr);
-                _players.erase(id);
-                _clients[fd].getSocket().write("pdi " + std::to_string(id) + "\n");
-            }
-        }
+        std::string response = _graphicCommandsHandler.bct(_tiles[{std::stoi(args[1]), std::stoi(args[2])}]);
+        _clients[fd].getSocket().write(response);
     };
 }
 

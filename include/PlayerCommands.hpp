@@ -14,7 +14,6 @@
 #include "Tile.hpp"
 #include "Client.hpp"
 #include <utility>
-#include "GraphicClient.hpp"
 #include <unordered_map>
 
 namespace zappy {
