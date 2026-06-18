@@ -173,10 +173,15 @@ void Server::processRequests()
             auto cmd = _graphicCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
             std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client(GRAPHIC): " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
-        } else {
-            auto cmd = _playerCommands.find(cmdVec[0]);
-            cmd->second(it->first, cmdVec);
-            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
+        } else if (_players.find(it->first) != _players.end() &&
+            !_players[it->first].getIsBusy()) {
+            auto player = _players.find(it->first);
+            player->second.setIsBusy(true);
+            player->second.setCurrentCommand(cmdVec);
+            player->second.setActionEndTime(std::chrono::steady_clock::now() +
+                std::chrono::duration_cast<std::chrono::milliseconds>
+                (std::chrono::duration<double>(getActionDuration(cmdVec[0]))));
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->first << ", Commands START of chrono: " << cmdVec[0] << std::endl;
         }
     }
 }

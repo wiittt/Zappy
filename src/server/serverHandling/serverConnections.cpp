@@ -28,6 +28,10 @@ void Server::setupWorld()
         {"phiras", _width * _height * densityTab["phiras"]},
         {"thystame", _width * _height * densityTab["thystame"]}
     };
+    _actionsDuration = {
+        {"Forward", 7.0}, {"Right", 7.0}, {"Left", 7.0}, {"Look", 7.0},
+        {"Inventory", 1.0}, {"Broadcast", 7.0}, {"Connect_nbr", 0.0}, {"Fork", 42.0},
+        {"Eject", 7.0}, {"Take", 7.0}, {"Set", 7.0}, {"Incantation", 300.0}};
 
     srand(time(nullptr));
     for (auto &quantity : resourceQuantity ) {
