@@ -116,10 +116,12 @@ clean:
 	rm -f $(SERVER_OBJ) $(GUI_OBJ) $(TEST_SERVER_OBJ)
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(TEST_SERVER_NAME) unit_tests_gui
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(AI_TESTS_NAME) $(TEST_SERVER_NAME) unit_tests_gui
 	rm -f $(SERVER_OBJ) $(GUI_OBJ)
 	rm -f *.gcno *.gcda
+	rm -rf .pytest_cache
+	find . -type d -name __pycache__ -exec rm -rf {} +
 
 re: fclean all
 
-.PHONY: all zappy_server zappy_gui zappy_ai tests_gui clean fclean re
+.PHONY: all zappy_server zappy_gui zappy_ai tests_server tests_gui tests_ai clean fclean re
