@@ -38,10 +38,11 @@ GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 GUI_SRC  = src/gui/main.cpp 						\
            src/gui/Application.cpp 					\
            src/gui/core/Core.cpp 					\
+		   src/server/serverHandling/socket.cpp 	\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
            src/gui/graphics/RaylibRenderer.cpp		\
-		   src/server/serverHandling/socket.cpp 	\
+		   src/gui/graphics/PlayerAnimations.cpp	\
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 

@@ -78,6 +78,7 @@ namespace zappy::gui::graphics {
         static constexpr float PLAYER_RADIUS = 0.3f;
         static constexpr float PLAYER_HEIGHT = 1.0f;
         static constexpr int PLAYER_SLICES = 16;
+        static constexpr float ANIM_SPEED = 6.0f;
         // Player Vision
         static constexpr float VISION_CONE_LENGTH = 1.5f;
         static constexpr float VISION_CONE_START_RADIUS = 0.0f;

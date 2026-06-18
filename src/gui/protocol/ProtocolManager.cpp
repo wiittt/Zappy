@@ -27,7 +27,7 @@ void ProtocolManager::processMessage(const std::string& message, data::GameState
     std::string cmd;
     iss >> cmd;
     
-    std::cout << GREEN_TXT << "[Protocol] Received command: " << cmd << '\n';
+    std::cout << GREEN_TXT << "[Protocol] Received command: " << cmd << '\n' << RESET_TXT;
     auto it = commandMap_.find(cmd);
     
     if (it != commandMap_.end()) {
