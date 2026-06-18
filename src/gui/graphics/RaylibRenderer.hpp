@@ -1,4 +1,13 @@
-#pragma once
+/*
+** EPITECH PROJECT, 2025
+** G-YEP-400-PAR-4-1-zappy-19
+** File description:
+** RaylibRenderer.hpp
+*/
+
+#ifndef ZAPPY_RAYLIBRENDERER_HPP
+#define ZAPPY_RAYLIBRENDERER_HPP
+
 #include "IRenderer.hpp"
 #include <raylib.h>
 
@@ -14,6 +23,57 @@ namespace zappy::gui::graphics {
         bool shouldClose() const override;
 
     private:
-        Vector2 cartesianToIsometric(int x, int y);
+        Camera3D camera_;
+        
+        void drawMap(const data::GameState& gameState);
+        void drawResources(int x, int y, const data::Inventory& inv);
+        void drawPlayers(const data::GameState& gameState);
+
+        // Window & Camera
+        static constexpr int TARGET_FPS = 120;
+        static constexpr float CAMERA_INIT_POS_X = 10.0f;
+        static constexpr float CAMERA_INIT_POS_Y = 15.0f;
+        static constexpr float CAMERA_INIT_POS_Z = 10.0f;
+        static constexpr float CAMERA_INIT_TARGET_X = 0.0f;
+        static constexpr float CAMERA_INIT_TARGET_Y = 0.0f;
+        static constexpr float CAMERA_INIT_TARGET_Z = 0.0f;
+        static constexpr float CAMERA_UP_X = 0.0f;
+        static constexpr float CAMERA_UP_Y = 1.0f;
+        static constexpr float CAMERA_UP_Z = 0.0f;
+        static constexpr float CAMERA_FOVY = 45.0f;
+
+        // Map & Grid
+        static constexpr float TILE_SIZE = 1.0f;
+        static constexpr int GRID_SLICES = 20;
+        static constexpr float GRID_SPACING = 1.0f;
+        static constexpr Color TILE_COLOR_EVEN = {100, 180, 100, 255};
+        static constexpr Color TILE_COLOR_ODD = {80, 150, 80, 255};
+        static constexpr Color BG_COLOR = {30, 30, 40, 255};
+
+        // Resources
+        static constexpr float RESOURCE_ELEVATION = 0.6f;
+        static constexpr float RESOURCE_RADIUS = 0.1f;
+        static constexpr float FOOD_OFFSET_X = -0.2f;
+        static constexpr float FOOD_OFFSET_Z = -0.2f;
+        static constexpr float LINEMATE_OFFSET_X = 0.2f;
+        static constexpr float LINEMATE_OFFSET_Z = -0.2f;
+        static constexpr float SIBUR_OFFSET_X = -0.2f;
+        static constexpr float SIBUR_OFFSET_Z = 0.2f;
+
+        // Players
+        static constexpr float PLAYER_ELEVATION = 1.0f;
+        static constexpr float PLAYER_RADIUS = 0.3f;
+        static constexpr float PLAYER_HEIGHT = 1.0f;
+        static constexpr int PLAYER_SLICES = 16;
+
+        // Interface (UI)
+        static constexpr int UI_FPS_X = 10;
+        static constexpr int UI_FPS_Y = 10;
+        static constexpr int UI_TITLE_X = 10;
+        static constexpr int UI_TITLE_Y = 40;
+        static constexpr int UI_TITLE_FONT_SIZE = 20;
+        static constexpr const char* UI_TITLE_TEXT = "Zappy 3D";
     };
 }
+
+#endif //ZAPPY_RAYLIBRENDERER_HPP

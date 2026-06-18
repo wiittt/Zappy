@@ -10,13 +10,12 @@ import socket
 
 from macros import *
 from parsing import *
-from connection import *
 from zappy_map import *
-
-def game_loop(zappy_map, client_socket) -> int:
-    return SUCCESS
+from connection import *
+from behavior import game_loop
 
 def main() -> int:
+    """handle all of the ai logic, parse the arguments then start the ai behavior"""
     zappy_map: map_t | None = None
     client_socket: socket.socket | None = None
     parse: Parsing_t = parsing(sys.argv)
@@ -30,7 +29,8 @@ def main() -> int:
     zappy_map = init_map(client_socket)
     if zappy_map == CONNECTION_ERROR:
         return MAP_ERROR
-    return game_loop(zappy_map, client_socket)
+    game_loop(client_socket)
+    return SUCCESS
 
 if __name__ == "__main__":
     sys.exit(main())

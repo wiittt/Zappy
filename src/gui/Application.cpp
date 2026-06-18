@@ -16,10 +16,10 @@
 
 namespace zappy::gui {
 
-int run(int argc, char** argv)
+int Application::run(int argc, char** argv)
 {
     int port = -1;
-    std::string host = "127.0.0.1";
+    std::string host = DEFAULT_HOST;
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -46,7 +46,6 @@ int run(int argc, char** argv)
         std::cerr << "Error: " << e.what() << '\n';
         return 84;
     }
-
     return 0;
 }
 

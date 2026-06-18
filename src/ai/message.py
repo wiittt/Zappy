@@ -5,30 +5,55 @@
 ## handle the message send to and received from the server
 ##
 
-from macros import *
 import sys
+import socket 
 
-def handle_broadcast(response):
-    parts = response.split(", ", 1)
-    direction = parts[0].split(" ")[1]
-    text = parts[1] if len(parts) > 1 else ""
-    print(f"Broadcast received from direction {direction}: {text}")
+from macros import *
+
+BROADCAST_RECEIVE: list = []
+
+def handle_broadcast(response: str):
+    """get the text received and print it"""
+    parts: tuple = response.split(", ", 1)
+    direction: str = parts[0].split(" ")[1]
+    text: str = parts[1] if len(parts) > 1 else ""
+
+    BROADCAST_RECEIVE.append({"direction": int(direction), "text": text})
 
 def handle_eject(response):
-    parts = response.split(": ")
-    direction = parts[1] if len(parts) > 1 else "unknown"
+    """get the ejection coordinates and print it"""
+    parts: tuple = response.split(": ")
+    direction: str = parts[1] if len(parts) > 1 else "unknown"
+
     print(f"Ejected from direction {direction}")
 
-def receive_message(sock) -> str:
-    response = sock.recv(MSG_SIZE).decode("utf-8").strip()
+def send_message(client_socket: socket.socket, data: bytes) -> None:
+    """send data to the server and exit cleanly if the connection is lost"""
+    try:
+        client_socket.send(data)
+    except (BrokenPipeError, OSError):
+        print("Connection to server lost.") 
+        sys.exit(0)
 
+def receive_message(client_socket: socket.socket) -> str:
+    """handle the responses from the server and exit safely on player death"""
+    response: str = None
+
+    try:
+        response = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
+    except (BrokenPipeError, ConnectionResetError, OSError):
+        print("Connection to server lost.")
+        sys.exit(0)
+    if not response:
+        print("Server closed the connection.")
+        sys.exit(0)
     if response == "dead":
         print("Player is dead, exiting.")
         sys.exit(0)
     if response.startswith("message"):
         handle_broadcast(response)
-        return receive_message(sock)
+        return receive_message(client_socket)
     if response.startswith("eject:"):
         handle_eject(response)
-        return receive_message(sock)
+        return receive_message(client_socket)
     return response

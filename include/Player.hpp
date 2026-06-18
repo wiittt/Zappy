@@ -8,12 +8,20 @@
 #ifndef PLAYER_HPP_
 #define PLAYER_HPP_
 #include <string>
+#include <chrono>
+
+enum Direction {
+    NORTH,
+    EAST,
+    SOUTH,
+    WEST
+};
 
 namespace zappy {
 class Player {
     public:
         Player();
-        Player(size_t x, size_t y, const std::string &teamName = "None");
+        Player(size_t x, size_t y, const std::string &teamName = "None", int fd = -1);
         ~Player() = default;
 
          // Getters
@@ -30,8 +38,13 @@ class Player {
         int getThystame() const {return _thystame;}
         std::string getInventory() const;
         int getInActionTimer() const {return _inActionTimer;}
+        Direction getDirection() const {return _direction;}
         const std::string &getCurrentAction() const {return _currentAction;}
         int getActionDuration() const {return _actionduration;}
+        int getFd() const {return _fd;}
+        std::chrono::steady_clock::time_point getNextHungerTime() const {return _nextHungerTime;}
+        bool getIsBusy() const {return _isBusy;}
+        std::chrono::steady_clock::time_point getActionEndTime() const {return _actionEndTime;}
 
         // Setters
         void setLevel(size_t level) {_level = level;}
@@ -47,6 +60,8 @@ class Player {
         void setThystame(int thystame) {_thystame = thystame;}
         void setInActionTimer(int inActionTime) {_inActionTimer = inActionTime;}
         void setActionDuration(int actionDuration) {_actionduration = actionDuration;}
+        void setDirection(Direction direction) {_direction = direction;}
+        void setNextHungerTime(std::chrono::steady_clock::time_point nextHungerTime) {_nextHungerTime = nextHungerTime;}
 
         // Add
         void addFood(int food) {_food += food;}
@@ -64,7 +79,9 @@ class Player {
         size_t _level;
         size_t _x;
         size_t _y;
+        Direction _direction;
         std::string _teamName;
+        int _fd;
         int _food;
         int _linemate;
         int _deraumere;
@@ -75,6 +92,10 @@ class Player {
         int _inActionTimer;
         std::string _currentAction;
         int _actionduration;
+        bool _isBusy = false;
+        std::chrono::steady_clock::time_point _actionEndTime;
+        std::vector<std::string> _currentCommand;
+        std::chrono::steady_clock::time_point _nextHungerTime;
 };
 }
 

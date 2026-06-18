@@ -13,6 +13,7 @@ namespace zappy {
 class Team {
     public:
         Team() = default;
+        Team(const std::string &name, int maxPlayers): _name(name), _maxPlayers(maxPlayers), _currentPlayers(0) {}
         ~Team() = default;
 
          // Getters
@@ -30,6 +31,7 @@ class Team {
 
         // Substract
         void subCurrentPlayers(int currentPlayers);
+        void subMaxPlayers(int playerNb);
 
     private:
         std::string _name;

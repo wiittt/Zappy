@@ -6,9 +6,12 @@
 ##
 
 from macros import *
-
 class Parsing_t:
-    def __init__(self, port, name, machine):
+    """stock the starting arguments:
+    port: Network port on which the server is listening.
+    name: Name of the team to join.
+    machine: (Optional) The server host. Default is localhost"""
+    def __init__(self, port: int, name: str, machine: str):
         self.port = port
         self.name = name
         self.machine = machine
@@ -17,6 +20,8 @@ def print_help():
     print("USAGE: ./zappy_ai -p port -n name -h machine")
 
 def parsing(argv):
+    """assure the program can be safely lauched and
+    retreive the starting arguments"""
     port: int | None = None
     name: str = None
     machine: str = None

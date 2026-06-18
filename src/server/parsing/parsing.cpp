@@ -53,5 +53,6 @@ Server Server::parsingServer(const int ac, char *const *av)
         utils.helpServer();
         return Server();
     }
-    return server;
+    return Server(server.getPort(), server.getWidth(), server.getHeight(),
+        server.getTeamNames(), server.getClientsNb(), server.getFreq());
 }
