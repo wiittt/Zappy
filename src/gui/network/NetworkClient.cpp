@@ -5,18 +5,17 @@
 ** NetworkClient.cpp
 */
 
-#include "NetworkClient.hpp"
-#include <sys/socket.h>
-#include <arpa/inet.h>
-#include <unistd.h>
+#include <iostream>
 #include <fcntl.h>
 #include <netdb.h>
-#include <poll.h>
+#include <arpa/inet.h>
 #include <stdexcept>
+#include "NetworkClient.hpp"
+#include "Utils.hpp"
 
 namespace zappy::gui::network {
 
-NetworkClient::NetworkClient() : socketFd_(-1), connected_(false)
+NetworkClient::NetworkClient() : connected_(false)
 {
 }
 
@@ -27,82 +26,101 @@ NetworkClient::~NetworkClient()
 
 void NetworkClient::connect(const std::string& host, int port)
 {
-    socketFd_ = socket(AF_INET, SOCK_STREAM, 0);
-    if (socketFd_ < 0)
-        throw std::runtime_error("Socket creation failed");
-
-    struct hostent* server = gethostbyname(host.c_str());
-    if (!server)
+    struct hostent* serverInfo = gethostbyname(host.c_str());
+    if (!serverInfo) {
         throw std::runtime_error("Host resolution failed");
-
-    struct sockaddr_in serv_addr{};
-    serv_addr.sin_family = AF_INET;
-    serv_addr.sin_port = htons(port);
-    serv_addr.sin_addr.s_addr = *(long*)(server->h_addr);
-
-    if (::connect(socketFd_, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
-        throw std::runtime_error("Connection failed");
     }
 
-    int flags = fcntl(socketFd_, F_GETFL, 0);
-    fcntl(socketFd_, F_SETFL, flags | O_NONBLOCK);
+    char ipStr[INET_ADDRSTRLEN];
+    inet_ntop(AF_INET, serverInfo->h_addr, ipStr, INET_ADDRSTRLEN);
+
+    socket_.create();
+    socket_.connect(ipStr, port);
+
+    int flags = fcntl(socket_.getFd(), F_GETFL, 0);
+    fcntl(socket_.getFd(), F_SETFL, flags | O_NONBLOCK);
+    
     connected_ = true;
 }
 
 void NetworkClient::disconnect()
 {
-    if (socketFd_ >= 0) {
-        close(socketFd_);
-        socketFd_ = -1;
-    }
+    socket_.close();
     connected_ = false;
 }
 
 void NetworkClient::send(const std::string& message)
 {
-    bufferOut_ += message;
+    if (connected_ && socket_.getFd() >= 0) {
+        socket_.write(message);
+    }
+}
+
+void NetworkClient::sendMsz()
+{
+    if (connected_ && socket_.getFd() >= 0) {
+        socket_.write("msz\n");
+        std::cout << BLUE_TXT << "[NetworkClient] Sent msz\n" << RESET_TXT;
+    }
+}
+
+void NetworkClient::sendMct()
+{
+    if (connected_ && socket_.getFd() >= 0) {
+        socket_.write("mct\n");
+        std::cout << BLUE_TXT << "[NetworkClient] Sent mct\n" << RESET_TXT;
+    }
 }
 
 void NetworkClient::update()
 {
-    if (!connected_ || socketFd_ < 0)
+    if (!connected_ || socket_.getFd() < 0)
         return;
 
     struct pollfd pfd{};
-    pfd.fd = socketFd_;
-    pfd.events = POLLIN | (bufferOut_.empty() ? 0 : POLLOUT);
+    pfd.fd = socket_.getFd();
+    pfd.events = POLLIN;
 
     if (poll(&pfd, 1, 0) > 0) {
-        if (pfd.revents & POLLOUT) {
-            ssize_t sent = ::send(socketFd_, bufferOut_.c_str(), bufferOut_.size(), 0);
-            if (sent > 0)
-                bufferOut_.erase(0, sent);
-            else if
-                (sent < 0) connected_ = false;
-        }
-        if (pfd.revents & POLLIN) {
-            char tBuf[4096];
-            ssize_t recvd = ::recv(socketFd_, tBuf, sizeof(tBuf), 0);
-            if (recvd > 0) {
-                bufferIn_.append(tBuf, recvd);
-                size_t pos;
-                while ((pos = bufferIn_.find('\n')) != std::string::npos) {
-                    std::string msg = bufferIn_.substr(0, pos);
-                    bufferIn_.erase(0, pos + 1);
-                    if (!msg.empty() && msg.back() == '\r')
-                        msg.pop_back();
-                    if (msg == "WELCOME") {
-                        send("GRAPHIC\n");
-                    } else {
-                        messages_.push(msg);
-                    }
-                }
-            } else if (recvd == 0) {
-                connected_ = false;
-            }
-        }
-        if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
+        handleInput(pfd);
+        handleErrors(pfd);
+    }
+}
+
+void NetworkClient::handleInput(const struct pollfd& pfd)
+{
+    if (pfd.revents & POLLIN) {
+        char tBuf[4096];
+        int recvd = socket_.read(tBuf, sizeof(tBuf));
+        
+        if (recvd > 0) {
+            bufferIn_.append(tBuf, recvd);
+            processBuffer();
+        } else if (recvd == 0) {
             connected_ = false;
+        }
+    }
+}
+
+void NetworkClient::handleErrors(const struct pollfd& pfd)
+{
+    if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
+        connected_ = false;
+    }
+}
+
+void NetworkClient::processBuffer()
+{
+    size_t pos;
+    while ((pos = bufferIn_.find('\n')) != std::string::npos) {
+        std::string msg = bufferIn_.substr(0, pos);
+        bufferIn_.erase(0, pos + 1);
+        
+        if (!msg.empty() && msg.back() == '\r') {
+            msg.pop_back();
+        }
+        if (!msg.empty()) {
+            messages_.push(msg); 
         }
     }
 }

@@ -6,6 +6,7 @@
 */
 
 #include "Server.hpp"
+#include "Utils.hpp"
 
 void Server::setupWorld()
 {
@@ -101,6 +102,7 @@ void Server::acceptNewClient()
         _clients.try_emplace(fd, "None", fd);
         _clients[fd].setSocket(newClientSocket);
         _clients[fd].getSocket().write("WELCOME\n");
+        std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Sent to client (fd = " << fd << ") | " << CYAN_TXT << "WELCOME\\n" << RESET_TXT << std::endl;
     }
 }
 

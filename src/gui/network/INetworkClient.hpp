@@ -18,6 +18,8 @@ namespace zappy::gui::network {
         virtual void connect(const std::string& host, int port) = 0;
         virtual void disconnect() = 0;
         virtual void send(const std::string& message) = 0;
+        virtual void sendMsz() = 0;
+        virtual void sendMct() = 0;
         virtual void update() = 0;
         virtual std::optional<std::string> extractMessage() = 0;
         virtual bool isConnected() const = 0;
