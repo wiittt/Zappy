@@ -102,10 +102,9 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
 {
     // If the client is GUI
     if (teamName == "GRAPHIC") {
-         _clients[fd].getSocket().write(std::to_string(1) + "\n");
         _clients[fd].setClientTeam(teamName);
         _graphicClients.try_emplace(fd);
-        std::string mapSize = std::to_string(_width) + " ";
+        std::string mapSize = "msz " + std::to_string(_width) + " ";
         mapSize += std::to_string(_height) + "\n";
         _clients[fd].getSocket().write(mapSize);
         return;
