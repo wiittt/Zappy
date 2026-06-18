@@ -53,13 +53,14 @@ AI_TESTS_NAME = test_ai
 
 ## TESTS GUI
 
-GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
-                src/gui/tests/test_ProtocolManager.cpp \
-                src/gui/Application.cpp \
-                src/gui/core/Core.cpp \
-                src/gui/network/NetworkClient.cpp \
-                src/gui/protocol/ProtocolManager.cpp \
-                src/gui/graphics/RaylibRenderer.cpp
+GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp 	\
+                src/gui/Application.cpp 				\
+           		src/gui/core/Core.cpp 					\
+		   		src/server/serverHandling/socket.cpp 	\
+           		src/gui/network/NetworkClient.cpp 		\
+           		src/gui/protocol/ProtocolManager.cpp 	\
+           		src/gui/graphics/RaylibRenderer.cpp		\
+		   		src/gui/graphics/PlayerAnimations.cpp	\
 
 ## TESTS SERVER
 
