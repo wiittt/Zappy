@@ -38,14 +38,12 @@ class Player {
         int getPhiras() const {return _phiras;}
         int getThystame() const {return _thystame;}
         std::string getInventory() const;
-        int getInActionTimer() const {return _inActionTimer;}
         Direction getDirection() const {return _direction;}
-        const std::string &getCurrentAction() const {return _currentAction;}
-        int getActionDuration() const {return _actionduration;}
         int getFd() const {return _fd;}
         std::chrono::steady_clock::time_point getNextHungerTime() const {return _nextHungerTime;}
         bool getIsBusy() const {return _isBusy;}
         std::chrono::steady_clock::time_point getActionEndTime() const {return _actionEndTime;}
+        std::vector<std::string> getCurrentCommand() const {return _currentCommand;}
 
         // Setters
         void setLevel(size_t level) {_level = level;}
@@ -59,10 +57,11 @@ class Player {
         void setMendiane(int mendiane) {_mendiane = mendiane;}
         void setPhiras(int phiras) {_phiras = phiras;}
         void setThystame(int thystame) {_thystame = thystame;}
-        void setInActionTimer(int inActionTime) {_inActionTimer = inActionTime;}
-        void setActionDuration(int actionDuration) {_actionduration = actionDuration;}
         void setDirection(Direction direction) {_direction = direction;}
         void setNextHungerTime(std::chrono::steady_clock::time_point nextHungerTime) {_nextHungerTime = nextHungerTime;}
+        void setIsBusy(bool isBusy) {_isBusy = isBusy;}
+        void setActionEndTime(std::chrono::steady_clock::time_point actionEndTime) {_actionEndTime = actionEndTime;}
+        void setCurrentCommand(const std::vector<std::string> &currentCommand) {_currentCommand = currentCommand;}
 
         // Add
         void addFood(int food) {_food += food;}
@@ -73,8 +72,9 @@ class Player {
         void addPhiras(int phiras) {_phiras += phiras;}
         void addThystame(int thystame) {_thystame += thystame;}
 
-        // Utils
-        void processAction();
+        // Remove
+        void removeCurrentCommand();
+
 
     private:
         size_t _level;
@@ -90,9 +90,6 @@ class Player {
         int _mendiane;
         int _phiras;
         int _thystame;
-        int _inActionTimer;
-        std::string _currentAction;
-        int _actionduration;
         bool _isBusy = false;
         std::chrono::steady_clock::time_point _actionEndTime;
         std::vector<std::string> _currentCommand;

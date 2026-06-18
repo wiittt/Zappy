@@ -33,20 +33,8 @@ std::string zappy::Player::getInventory() const
     return inventory;
 }
 
-void zappy::Player::processAction()
+void zappy::Player::removeCurrentCommand()
 {
-    if (_currentAction.empty() || _actionduration <= 0)
-        return;
-    if (_inActionTimer > 0) {
-        _inActionTimer -= _actionduration;
-        if (_inActionTimer <= 0) {
-            _inActionTimer = 0;
-            _currentAction.clear();
-            _actionduration = 0;
-        }
-        return;
-    }
-    _currentAction.clear();
-    _actionduration = 0;
-    _inActionTimer = 0;
+    if (!_currentCommand.empty())
+        _currentCommand.clear();
 }
