@@ -34,4 +34,10 @@ void Button::draw() const
         DrawText(text_.c_str(), rect_.x + (rect_.width - textWidth) / 2, rect_.y + (rect_.height - fontSize) / 2, fontSize, textColor);
 }
 
+void Button::setPosition(float x, float y)
+{
+    rect_.x = x;
+    rect_.y = y;
+}
+
 }

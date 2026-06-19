@@ -19,6 +19,7 @@ namespace zappy::gui::graphics {
 
         bool isClicked() const;
         void draw() const;
+        void setPosition(float x, float y);
 
     private:
         Rectangle rect_;
