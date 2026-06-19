@@ -147,6 +147,10 @@ void Server::registerPlayerCommands()
             writeToAllGui(_graphicCommandsHandler.pbc(fd, text));
         }
     };
+    _playerCommands["Connect_nbr"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)
