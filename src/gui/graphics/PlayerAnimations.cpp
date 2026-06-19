@@ -10,7 +10,11 @@
 
 namespace zappy::gui::graphics {
 
-static Vector3 getDirectionFromOrientation(int orientation) {
+static Vector3 getDirectionFromOrientation(int orientation)
+{
+    if (orientation >= 0 && orientation <= 3) {
+        orientation += 1; 
+    }
     switch (orientation) {
         case 1: return { 0.0f, 0.0f, -1.0f}; // North
         case 2: return { 1.0f, 0.0f,  0.0f}; // East
