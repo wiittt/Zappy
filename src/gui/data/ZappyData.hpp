@@ -13,6 +13,12 @@
 #include <map>
 
 namespace zappy::gui::data {
+
+    enum class AppScreen {
+        MENU,
+        SETTINGS,
+        GAME
+    };
     struct Inventory {
         int food = 0;
         int linemate = 0;
@@ -46,6 +52,7 @@ namespace zappy::gui::data {
         std::map<int, Player> players;
         int timeUnit = 1;
         bool isRunning = true;
+        AppScreen currentScreen = AppScreen::MENU;
     };
 }
 
