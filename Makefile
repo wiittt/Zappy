@@ -11,6 +11,7 @@ CXX     = clang++
 CFLAGS   = -Wall -Wextra -Werror -std=c17
 CXXFLAGS = -Wall -Wextra -Werror -std=c++20
 CPPFLAGS = -I./include
+UUIDLIB  = -luuid
 
 ## SERVER COMPILATION
 
@@ -27,6 +28,7 @@ SERVER_SRC	=	src/server/main.cpp 								\
 				src/server/clients/PlayerCommands.cpp				\
 				src/server/data/Team.cpp							\
 				src/server/data/Tile.cpp							\
+				src/server/data/Egg.cpp								\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
@@ -84,6 +86,7 @@ TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
 					src/server/clients/Client.cpp						\
 					src/server/data/Team.cpp							\
 					src/server/data/Tile.cpp							\
+					src/server/data/Egg.cpp								\
 					src/Utils/help.cpp
 
 TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)
@@ -93,7 +96,7 @@ TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)
 all: zappy_server zappy_gui zappy_ai
 
 zappy_server:	$(SERVER_OBJ)
-	$(CXX) $(SERVER_OBJ) -o $(SERVER_NAME) $(CXXFLAGS)
+	$(CXX) $(SERVER_OBJ) -o $(SERVER_NAME) $(CXXFLAGS) $(UUIDLIB)
 
 zappy_gui: $(GUI_OBJ)
 	$(CXX) $(GUI_OBJ) -o $(GUI_NAME) $(CXXFLAGS) $(GUI_LIBS)

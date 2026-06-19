@@ -124,3 +124,56 @@ std::string zappy::GraphicCommands::sgt(const int f) const
     message += "\n";
     return message;
 }
+
+std::string zappy::GraphicCommands::edi(const std::string &eggId) const
+{
+    std::string message = "edi #" + eggId;
+
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pfk(const zappy::Player &player) const
+{
+    std::string message = "pfk #" + std::to_string(player.getFd());
+
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pdr(const zappy::Player &player, const std::string &ressource) const
+{
+    std::string message = "pdr #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(_ressouceNb.at(ressource));
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pgt(const zappy::Player &player, const std::string &ressource) const
+{
+    std::string message = "pgt #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(_ressouceNb.at(ressource));
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::enw(const zappy::Egg &egg, const zappy::Player &player) const
+{
+    std::string message = "enw #" + egg.getUuid();
+
+    message += " #" + std::to_string(player.getFd());
+    message += " " + std::to_string(egg.getX());
+    message += " " + std::to_string(egg.getY());
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pex(const zappy::Player &player) const
+{
+    std::string message = "pex #" + std::to_string(player.getFd());
+
+    message += "\n";
+    return message;
+}

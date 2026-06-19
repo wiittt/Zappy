@@ -28,6 +28,7 @@ class Team {
 
         // Add
         void addCurrentPlayers(int currentPlayers) {_currentPlayers += currentPlayers;}
+        void addMaxPlayers(int playerNb) {_maxPlayers += playerNb;}
 
         // Substract
         void subCurrentPlayers(int currentPlayers);

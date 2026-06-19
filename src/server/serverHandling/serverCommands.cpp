@@ -104,7 +104,6 @@ void Server::registerGuiCommands()
         std::string response = _graphicCommandsHandler.pin(_players[pFd]);
         _clients[fd].getSocket().write(response);
     };
-    
 }
 
 void Server::registerPlayerCommands()
@@ -147,6 +146,44 @@ void Server::registerPlayerCommands()
             writeToAllGui(_graphicCommandsHandler.pbc(fd, text));
         }
     };
+    _playerCommands["Connect_nbr"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
+    };
+    _playerCommands["Eject"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            _clients[fd].getSocket().write(_playerCommandsHandler.eject(_players[fd],
+                _tiles, _clients, _players, _width, _height));
+            for (int i = 0; i < (int)_eggs.size(); ++i) {
+                if (_eggs[i].getX() == _players[fd].getX() && _eggs[i].getY() == _players[fd].getY()) {
+                    writeToAllGui(_graphicCommandsHandler.edi(_eggs[i].getUuid()));
+                    _eggs.erase(_eggs.begin() + i);
+                    i--;
+                }
+            }
+        }
+    };
+    _playerCommands["Fork"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _eggs, _teams));
+        writeToAllGui(_graphicCommandsHandler.enw(_eggs.back(), _players[fd]));
+    };
+    _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        std::string response = _playerCommandsHandler.takeObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+        _clients[fd].getSocket().write(response);
+        if (response == "ok\n")
+            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
+    };
+    _playerCommands["Set"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        std::string response = _playerCommandsHandler.setObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+        _clients[fd].getSocket().write(response);
+        if (response == "ok\n")
+            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
     _playerCommands["Look"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
         if (_players.find(fd) != _players.end()) {
@@ -196,6 +233,9 @@ void Server::processRequests()
             player->second.setActionEndTime(std::chrono::steady_clock::now() +
                 std::chrono::duration_cast<std::chrono::milliseconds>
                 (std::chrono::duration<double>(getActionDuration(cmdVec[0]))));
+            if (cmdVec[0] == "Fork")
+                writeToAllGui(_graphicCommandsHandler.pfk(player->second));
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->first << ", Commands START of chrono: " << cmdVec[0] << std::endl;
         }
     }
 }
