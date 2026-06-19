@@ -134,9 +134,10 @@ void Server::removeClient(int fd)
     _clients.erase(fd);
     if (_players.find(fd) != _players.end()) {
         writeToAllGui(_graphicCommandsHandler.pdi(_players[fd]));
+        std::string teamName = _players[fd].getTeamName();
         _players.erase(fd);
-        _teams[_players[fd].getTeamName()].subCurrentPlayers(1);
-        _teams[_players[fd].getTeamName()].subMaxPlayers(1);
+        _teams[teamName].subCurrentPlayers(1);
+        _teams[teamName].subMaxPlayers(1);
     }
     std::erase_if(_pollFds, [fd](const struct pollfd& pfd) { return pfd.fd == fd; });
 }
