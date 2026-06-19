@@ -108,7 +108,7 @@ zappy_ai:
 	chmod +x $(AI_NAME)
 
 tests_server:	$(TEST_SERVER_OBJ)
-	$(CXX) $(TEST_SERVER_OBJ) -o $(TEST_SERVER_NAME) $(CXXFLAGS) -lcriterion
+	$(CXX) $(TEST_SERVER_OBJ) -o $(TEST_SERVER_NAME) $(CXXFLAGS) $(UUIDLIB) -lcriterion
 	./$(TEST_SERVER_NAME)
 
 tests_gui:
