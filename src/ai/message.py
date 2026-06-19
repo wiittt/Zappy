@@ -9,6 +9,7 @@ import sys
 import socket 
 
 from macros import *
+from utils import bcolors
 
 BROADCAST_RECEIVE: list = []
 
@@ -24,14 +25,15 @@ def handle_eject(response):
     parts: tuple = response.split(": ")
     direction: str = parts[1] if len(parts) > 1 else "unknown"
 
-    print(f"Ejected from direction {direction}")
+    print(f"{bcolors.OKBLUE}Ejected from direction {direction}{bcolors.ENDC}")
 
 def send_message(client_socket: socket.socket, data: bytes) -> None:
     """send data to the server and exit cleanly if the connection is lost"""
     try:
         client_socket.send(data)
+        print(f"{bcolors.OKBLUE}[SEND]{bcolors.ENDC} {bcolors.OKGREEN}{data.decode().strip()}{bcolors.ENDC}")
     except (BrokenPipeError, OSError):
-        print("Connection to server lost.") 
+        print(f"{bcolors.FAIL}Connection to server lost.{bcolors.ENDC}")
         sys.exit(0)
 
 def receive_message(client_socket: socket.socket) -> str:
@@ -44,10 +46,10 @@ def receive_message(client_socket: socket.socket) -> str:
         print("Connection to server lost.")
         sys.exit(0)
     if not response:
-        print("Server closed the connection.")
+        print(f"{bcolors.WARNING}Server closed the connection.{bcolors.ENDC}")
         sys.exit(0)
     if response == "dead":
-        print("Player is dead, exiting.")
+        print(f"{bcolors.OKCYAN}Player is dead, exiting.{bcolors.ENDC}")
         sys.exit(0)
     if response.startswith("message"):
         handle_broadcast(response)
@@ -55,4 +57,5 @@ def receive_message(client_socket: socket.socket) -> str:
     if response.startswith("eject:"):
         handle_eject(response)
         return receive_message(client_socket)
+    print(f"{bcolors.OKBLUE}[RECV]{bcolors.ENDC} {bcolors.OKCYAN}{response}{bcolors.ENDC}")
     return response
