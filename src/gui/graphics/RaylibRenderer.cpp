@@ -69,18 +69,22 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawSettings(data::GameState& gameState)
-{
-    DrawText("SETTINGS", 1920/2 - MeasureText("SETTINGS", 40)/2, 100, 40, RAYWHITE);
-    
-    backBtn_.draw();
-    if (backBtn_.isClicked())
-        gameState.currentScreen = data::AppScreen::MENU;
-}
-
 void RaylibRenderer::drawMenu(data::GameState& gameState)
 {
-    DrawText(UI_TITLE_TEXT, 1920/2 - MeasureText(UI_TITLE_TEXT, 60)/2, 200, 60, RAYWHITE);
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float centerX = screenW / 2.0f;
+    float centerY = screenH / 2.0f;
+
+    // update button positions
+    float btnStartX = centerX - (BTN_WIDTH / 2.0f);
+    playBtn_.setPosition(btnStartX, centerY - BTN_HEIGHT - BTN_SPACING);
+    settingsBtn_.setPosition(btnStartX, centerY);
+    quitBtn_.setPosition(btnStartX, centerY + BTN_HEIGHT + BTN_SPACING);
+
+    // Draw Title
+    float titleY = centerY - 200.0f;
+    DrawText(UI_TITLE_TEXT, centerX - MeasureText(UI_TITLE_TEXT, 60) / 2.0f, titleY, 60, RAYWHITE);
     
     // Draw Buttons
     playBtn_.draw();
