@@ -16,6 +16,7 @@ RaylibRenderer::~RaylibRenderer() { close(); }
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
+    SetExitKey(KEY_NULL);
     SetTargetFPS(TARGET_FPS);
 
     camera_.position = Vector3{ CAMERA_INIT_POS_X, CAMERA_INIT_POS_Y, CAMERA_INIT_POS_Z };
@@ -23,7 +24,7 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
     camera_.up = Vector3{ CAMERA_UP_X, CAMERA_UP_Y, CAMERA_UP_Z };
     camera_.fovy = CAMERA_FOVY;
     camera_.projection = CAMERA_PERSPECTIVE;
-    DisableCursor();
+    EnableCursor();
 }
 
 void RaylibRenderer::close()
@@ -87,22 +88,32 @@ void RaylibRenderer::drawMenu(data::GameState& gameState)
     quitBtn_.draw();
 
     // Handle Clicks
-    if (playBtn_.isClicked())
+    if (playBtn_.isClicked()) {
         gameState.currentScreen = data::AppScreen::GAME;
-    if (settingsBtn_.isClicked())
+        DisableCursor();
+        return;
+    }
+    if (settingsBtn_.isClicked()) {
         gameState.currentScreen = data::AppScreen::SETTINGS;
-    if (quitBtn_.isClicked())
+        return;
+    }
+    if (quitBtn_.isClicked()) {
         gameState.isRunning = false;
+        return;
+    }
 }
 
 void RaylibRenderer::drawGame(data::GameState& gameState)
 {
     if (IsKeyPressed(KEY_ESCAPE)) {
         gameState.currentScreen = data::AppScreen::MENU;
+        EnableCursor();
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden()) EnableCursor();
-        else DisableCursor();
+        if (IsCursorHidden())
+            EnableCursor();
+        else
+            DisableCursor();
     }
     if (IsCursorHidden()) {
         UpdateCamera(&camera_, CAMERA_FREE);
