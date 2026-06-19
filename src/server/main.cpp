@@ -5,7 +5,19 @@
 ** the main
 */
 
-int main()
+#include "Utils.hpp"
+#include "Server.hpp"
+#include <string>
+#include <iostream>
+
+int main(const int ac, char *const *av)
 {
-    return 0;
+    Utils utils;
+
+    if (ac == 2 && std::string(av[1]) == "--help")
+        return utils.helpServer();
+    Server server = Server::parsingServer(ac, av);
+    if (server.getPort() == 0)
+        return 84;
+    return server.startServer();
 }

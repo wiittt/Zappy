@@ -5,7 +5,9 @@
 ** the main
 */
 
-int main()
+#include "Application.hpp"
+
+int main(int argc, char** argv)
 {
-    return 0;
+    return zappy::gui::Application::run(argc, argv);
 }

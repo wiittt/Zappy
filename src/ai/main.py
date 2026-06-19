@@ -5,8 +5,32 @@
 ## the main
 ##
 
-def main():
-    return 0
+import sys
+import socket
+
+from macros import *
+from parsing import *
+from zappy_map import *
+from connection import *
+from behavior import game_loop
+
+def main() -> int:
+    """handle all of the ai logic, parse the arguments then start the ai behavior"""
+    zappy_map: map_t | None = None
+    client_socket: socket.socket | None = None
+    parse: Parsing_t = parsing(sys.argv)
+
+    if parse is None:
+        print_help()
+        return ERROR_ARG
+    client_socket = handle_connection(parse.port, parse.name, parse.machine)
+    if client_socket == CONNECTION_ERROR:
+        return CONNECTION_ERROR
+    zappy_map = init_map(client_socket)
+    if zappy_map == CONNECTION_ERROR:
+        return MAP_ERROR
+    game_loop(client_socket)
+    return SUCCESS
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
