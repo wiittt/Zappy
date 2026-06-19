@@ -65,6 +65,8 @@ GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp 	\
            		src/gui/protocol/ProtocolManager.cpp 	\
            		src/gui/graphics/RaylibRenderer.cpp		\
 		   		src/gui/graphics/PlayerAnimations.cpp	\
+				src/gui/graphics/Button.cpp				\
+		   		src/gui/graphics/Settings.cpp			\
 
 ## TESTS SERVER
 
