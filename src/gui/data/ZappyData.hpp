@@ -13,6 +13,19 @@
 #include <map>
 
 namespace zappy::gui::data {
+
+    enum class AppScreen {
+        MENU,
+        SETTINGS,
+        GAME
+    };
+
+    struct Settings {
+        int windowWidth = 1920;
+        int windowHeight = 1080;
+        int targetFps = 120;
+        bool isFullscreen = false;
+    };
     struct Inventory {
         int food = 0;
         int linemate = 0;
@@ -46,6 +59,8 @@ namespace zappy::gui::data {
         std::map<int, Player> players;
         int timeUnit = 1;
         bool isRunning = true;
+        AppScreen currentScreen = AppScreen::MENU;
+        Settings settings;
     };
 }
 

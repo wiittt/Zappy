@@ -8,7 +8,9 @@
 #include "Player.hpp"
 #include "PlayerCommands.hpp"
 #include "Server.hpp"
+#include "Utils.hpp"
 #include <cmath>
+#include <algorithm>
 
 #define LEFT -1
 #define DOWN -1
@@ -45,7 +47,7 @@ std::string zappy::PlayerCommands::forward(Player &player, size_t mapWidth,
             x = (x + 1) % mapWidth;
             break;
         case Direction::SOUTH:
-            x = (x - 1 + mapWidth) % mapWidth;
+            y = (y + 1) % mapHeight;
             break;
         case Direction::WEST:
             x = (x == 0) ? (mapWidth - 1) : (x - 1);
@@ -97,25 +99,61 @@ std::string zappy::PlayerCommands::left(Player &player)
     return "ok\n";
 }
 
-// Champ de vision (Temps: 7/f, Réponse: [tile1, tile2,...])
-std::string zappy::PlayerCommands::look(const Player player,
+// Calcule une coordonnée de case sur la map (gère les valeurs négatives et le débordement)
+static size_t calcTileCoord(int coord, int mapSize)
+{
+    return static_cast<size_t>(((coord % mapSize) + mapSize) % mapSize);
+}
+
+// Retourne le vecteur avant (fwdX, fwdY) et latéral gauche->droite (latX, latY)
+std::pair<std::pair<int, int>, std::pair<int, int>> zappy::PlayerCommands::getViewVectors(Direction direction) const
+{
+    switch (direction) {
+        case Direction::NORTH:
+            return {{0, -1}, {1, 0}};
+        case Direction::EAST:
+            return {{1, 0}, {0, 1}};
+        case Direction::SOUTH:
+            return {{0, 1}, {-1, 0}};
+        case Direction::WEST:
+            return {{-1, 0}, {0, -1}};
+    }
+    return {{0, -1}, {1, 0}};
+}
+
+// Champ de vision (Temps: 7/f, Réponse: [tile0,tile1,...])
+std::string zappy::PlayerCommands::look(const Player &player, size_t mapWidth, size_t mapHeight,
     std::map<std::pair<size_t, size_t>, Tile> &tiles)
 {
-    (void)player;
-    (void)tiles;
-    //size_t x = player.getX();
-    //size_t y = player.getY();
-    //size_t rangeRight = 0;
-    //size_t rangeLeft = 0;
-    //size_t level = player.getLevel();
-    //std::string objectsSeen = "[";
-//
-    //for (size_t distance = 1; distance <= level; distance++) {
-    //    //for (size_t row = x)
-    //}
-    //objectsSeen += "]\n";
-    //return objectsSeen;
-    return "ok\n";
+    std::string result = "[";
+    int level = static_cast<int>(player.getLevel());
+    int playerX = static_cast<int>(player.getX());
+    int playerY = static_cast<int>(player.getY());
+    auto [forward, lateral] = getViewVectors(player.getDirection());
+    bool firstTile = true;
+
+    // Pour chaque rangée de 0 (case du joueur) jusqu'à son niveau actuel
+    for (int row = 0; row <= level; row++) {
+        // Chaque rangée contient (2 * row + 1) cases, de -row à +row
+        for (int offset = -row; offset <= row; offset++) {
+            // Séparateur entre les tiles
+            if (!firstTile)
+                result += ",";
+            firstTile = false;
+            // Calcul de la position de la tile sur la map
+            size_t tileX = calcTileCoord(playerX + forward.first * row + lateral.first * offset, static_cast<int>(mapWidth));
+            size_t tileY = calcTileCoord(playerY + forward.second * row + lateral.second * offset, static_cast<int>(mapHeight));
+            // Ajout du contenu de la tile
+            if (tiles.find({tileX, tileY}) != tiles.end()) {
+                std::string content = tiles[{tileX, tileY}].getTileContent();
+                if (!content.empty())
+                    result += content;
+            }
+        }
+    }
+    result += "]\n";
+    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: look, Result: " << result;
+    return result;
 }
 
 // Voir l'inventaire et le temps restant à vivre (Temps: 1/f, Réponse: [linemate n, sibur n,...])

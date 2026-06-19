@@ -30,7 +30,8 @@ class PlayerCommands {
             std::map<std::pair<size_t, size_t>, Tile> &tiles);
         std::string right(Player &player);
         std::string left(Player &player);
-        std::string look(const Player player, std::map<std::pair<size_t, size_t>, Tile> &tiles);
+        std::string look(const Player &player, size_t mapWidth, size_t mapHeight, std::map<std::pair<size_t, size_t>, Tile> &tiles);
+        std::pair<std::pair<int, int>, std::pair<int, int>> getViewVectors(Direction direction) const;
         std::string inventory(const Player player);
         std::string broadcast(const Player player, const std::string &text,
             std::unordered_map<int, server::Client> &_clients,
