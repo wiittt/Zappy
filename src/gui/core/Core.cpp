@@ -19,7 +19,7 @@ Core::Core(std::unique_ptr<network::INetworkClient> netObj,
 void Core::run(const std::string& host, int port)
 {
     network_->connect(host, port);
-    renderer_->init(1920, 1080, "Zappy GUI");
+    renderer_->init(gameState_.settings.windowWidth, gameState_.settings.windowHeight, "Zappy GUI");
     bool isAuthentified = false;
     bool isMszSent = false;
     bool isMctSent = false;
