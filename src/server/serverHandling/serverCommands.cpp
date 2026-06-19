@@ -184,6 +184,7 @@ void Server::registerPlayerCommands()
         _clients[fd].getSocket().write(response);
         if (response == "ok\n")
             writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
+    };
     _playerCommands["Look"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
         if (_players.find(fd) != _players.end()) {
