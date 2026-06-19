@@ -20,7 +20,7 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
         auto it = _graphicCommands.find(cmdVec[0]);
         if (it != _graphicCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
-            std::cout << RED_TXT << "[DEBUG] Command received from GUI: " << inputUser << RESET_TXT << std::endl;
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Command received from GUI: " << RED_TXT << inputUser << RESET_TXT << std::endl;
             return;
         }
         _clients[fd].getSocket().write("suc\n");
@@ -28,7 +28,7 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
         auto it = _playerCommands.find(cmdVec[0]);
         if (it != _playerCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
-            std::cout << RED_TXT << "[DEBUG] Command received from Player: " << inputUser << RESET_TXT << std::endl;
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Command received from Player: " << RED_TXT << inputUser << RESET_TXT << std::endl;
             return;
         }
         _clients[fd].getSocket().write("ko : unknown command \"" + cmdVec[0]
@@ -147,6 +147,22 @@ void Server::registerPlayerCommands()
             writeToAllGui(_graphicCommandsHandler.pbc(fd, text));
         }
     };
+    _playerCommands["Look"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.look(player, _width, _height, _tiles);
+            _clients[fd].getSocket().write(response);
+        }
+    };
+    _playerCommands["Inventory"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.inventory(player);
+            _clients[fd].getSocket().write(response);
+        }
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)
@@ -172,7 +188,6 @@ void Server::processRequests()
         if (it->second.getClientTeam() == "GRAPHIC") {
             auto cmd = _graphicCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
-            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client(GRAPHIC): " << it->second.getFd() << ", Commands: " << cmd->first << std::endl;
         } else if (_players.find(it->first) != _players.end() &&
             !_players[it->first].getIsBusy()) {
             auto player = _players.find(it->first);
@@ -181,7 +196,6 @@ void Server::processRequests()
             player->second.setActionEndTime(std::chrono::steady_clock::now() +
                 std::chrono::duration_cast<std::chrono::milliseconds>
                 (std::chrono::duration<double>(getActionDuration(cmdVec[0]))));
-            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->first << ", Commands START of chrono: " << cmdVec[0] << std::endl;
         }
     }
 }
