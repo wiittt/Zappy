@@ -285,14 +285,17 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 {
     if (tile.getResourceQuantity(object) <= 0)
         return "ko\n";
-    (object == "food") ? player.addFood(126) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
-    tile.removeContent(object, 1);
+    int qty = 1;
+    if (object == "food")
+        qty = 126;
+    (object == "food") ? player.addFood(qty) : player.addFood(0);
+    (object == "linemate") ? player.addLinemate(qty) : player.addLinemate(0);
+    (object == "deraumere") ? player.addDeraumere(qty) : player.addDeraumere(0);
+    (object == "sibur") ? player.addSibur(qty) : player.addSibur(0);
+    (object == "mendiane") ? player.addMendiane(qty) : player.addMendiane(0);
+    (object == "phiras") ? player.addPhiras(qty) : player.addPhiras(0);
+    (object == "thystame") ? player.addThystame(qty) : player.addThystame(0);
+    tile.removeContent(object, qty);
     return "ok\n";
 }
 
@@ -307,14 +310,17 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
         || (object == "phiras" && player.getPhiras() <= 0)
         || (object == "thystame" && player.getThystame() <= 0))
         return "ko\n";
-    (object == "food") ? player.addFood(-126) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(-1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(-1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(-1) : player.addThystame(0);
-    tile.addContent(object, 1);
+    int qty = 1;
+    if (object == "food")
+        qty = 126;
+    (object == "food") ? player.addFood(-qty) : player.addFood(0);
+    (object == "linemate") ? player.addLinemate(-qty) : player.addLinemate(0);
+    (object == "deraumere") ? player.addDeraumere(-qty) : player.addDeraumere(0);
+    (object == "sibur") ? player.addSibur(-qty) : player.addSibur(0);
+    (object == "mendiane") ? player.addMendiane(-qty) : player.addMendiane(0);
+    (object == "phiras") ? player.addPhiras(-qty) : player.addPhiras(0);
+    (object == "thystame") ? player.addThystame(-qty) : player.addThystame(0);
+    tile.addContent(object, qty);
     return "ok\n";
 }
 
