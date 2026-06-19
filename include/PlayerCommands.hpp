@@ -14,7 +14,7 @@
 #include "Tile.hpp"
 #include "Client.hpp"
 #include <utility>
-#include "GraphicClient.hpp"
+#include <unordered_map>
 
 namespace zappy {
 class PlayerCommands {
@@ -24,10 +24,10 @@ class PlayerCommands {
 
         // Player Commands
         std::string forward(Player &player, size_t mapWidth, size_t mapHeight,
-            std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles);
+            std::map<std::pair<size_t, size_t>, Tile> &tiles);
         std::string right(Player &player);
         std::string left(Player &player);
-        std::string look(const Player player, std::unordered_map<std::pair<size_t, size_t>, Tile> &tiles);
+        std::string look(const Player player, std::map<std::pair<size_t, size_t>, Tile> &tiles);
         std::string inventory(const Player player);
         std::string broadcast(const Player player, const std::string &text,
             std::unordered_map<int, server::Client> &_clients,

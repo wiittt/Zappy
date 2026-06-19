@@ -1,0 +1,126 @@
+/*
+** EPITECH PROJECT, 2026
+** G-YEP-400-PAR-4-1-zappy-19 [WSL: Ubuntu]
+** File description:
+** GraphicCommands
+*/
+
+#include "GraphicCommands.hpp"
+
+std::string zappy::GraphicCommands::msz(size_t width, size_t height) const
+{
+    std::string message = "msz " + std::to_string(width) + " " + std::to_string(height) + "\n";
+    
+    return message;
+}
+
+std::string zappy::GraphicCommands::bct(const zappy::Tile &tile) const
+{
+    std::string message = "bct " + std::to_string(tile.getX()) + " "
+        + std::to_string(tile.getY()) + " ";
+
+    message += std::to_string(tile.getResourceQuantity("food")) + " ";
+    message += std::to_string(tile.getResourceQuantity("linemate")) + " ";
+    message += std::to_string(tile.getResourceQuantity("deraumere")) + " ";
+    message += std::to_string(tile.getResourceQuantity("sibur")) + " ";
+    message += std::to_string(tile.getResourceQuantity("mendiane")) + " ";
+    message += std::to_string(tile.getResourceQuantity("thystame")) + "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::mct(const std::map<std::pair<size_t, size_t>, zappy::Tile> &tiles) const
+{
+    std::string message;
+
+    for (auto &it : tiles) {
+        message += "bct ";
+        message += std::to_string(it.second.getX()) + " " + std::to_string(it.second.getY()) + " ";
+        message += std::to_string(it.second.getResourceQuantity("food")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("linemate")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("deraumere")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("sibur")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("mendiane")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("thystame")) + "\n";
+    }
+    return message;
+}
+
+std::string zappy::GraphicCommands::tna(std::vector<std::string> &teamNames) const
+{
+    std::string message;
+
+    for (auto &it : teamNames)
+        message += "tna " + it + "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pnw(const zappy::Player &player) const
+{
+    std::string message = "pnw #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(player.getX());
+    message += " " + std::to_string(player.getY());
+    message += " " + std::to_string(player.getDirection());
+    message += " " + std::to_string(player.getLevel());
+    message += " " + player.getTeamName() + "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pdi(const zappy::Player &player) const
+{
+    std::string message = "pdi #" + std::to_string(player.getFd());
+
+    message += "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::ppo(const zappy::Player &player) const
+{
+    std::string message = "ppo #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(player.getX());
+    message += " " + std::to_string(player.getY());
+    message += " " + std::to_string(player.getDirection());
+    message += "\n";    
+    return message;
+}        
+
+std::string zappy::GraphicCommands::plv(const zappy::Player &player) const
+{
+    std::string message = "plv #" + std::to_string(player.getFd());
+
+    message += " " + std::to_string(player.getLevel());
+    message += "\n";    
+    return message;
+}        
+
+std::string zappy::GraphicCommands::pin(const zappy::Player &player) const
+{
+    std::string message = "pin #" + std::to_string(player.getFd());
+
+    message += " ";
+    message += std::to_string(player.getFood()) + " ";
+    message += std::to_string(player.getLinemate()) + " ";
+    message += std::to_string(player.getDeraumere()) + " ";
+    message += std::to_string(player.getSibur()) + " ";
+    message += std::to_string(player.getMendiane()) + " ";
+    message += std::to_string(player.getThystame()) + "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::pbc(const int pFd, const std::string &text) const
+{
+    std::string message = "pbc #" + std::to_string(pFd);
+
+    message += " ";
+    message += text + "\n";
+    return message;
+}
+
+std::string zappy::GraphicCommands::sgt(const int f) const
+{
+    std::string message = "sgt " + std::to_string(f);
+
+    message += "\n";
+    return message;
+}

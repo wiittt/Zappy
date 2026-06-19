@@ -10,12 +10,14 @@
 zappy::Player::Player() : _level(1), _x(0), _y(0), _teamName("None"), _fd(-1), _food(10),
     _linemate(0), _deraumere(0), _sibur(0), _mendiane(0), _phiras(0), _thystame(0)
 {
+    setDirection(Direction::NORTH); 
 }
 
 zappy::Player::Player(size_t x, size_t y, const std::string &teamName, int fd)
     : _level(1), _x(x), _y(y), _teamName(teamName), _fd(fd), _food(10), _linemate(0),
     _deraumere(0), _sibur(0), _mendiane(0), _phiras(0), _thystame(0)
 {
+    setDirection(Direction::NORTH);
 }
 
 
@@ -33,20 +35,8 @@ std::string zappy::Player::getInventory() const
     return inventory;
 }
 
-void zappy::Player::processAction()
+void zappy::Player::removeCurrentCommand()
 {
-    if (_currentAction.empty() || _actionduration <= 0)
-        return;
-    if (_inActionTimer > 0) {
-        _inActionTimer -= _actionduration;
-        if (_inActionTimer <= 0) {
-            _inActionTimer = 0;
-            _currentAction.clear();
-            _actionduration = 0;
-        }
-        return;
-    }
-    _currentAction.clear();
-    _actionduration = 0;
-    _inActionTimer = 0;
+    if (!_currentCommand.empty())
+        _currentCommand.clear();
 }

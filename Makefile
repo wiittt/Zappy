@@ -23,6 +23,8 @@ SERVER_SRC	=	src/server/main.cpp 								\
 				src/server/clients/Client.cpp						\
 				src/server/serverHandling/serverConnections.cpp		\
 				src/server/serverHandling/serverCommands.cpp		\
+				src/server/clients/GraphicCommands.cpp				\
+				src/server/clients/PlayerCommands.cpp				\
 				src/server/data/Team.cpp							\
 				src/server/data/Tile.cpp							\
 				src/Utils/help.cpp
@@ -36,36 +38,45 @@ GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 GUI_SRC  = src/gui/main.cpp 						\
            src/gui/Application.cpp 					\
            src/gui/core/Core.cpp 					\
+		   src/server/serverHandling/socket.cpp 	\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
-           src/gui/graphics/RaylibRenderer.cpp
+           src/gui/graphics/RaylibRenderer.cpp		\
+		   src/gui/graphics/PlayerAnimations.cpp	\
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 
 ## AI COMPILATION
 
 AI_NAME = zappy_ai
+AI_TESTS_NAME = test_ai
 
 ## TESTS GUI
 
-GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp \
-                src/gui/tests/test_ProtocolManager.cpp \
-                src/gui/Application.cpp \
-                src/gui/core/Core.cpp \
-                src/gui/network/NetworkClient.cpp \
-                src/gui/protocol/ProtocolManager.cpp \
-                src/gui/graphics/RaylibRenderer.cpp
+GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp 	\
+				src/gui/tests/test_Application.cpp		\
+				src/gui/tests/test_ProtocolManager.cpp	\
+                src/gui/Application.cpp 				\
+           		src/gui/core/Core.cpp 					\
+		   		src/server/serverHandling/socket.cpp 	\
+           		src/gui/network/NetworkClient.cpp 		\
+           		src/gui/protocol/ProtocolManager.cpp 	\
+           		src/gui/graphics/RaylibRenderer.cpp		\
+		   		src/gui/graphics/PlayerAnimations.cpp	\
 
 ## TESTS SERVER
 
 TEST_SERVER_NAME	=	tests/ParsingServer/tests
 TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
+					tests/serverData/dataTests.cpp						\
 					src/server/parsing/parsing.cpp						\
 					src/server/serverHandling/socket.cpp				\
 					src/server/serverHandling/server.cpp				\
 					src/server/serverHandling/serverConnections.cpp		\
 					src/server/serverHandling/serverCommands.cpp		\
 					src/server/clients/Player.cpp						\
+					src/server/clients/PlayerCommands.cpp				\
+					src/server/clients/GraphicCommands.cpp				\
 					src/server/clients/Client.cpp						\
 					src/server/data/Team.cpp							\
 					src/server/data/Tile.cpp							\
@@ -97,6 +108,10 @@ tests_gui:
 	$(CXX) -Wall -Wextra -std=c++20 --coverage $(CPPFLAGS) $(GUI_TESTS_SRC) -o unit_tests_gui $(GUI_LIBS) -lcriterion
 	./unit_tests_gui
 
+tests_ai:
+	@which python3 > /dev/null 2>&1 || (echo "python3 not found" && exit 1)
+	cd $(CURDIR) && python3 -m pytest Tests/ai/ -v
+
 %.o: %.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
@@ -107,10 +122,12 @@ clean:
 	rm -f $(SERVER_OBJ) $(GUI_OBJ) $(TEST_SERVER_OBJ)
 
 fclean: clean
-	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(TEST_SERVER_NAME) unit_tests_gui
+	rm -f $(SERVER_NAME) $(GUI_NAME) $(AI_NAME) $(AI_TESTS_NAME) $(TEST_SERVER_NAME) unit_tests_gui
 	rm -f $(SERVER_OBJ) $(GUI_OBJ)
 	rm -f *.gcno *.gcda
+	rm -rf .pytest_cache
+	find . -type d -name __pycache__ -exec rm -rf {} +
 
 re: fclean all
 
-.PHONY: all zappy_server zappy_gui zappy_ai tests_gui clean fclean re
+.PHONY: all zappy_server zappy_gui zappy_ai tests_server tests_gui tests_ai clean fclean re

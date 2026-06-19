@@ -10,13 +10,14 @@ import socket
 
 from macros import *
 
+BROADCAST_RECEIVE: list = []
+
 def handle_broadcast(response: str):
     """get the text received and print it"""
     parts: tuple = response.split(", ", 1)
-    direction: str = parts[0].split(" ")[1]
+    direction: str = parts[0].split(" ")[1].strip(",")
     text: str = parts[1] if len(parts) > 1 else ""
-
-    print(f"Broadcast received from direction {direction}: {text}")
+    BROADCAST_RECEIVE.append({"direction": int(direction), "text": text})
 
 def handle_eject(response):
     """get the ejection coordinates and print it"""
@@ -28,15 +29,17 @@ def handle_eject(response):
 def send_message(client_socket: socket.socket, data: bytes) -> None:
     """send data to the server and exit cleanly if the connection is lost"""
     try:
-        send_message(data)
+        client_socket.send(data)
     except (BrokenPipeError, OSError):
         print("Connection to server lost.") 
         sys.exit(0)
 
 def receive_message(client_socket: socket.socket) -> str:
     """handle the responses from the server and exit safely on player death"""
+    response: str = None
+
     try:
-        response: str = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
+        response = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
     except (BrokenPipeError, ConnectionResetError, OSError):
         print("Connection to server lost.")
         sys.exit(0)
