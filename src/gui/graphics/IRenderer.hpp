@@ -16,7 +16,7 @@ namespace zappy::gui::graphics {
         virtual ~IRenderer() = default;
         virtual void init(int width, int height, const std::string& title) = 0;
         virtual void close() = 0;
-        virtual void draw(const data::GameState& gameState) = 0;
+        virtual void draw(data::GameState& gameState) = 0;
         virtual bool shouldClose() const = 0;
     };
 }
