@@ -104,7 +104,6 @@ void Server::registerGuiCommands()
         std::string response = _graphicCommandsHandler.pin(_players[pFd]);
         _clients[fd].getSocket().write(response);
     };
-    
 }
 
 void Server::registerPlayerCommands()
@@ -168,16 +167,23 @@ void Server::registerPlayerCommands()
     _playerCommands["Fork"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
         _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _eggs, _teams));
+        writeToAllGui(_graphicCommandsHandler.enw(_eggs.back(), _players[fd]));
     };
     _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(_playerCommandsHandler.takeObject(_players[fd],
-            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]));
+        std::string response = _playerCommandsHandler.takeObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+        _clients[fd].getSocket().write(response);
+        if (response == "ok\n")
+            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
     };
     _playerCommands["Set"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(_playerCommandsHandler.setObject(_players[fd],
-            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]));
+        std::string response = _playerCommandsHandler.setObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+        _clients[fd].getSocket().write(response);
+        if (response == "ok\n")
+            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
     };
 }
 
@@ -213,6 +219,8 @@ void Server::processRequests()
             player->second.setActionEndTime(std::chrono::steady_clock::now() +
                 std::chrono::duration_cast<std::chrono::milliseconds>
                 (std::chrono::duration<double>(getActionDuration(cmdVec[0]))));
+            if (cmdVec[0] == "Fork")
+                writeToAllGui(_graphicCommandsHandler.pfk(player->second));
             std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->first << ", Commands START of chrono: " << cmdVec[0] << std::endl;
         }
     }
