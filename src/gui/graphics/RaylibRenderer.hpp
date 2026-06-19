@@ -48,11 +48,30 @@ namespace zappy::gui::graphics {
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);
 
+        // Settings methods
+        void updateSettingsPositions(float centerX);
+        void drawSettingsUI(float centerX);
+        void handleSettingsClicks(data::GameState& gameState);
+
         // UI Elements
         Button playBtn_{ BTN_START_X, PLAY_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Play" };
         Button settingsBtn_{ BTN_START_X, SETTINGS_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Settings" };
         Button quitBtn_{ BTN_START_X, QUIT_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Quit" };
         Button backBtn_{ BACK_BTN_X, BACK_BTN_Y, BACK_BTN_WIDTH, BTN_HEIGHT, "Back" };
+
+        // Settings Elements
+        Button res1080Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1920x1080" };
+        Button res720Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1280x720" };
+        Button fullscreenBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Toggle Fullscreen" };
+        Button fps60Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "60 FPS" };
+        Button fps120Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "120 FPS" };
+        static constexpr const char* UI_SETTINGS_TITLE = "SETTINGS";
+        static constexpr int UI_SETTINGS_FONT_SIZE = 40;
+        static constexpr float UI_SETTINGS_Y = 100.0f;
+
+        static constexpr float SETTINGS_ROW_START_Y = 200.0f;
+        static constexpr float SETTINGS_ROW_GAP = 80.0f;
+        static constexpr float SETTINGS_COL_GAP = 10.0f;
 
         // UI Layout Constants
         static constexpr float WINDOW_WIDTH = 1920.0f;

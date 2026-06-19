@@ -69,15 +69,6 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawSettings(data::GameState& gameState)
-{
-    DrawText("SETTINGS", 1920/2 - MeasureText("SETTINGS", 40)/2, 100, 40, RAYWHITE);
-    
-    backBtn_.draw();
-    if (backBtn_.isClicked())
-        gameState.currentScreen = data::AppScreen::MENU;
-}
-
 void RaylibRenderer::drawMenu(data::GameState& gameState)
 {
     DrawText(UI_TITLE_TEXT, 1920/2 - MeasureText(UI_TITLE_TEXT, 60)/2, 200, 60, RAYWHITE);
