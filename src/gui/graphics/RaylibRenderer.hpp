@@ -11,6 +11,7 @@
 #include <raylib.h>
 #include <unordered_map>
 #include "IRenderer.hpp"
+#include "Button.hpp"
 
 namespace zappy::gui::graphics {
     class RaylibRenderer : public IRenderer {
@@ -20,7 +21,7 @@ namespace zappy::gui::graphics {
 
         void init(int width, int height, const std::string& title) override;
         void close() override;
-        void draw(const data::GameState& gameState) override;
+        void draw(data::GameState& gameState) override;
         bool shouldClose() const override;
 
     private:
@@ -42,6 +43,38 @@ namespace zappy::gui::graphics {
         void drawResources(int x, int y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
 
+        // UI Drawing methods
+        void drawMenu(data::GameState& gameState);
+        void drawSettings(data::GameState& gameState);
+        void drawGame(data::GameState& gameState);
+
+        // UI Elements
+        Button playBtn_{ BTN_START_X, PLAY_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Play" };
+        Button settingsBtn_{ BTN_START_X, SETTINGS_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Settings" };
+        Button quitBtn_{ BTN_START_X, QUIT_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Quit" };
+        Button backBtn_{ BACK_BTN_X, BACK_BTN_Y, BACK_BTN_WIDTH, BTN_HEIGHT, "Back" };
+
+        // UI Layout Constants
+        static constexpr float WINDOW_WIDTH = 1920.0f;
+        static constexpr float WINDOW_HEIGHT = 1080.0f;
+
+        static constexpr float BTN_WIDTH = 200.0f;
+        static constexpr float BTN_HEIGHT = 50.0f;
+        static constexpr float BTN_SPACING = 20.0f;
+
+        // Derived center positions for main menu
+        static constexpr float CENTER_X = WINDOW_WIDTH / 2.0f;
+        static constexpr float CENTER_Y = WINDOW_HEIGHT / 2.0f;
+        static constexpr float BTN_START_X = CENTER_X - (BTN_WIDTH / 2.0f);
+
+        static constexpr float PLAY_BTN_Y = CENTER_Y - BTN_HEIGHT - BTN_SPACING;
+        static constexpr float SETTINGS_BTN_Y = CENTER_Y;
+        static constexpr float QUIT_BTN_Y = CENTER_Y + BTN_HEIGHT + BTN_SPACING;
+
+        // Back button specifics
+        static constexpr float BACK_BTN_X = 50.0f;
+        static constexpr float BACK_BTN_Y = 50.0f;
+        static constexpr float BACK_BTN_WIDTH = 150.0f;
         // Window & Camera
         static constexpr int TARGET_FPS = 120;
         static constexpr float CAMERA_INIT_POS_X = 10.0f;

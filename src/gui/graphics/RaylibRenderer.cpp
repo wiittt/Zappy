@@ -68,21 +68,46 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::draw(const data::GameState& gameState)
+void RaylibRenderer::drawSettings(data::GameState& gameState)
 {
+    DrawText("SETTINGS", 1920/2 - MeasureText("SETTINGS", 40)/2, 100, 40, RAYWHITE);
+    
+    backBtn_.draw();
+    if (backBtn_.isClicked())
+        gameState.currentScreen = data::AppScreen::MENU;
+}
+
+void RaylibRenderer::drawMenu(data::GameState& gameState)
+{
+    DrawText(UI_TITLE_TEXT, 1920/2 - MeasureText(UI_TITLE_TEXT, 60)/2, 200, 60, RAYWHITE);
+    
+    // Draw Buttons
+    playBtn_.draw();
+    settingsBtn_.draw();
+    quitBtn_.draw();
+
+    // Handle Clicks
+    if (playBtn_.isClicked())
+        gameState.currentScreen = data::AppScreen::GAME;
+    if (settingsBtn_.isClicked())
+        gameState.currentScreen = data::AppScreen::SETTINGS;
+    if (quitBtn_.isClicked())
+        gameState.isRunning = false;
+}
+
+void RaylibRenderer::drawGame(data::GameState& gameState)
+{
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        gameState.currentScreen = data::AppScreen::MENU;
+    }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden()) {
-            EnableCursor();
-        } else {
-            DisableCursor();
-        }
+        if (IsCursorHidden()) EnableCursor();
+        else DisableCursor();
     }
     if (IsCursorHidden()) {
         UpdateCamera(&camera_, CAMERA_FREE);
     }
 
-    BeginDrawing();
-    ClearBackground(BG_COLOR);
     BeginMode3D(camera_);
     DrawGrid(GRID_SLICES, GRID_SPACING);
 
@@ -90,10 +115,26 @@ void RaylibRenderer::draw(const data::GameState& gameState)
         drawMap(gameState);
         drawPlayers(gameState);
     }
-
     EndMode3D();
     DrawFPS(UI_FPS_X, UI_FPS_Y);
-    DrawText(UI_TITLE_TEXT, UI_TITLE_X, UI_TITLE_Y, UI_TITLE_FONT_SIZE, LIGHTGRAY);
+}
+
+void RaylibRenderer::draw(data::GameState& gameState)
+{
+    BeginDrawing();
+    ClearBackground(BG_COLOR);
+
+    switch (gameState.currentScreen) {
+        case data::AppScreen::MENU:
+            drawMenu(gameState);
+            break;
+        case data::AppScreen::SETTINGS:
+            drawSettings(gameState);
+            break;
+        case data::AppScreen::GAME:
+            drawGame(gameState);
+            break;
+    }
     EndDrawing();
 }
 
