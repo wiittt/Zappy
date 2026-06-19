@@ -194,46 +194,95 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
     return "ok\n";
 }
 
-// Demander le nombre de slots d'équipe inutilisés (Temps: Instantané, Réponse: valeur)
-void zappy::PlayerCommands::connectNbr(const Player player)
-{
-    (void)player;
-    return;
-}
-
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
-void zappy::PlayerCommands::fork(const Player player)
+std::string zappy::PlayerCommands::fork(const Player &player,
+    std::vector<zappy::Egg> &eggs,
+    std::unordered_map<std::string, zappy::Team> &teams)
 {
-    (void)player;
-    return;
+    std::string teamName = player.getTeamName();
+
+    eggs.emplace_back(teamName, player.getX(), player.getY());
+    teams[teamName].addMaxPlayers(1);
+    return "ok\n";
 }
 
 // Expulser les joueurs de la case actuelle dans la direction du regard (Temps: 7/f, Réponse: ok / ko)
-void zappy::PlayerCommands::eject(const Player player)
+std::string zappy::PlayerCommands::eject(const Player &player,
+    std::map<std::pair<size_t, size_t>, zappy::Tile> &tiles,
+    std::unordered_map<int, server::Client> &_clients,
+    std::unordered_map<int, zappy::Player> &_players, size_t mapWidth, size_t mapHeight)
 {
-    (void)player;
-    return;
+    size_t x = player.getX();
+    size_t y = player.getY();
+    int DirX = 0;
+    int DirY = 0;
+
+    // Setting direction in which to push other players
+    (player.getDirection() == Direction::NORTH) ? DirY++ : DirY;
+    (player.getDirection() == Direction::EAST) ? DirX++ : DirX;
+    (player.getDirection() == Direction::SOUTH) ? DirY-- : DirY;
+    (player.getDirection() == Direction::WEST) ? DirX-- : DirX;
+    // looping through players and updating their position as well as sending them eject msg
+    for (auto &PlayerObj : _players) {
+        if (PlayerObj.first == player.getFd() || PlayerObj.second.getX() != x || PlayerObj.second.getY() != y)
+            continue;
+        // Removing player from ancient tile and adding to new one
+        tiles[{x, y}].removeContent("player", 1);
+        PlayerObj.second.setX((x + DirX + mapWidth) % mapWidth);
+        PlayerObj.second.setY((y + DirY + mapHeight) % mapHeight);
+        tiles[{PlayerObj.second.getX(), PlayerObj.second.getY()}].addContent("player", 1);
+        _clients[PlayerObj.first].getSocket().write("eject: "
+            + std::to_string(getTrajectory(PlayerObj.second, x, y, mapWidth, mapHeight))
+            + "\n");
+        // Sending eject msg to all graphic clients
+        for (auto &it : _clients)
+            if (it.second.getClientTeam() == "GRAPHIC")
+                it.second.getSocket().write("pex #" + std::to_string(player.getFd()) + "\n");
+    }
+    return "ok\n";
 }
 
 // Ramasser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
-void zappy::PlayerCommands::takeObject(const Player player, const std::string &object)
+std::string zappy::PlayerCommands::takeObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    (void)player;
-    (void)object;
-    return;
+    if (tile.getResourceQuantity(object) <= 0)
+        return "ko\n";
+    (object == "food") ? player.addFood(1) : player.addFood(0);
+    (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
+    (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
+    (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
+    (object == "mendiane") ? player.addMendiane(1) : player.addMendiane(0);
+    (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
+    (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
+    tile.removeContent(object, 1);
+    return "ok\n";
 }
 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
-void zappy::PlayerCommands::setObject(const Player player, const std::string &object)
+std::string zappy::PlayerCommands::setObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    (void)player;
-    (void)object;
-    return;
+    if ((object == "food" && player.getFood() <= 0)
+        || (object == "linemate" && player.getLinemate() <= 0)
+        || (object == "deraumere" && player.getDeraumere() <= 0)
+        || (object == "sibur" && player.getSibur() <= 0)
+        || (object == "mendiane" && player.getMendiane() <= 0)
+        || (object == "phiras" && player.getPhiras() <= 0)
+        || (object == "thystame" && player.getThystame() <= 0))
+        return "ko\n";
+    (object == "food") ? player.addFood(-1) : player.addFood(0);
+    (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
+    (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
+    (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);
+    (object == "mendiane") ? player.addMendiane(-1) : player.addMendiane(0);
+    (object == "phiras") ? player.addPhiras(-1) : player.addPhiras(0);
+    (object == "thystame") ? player.addThystame(-1) : player.addThystame(0);
+    tile.addContent(object, 1);
+    return "ok\n";
 }
 
 // Lancer le rituel d'élévation de niveau (Temps: 300/f, Réponse: "Elevation underway" puis "Current level: k" / ko)
-void zappy::PlayerCommands::incantation(const Player player)
+std::string zappy::PlayerCommands::incantation(const Player &player)
 {
     (void)player;
-    return;
+    return "Elevation underway\n";
 }
