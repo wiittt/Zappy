@@ -6,6 +6,7 @@
 ##
 
 from macros import *
+from utils import bcolors
 class Parsing_t:
     """stock the starting arguments:
     port: Network port on which the server is listening.
@@ -17,7 +18,7 @@ class Parsing_t:
         self.machine = machine
 
 def print_help():
-    print("USAGE: ./zappy_ai -p port -n name -h machine")
+    print(f"{bcolors.WARNING}USAGE: ./zappy_ai -p port -n name -h machine{bcolors.ENDC}")
 
 def parsing(argv):
     """assure the program can be safely lauched and
