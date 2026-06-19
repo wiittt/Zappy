@@ -151,6 +151,34 @@ void Server::registerPlayerCommands()
         (void)args;
         _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
     };
+    _playerCommands["Eject"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            _clients[fd].getSocket().write(_playerCommandsHandler.eject(_players[fd],
+                _tiles, _clients, _players, _width, _height));
+            for (int i = 0; i < (int)_eggs.size(); ++i) {
+                if (_eggs[i].getX() == _players[fd].getX() && _eggs[i].getY() == _players[fd].getY()) {
+                    writeToAllGui(_graphicCommandsHandler.edi(_eggs[i].getUuid()));
+                    _eggs.erase(_eggs.begin() + i);
+                    i--;
+                }
+            }
+        }
+    };
+    _playerCommands["Fork"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _eggs, _teams));
+    };
+    _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(_playerCommandsHandler.takeObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]));
+    };
+    _playerCommands["Set"] = [this](int fd, const std::vector<std::string>& args) {
+        (void)args;
+        _clients[fd].getSocket().write(_playerCommandsHandler.setObject(_players[fd],
+            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]));
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)

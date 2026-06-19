@@ -15,6 +15,9 @@
 #include "Client.hpp"
 #include <utility>
 #include <unordered_map>
+#include <Egg.hpp>
+#include <Team.hpp>
+#include <vector>
 
 namespace zappy {
 class PlayerCommands {
@@ -33,12 +36,16 @@ class PlayerCommands {
             std::unordered_map<int, server::Client> &_clients,
             std::unordered_map<int, zappy::Player> &_players,
             size_t mapWidth, size_t mapHeight);
-        void connectNbr(const Player player);
-        void fork(const Player player);
-        void eject(const Player player);
-        void takeObject(const Player player, const std::string &object);
-        void setObject(const Player player, const std::string &object);
-        void incantation(const Player player);
+        std::string fork(const Player &player,
+            std::vector<zappy::Egg> &eggs,
+            std::unordered_map<std::string, zappy::Team> &teams);
+        std::string eject(const Player &player,
+            std::map<std::pair<size_t, size_t>, zappy::Tile> &tiles,
+            std::unordered_map<int, server::Client> &_clients,
+            std::unordered_map<int, zappy::Player> &_players, size_t mapWidth, size_t mapHeight);
+        std::string takeObject(Player &player, const std::string &object, zappy::Tile &tile);
+        std::string setObject(Player &player, const std::string &object, zappy::Tile &tile);
+        std::string incantation(const Player &player);
         size_t getTrajectory(const zappy::Player &target, size_t broadCasterX,
             size_t broadCasterY, size_t mapWidth, size_t mapHeight);
 
