@@ -183,7 +183,7 @@ void Server::registerPlayerCommands()
             args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
         _clients[fd].getSocket().write(response);
         if (response == "ok\n")
-            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
+            writeToAllGui(_graphicCommandsHandler.pdr(_players[fd], args[1]));
     };
     _playerCommands["Look"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
