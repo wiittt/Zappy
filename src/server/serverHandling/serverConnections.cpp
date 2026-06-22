@@ -8,48 +8,6 @@
 #include "Server.hpp"
 #include "Utils.hpp"
 
-void Server::setupWorld()
-{
-    std::unordered_map<std::string, double> densityTab = {
-        {"food", 0.5},
-        {"linemate", 0.3},
-        {"deraumere", 0.15},
-        {"sibur", 0.1},
-        {"mendiane", 0.1},
-        {"phiras", 0.08},
-        {"thystame", 0.05}
-    };
-    std::unordered_map<std::string, double> resourceQuantity = {
-        {"food", _width * _height * densityTab["food"]},
-        {"linemate", _width * _height * densityTab["linemate"]},
-        {"deraumere", _width * _height * densityTab["deraumere"]},
-        {"sibur", _width * _height * densityTab["sibur"]},
-        {"mendiane", _width * _height * densityTab["mendiane"]},
-        {"phiras", _width * _height * densityTab["phiras"]},
-        {"thystame", _width * _height * densityTab["thystame"]}
-    };
-    _actionsDuration = {
-        {"Forward", 7.0}, {"Right", 7.0}, {"Left", 7.0}, {"Look", 7.0},
-        {"Inventory", 1.0}, {"Broadcast", 7.0}, {"Connect_nbr", 0.0}, {"Fork", 42.0},
-        {"Eject", 7.0}, {"Take", 7.0}, {"Set", 7.0}, {"Incantation", 300.0}};
-
-    srand(time(nullptr));
-    for (auto &quantity : resourceQuantity ) {
-        for (int ressources = quantity.second; ressources > 0; ) {
-            for (auto &x : _tiles) {
-                if (ressources <= 0)
-                    break;
-                int randomValue = rand() % 100;
-                if (randomValue <= (densityTab[quantity.first] * 100)) {
-                    _tiles[{x.first.first, x.first.second}].addContent(quantity.first, 1);
-                    ressources--;
-                }
-            }
-        }
-    }
-    return;
-}
-
 void Server::setupPoll()
 {
     struct pollfd pfd = {_serverSocket.getFd(), POLLIN, 0};

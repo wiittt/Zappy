@@ -22,6 +22,7 @@ class Tile {
         size_t getY() const {return _y;}
         std::string getTileContent() const;
         int getResourceQuantity(const std::string &resource) const;
+        std::unordered_map<std::string, double> getContent() const {return _content;}
 
         // Setters
         void setX(size_t x) {_x = x;}

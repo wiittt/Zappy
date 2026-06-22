@@ -13,10 +13,12 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
 {
     std::vector<std::string> cmdVec = parseCommand(inputUser);
     
+    if (cmdVec.empty())
+        return;
     if (_clients[fd].getClientTeam() == "None") {
         setPlayerTeamAndInit(cmdVec[0], fd);
         return;
-    } else if (_clients[fd].getClientTeam() == "GRAPHIC") {
+    } else if (_clients[fd].getClientTeam() == "GRAPHIC" && _clients[fd].getCmdBuffer().size() < 10) {
         auto it = _graphicCommands.find(cmdVec[0]);
         if (it != _graphicCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
@@ -24,7 +26,7 @@ void Server::dispatchCommand(int fd, const std::string &inputUser)
             return;
         }
         _clients[fd].getSocket().write("suc\n");
-    } else {
+    } else if (_clients[fd].getCmdBuffer().size() < 10) {
         auto it = _playerCommands.find(cmdVec[0]);
         if (it != _playerCommands.end()) {
             _clients[fd].addToBuffer(cmdVec);
@@ -171,19 +173,21 @@ void Server::registerPlayerCommands()
     };
     _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
+        std::string object = args[1].substr(1, args[1].size() - 2);
         std::string response = _playerCommandsHandler.takeObject(_players[fd],
-            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+            object, _tiles[{_players[fd].getX(), _players[fd].getY()}]);
         _clients[fd].getSocket().write(response);
         if (response == "ok\n")
-            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], args[1]));
+            writeToAllGui(_graphicCommandsHandler.pgt(_players[fd], object));
     };
     _playerCommands["Set"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
+        std::string object = args[1].substr(1, args[1].size() - 2);
         std::string response = _playerCommandsHandler.setObject(_players[fd],
-            args[1], _tiles[{_players[fd].getX(), _players[fd].getY()}]);
+            object, _tiles[{_players[fd].getX(), _players[fd].getY()}]);
         _clients[fd].getSocket().write(response);
         if (response == "ok\n")
-            writeToAllGui(_graphicCommandsHandler.pdr(_players[fd], args[1]));
+            writeToAllGui(_graphicCommandsHandler.pdr(_players[fd], object));
     };
     _playerCommands["Look"] = [this](int fd, const std::vector<std::string> &args) {
         (void)args;
@@ -222,10 +226,10 @@ void Server::processRequests()
         if (it->second.getCmdBuffer().empty())
             continue;
         cmdVec = it->second.getCmdBuffer().front();
-        it->second.getCmdBuffer().pop_front();
         if (it->second.getClientTeam() == "GRAPHIC") {
             auto cmd = _graphicCommands.find(cmdVec[0]);
             cmd->second(it->first, cmdVec);
+            it->second.getCmdBuffer().pop_front();
         } else if (_players.find(it->first) != _players.end() &&
             !_players[it->first].getIsBusy()) {
             auto player = _players.find(it->first);
@@ -236,6 +240,7 @@ void Server::processRequests()
                 (std::chrono::duration<double>(getActionDuration(cmdVec[0]))));
             if (cmdVec[0] == "Fork")
                 writeToAllGui(_graphicCommandsHandler.pfk(player->second));
+            it->second.getCmdBuffer().pop_front();
             std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Client: " << it->first << ", Commands START of chrono: " << cmdVec[0] << std::endl;
         }
     }

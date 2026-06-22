@@ -11,6 +11,7 @@
 #include "Utils.hpp"
 #include <cmath>
 #include <algorithm>
+#include <unistd.h>
 
 #define LEFT -1
 #define DOWN -1
@@ -283,9 +284,11 @@ std::string zappy::PlayerCommands::eject(const Player &player,
 // Ramasser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::takeObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
+    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
+    sleep(1);
     if (tile.getResourceQuantity(object) <= 0)
         return "ko\n";
-    (object == "food") ? player.addFood(126) : player.addFood(0);
+    (object == "food") ? player.addFood(1) : player.addFood(0);
     (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
     (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
     (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
@@ -293,13 +296,14 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
     (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
     (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
     tile.removeContent(object, 1);
+    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     return "ok\n";
 }
 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::setObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    if ((object == "food" && player.getFood() < 126)
+    if ((object == "food" && player.getFood() < 1)
         || (object == "linemate" && player.getLinemate() <= 0)
         || (object == "deraumere" && player.getDeraumere() <= 0)
         || (object == "sibur" && player.getSibur() <= 0)
@@ -307,7 +311,7 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
         || (object == "phiras" && player.getPhiras() <= 0)
         || (object == "thystame" && player.getThystame() <= 0))
         return "ko\n";
-    (object == "food") ? player.addFood(-126) : player.addFood(0);
+    (object == "food") ? player.addFood(-1) : player.addFood(0);
     (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
     (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
     (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);

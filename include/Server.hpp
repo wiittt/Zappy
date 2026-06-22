@@ -25,6 +25,7 @@
 #include "Egg.hpp"
 
 #define FOOD_TIMER 126.0
+#define RESSOURCE_SPAWN_TIMER 20.0
 
 class Server {
     public:
@@ -61,6 +62,9 @@ class Server {
         double getActionDuration(const std::string &action);
         void writeToAllGui(const std::string &message);
         int checkPlayerId(const std::vector<std::string> &args, int fd);
+        void spawnRessources();
+        void checkRessources();
+        void updateCurrentRessourceQuantity();
 
 
         // Setters
@@ -99,6 +103,9 @@ class Server {
         std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
         std::unordered_map<std::string, double> _actionsDuration;
         std::vector<zappy::Egg> _eggs;
+        std::chrono::steady_clock::time_point _nextRessourceSpawnTime;
+        std::unordered_map<std::string, double> _currentRessourceQuantity;
+        int sleepTime;
 };
 
 #endif /* !SERVER_HPP_ */
