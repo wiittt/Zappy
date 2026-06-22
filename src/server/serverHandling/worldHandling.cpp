@@ -7,7 +7,6 @@
 
 #include "Server.hpp"
 #include "Utils.hpp"
-#include <unistd.h>
 
 void Server::updateCurrentRessourceQuantity()
 {
@@ -57,7 +56,6 @@ void Server::spawnRessources()
                     _tiles[{x.first.first, x.first.second}].addContent(quantity.first, 1);
                     writeToAllGui(_graphicCommandsHandler.bct(_tiles[{x.first.first, x.first.second}]));
                     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Tile (" << x.first.first << ", " << x.first.second << ") now has " << GREEN_TXT << _tiles[{x.first.first, x.first.second}].getTileContent() << RESET_TXT << " " << GREEN_TXT << quantity.first << RESET_TXT << std::endl;
-                    sleep(sleepTime);
                     ressources--;
                 }
             }
@@ -75,7 +73,6 @@ void Server::setupWorld()
         {"food", 0.0}, {"linemate", 0.0}, {"deraumere", 0.0}, {"sibur", 0.0},
         {"mendiane", 0.0}, {"phiras", 0.0}, {"thystame", 0.0}
     };
-    sleepTime = 0;
     spawnRessources();
     return;
 }
@@ -144,7 +141,6 @@ void Server::checkRessources()
     if (_nextRessourceSpawnTime == std::chrono::steady_clock::time_point()) {
         _nextRessourceSpawnTime = now + std::chrono::duration_cast<std::chrono::milliseconds>
         (std::chrono::duration<double>(RESSOURCE_SPAWN_TIMER / static_cast<double>(_freq)));
-        sleepTime = 1;
     }
     if (_nextRessourceSpawnTime <= now) {
         spawnRessources();

@@ -105,7 +105,6 @@ class Server {
         std::vector<zappy::Egg> _eggs;
         std::chrono::steady_clock::time_point _nextRessourceSpawnTime;
         std::unordered_map<std::string, double> _currentRessourceQuantity;
-        int sleepTime;
 };
 
 #endif /* !SERVER_HPP_ */
