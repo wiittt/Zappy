@@ -15,11 +15,12 @@ from elevation import handle_elevation
 def find_ressources(trantorian: trantorian_t, tiles: tuple,
                     player_socket: socket.socket, strategy: Strategy) -> None:
     if trantorian.food <= strategy.prioritize(trantorian):
-        get_food(player_socket, tiles)
+        if not get_food(player_socket, tiles):
+            strategy.explore(player_socket)
     elif strategy.should_coordinate(trantorian):
-        search_for_player(player_socket, trantorian)
-    else:
-        get_stone(player_socket, trantorian, tiles)
+        if not search_for_player(player_socket, trantorian):
+            strategy.explore(player_socket)
+    elif not get_stone(player_socket, trantorian, tiles):
         strategy.explore(player_socket)
 
 def game_loop(player_socket: socket.socket, strategy: Strategy) -> int:
@@ -28,11 +29,11 @@ def game_loop(player_socket: socket.socket, strategy: Strategy) -> int:
     result: trantorian_t = None
     trantorian: trantorian_t = trantorian_t()
 
-    while 1:
+    while ALIVE:
         result = get_inventory(trantorian, player_socket)
         if result is not None:
             trantorian = result
-        if number_of_teams_unused_slots(player_socket) == 0:
+        if number_of_teams_unused_slots(player_socket) == NO_SLOTS:
             fork_a_player(player_socket)
         look = handle_look(player_socket)
         find_ressources(trantorian, look, player_socket, strategy)

@@ -30,22 +30,24 @@ def move_to_tile(index: int, player_socket: socket.socket) -> None:
     if index == center_of_row:
         forward(player_socket)
 
-def get_food(player_socket: socket.socket, tiles: tuple):
+def get_food(player_socket: socket.socket, tiles: tuple) -> bool:
     """search for food and move to the location"""
     for index, tile_contents in enumerate(tiles):
         if "food" in tile_contents:
             move_to_tile(index, player_socket)
             take_object(player_socket, "food")
-            return
+            return True
+    return False
 
-def get_stone(player_socket: socket.socket, trantorian: trantorian_t, tiles: tuple):
+def get_stone(player_socket: socket.socket, trantorian: trantorian_t, tiles: tuple) -> bool:
     """search for missing stones and move to the location"""
     for index, tile_contents in enumerate(tiles):
         stone = missing_stone(trantorian, tile_contents)
         if stone is not None:
             move_to_tile(index, player_socket)
             take_object(player_socket, stone)
-            return
+            return True
+    return False
 
 def get_inventory(trantorian: trantorian_t, player_socket: socket.socket) -> trantorian_t:
     """parse the server inventory response and update the trantorian's food and stones"""
