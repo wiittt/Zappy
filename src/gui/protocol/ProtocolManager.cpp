@@ -161,7 +161,8 @@ void ProtocolManager::handleTna(std::istringstream& iss, data::GameState& gameSt
 
 void ProtocolManager::handlePlv(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string idStr; int level = 1;
+    std::string idStr;
+    int level = 1;
     iss >> idStr >> level;
     int id = extractId(idStr);
     if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
@@ -171,7 +172,9 @@ void ProtocolManager::handlePlv(std::istringstream& iss, data::GameState& gameSt
 
 void ProtocolManager::handlePin(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string idStr; int x, y;
+    std::string idStr;
+    int x;
+    int y;
     iss >> idStr >> x >> y;
     int id = extractId(idStr);
     if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
@@ -187,7 +190,10 @@ void ProtocolManager::handlePin(std::istringstream& iss, data::GameState& gameSt
 
 void ProtocolManager::handleEnw(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string eggIdStr, playerIdStr; int x, y;
+    std::string eggIdStr;
+    std::string playerIdStr;
+    int x;
+    int y;
     iss >> eggIdStr >> playerIdStr >> x >> y;
     int eggId = extractId(eggIdStr);
     if (eggId != -1) {
@@ -197,13 +203,15 @@ void ProtocolManager::handleEnw(std::istringstream& iss, data::GameState& gameSt
 
 void ProtocolManager::handleEbo(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string eggIdStr; iss >> eggIdStr;
+    std::string eggIdStr;
+    iss >> eggIdStr;
     gameState.eggs.erase(extractId(eggIdStr));
 }
 
 void ProtocolManager::handleEdi(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string eggIdStr; iss >> eggIdStr;
+    std::string eggIdStr;
+    iss >> eggIdStr;
     gameState.eggs.erase(extractId(eggIdStr));
 }
 
