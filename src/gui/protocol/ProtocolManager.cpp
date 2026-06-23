@@ -241,24 +241,43 @@ void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameSt
         gameState.serverMessages.push_back(msg);
 }
 
-void ProtocolManager::handlePex(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePex(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Expulsion */ 
+    std::string idStr;
+    iss >> idStr;
+    gameState.serverMessages.push_back("Player " + idStr + " used expulsion!");
 }
 
-void ProtocolManager::handlePbc(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Afficher le broadcast UI */ 
+    std::string idStr;
+    std::string msg;
+    iss >> idStr;
+    std::getline(iss, msg);
+    gameState.serverMessages.push_back("Player " + idStr + " broadcasted:" + msg);
 }
 
-void ProtocolManager::handlePdr(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Drop Resource */ 
+    std::string idStr;
+    std::string res;
+    iss >> idStr >> res;
+    gameState.serverMessages.push_back("Player " + idStr + " dropped resource " + res);
 }
 
-void ProtocolManager::handlePgt(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePgt(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Pick Resource */ 
+    std::string idStr;
+    std::string res;
+    iss >> idStr >> res;
+    gameState.serverMessages.push_back("Player " + idStr + " picked resource " + res);
+}
+
+void ProtocolManager::handlePfk(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string idStr; 
+    iss >> idStr;
+    gameState.serverMessages.push_back("Player " + idStr + " is laying an egg...");
 }
 
 void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)
@@ -285,11 +304,6 @@ void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameSt
             player.isIncanting = false;
         }
     }
-}
-
-void ProtocolManager::handlePfk(std::istringstream&, data::GameState&)
-{
-     /* TODO: Animation Egg pondu */ 
 }
 
 void ProtocolManager::handleSuc(std::istringstream&, data::GameState&)

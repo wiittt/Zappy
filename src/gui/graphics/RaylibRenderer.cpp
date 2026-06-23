@@ -73,6 +73,20 @@ void RaylibRenderer::drawEggs(const data::GameState& gameState)
     }
 }
 
+void RaylibRenderer::drawEventLog(const data::GameState& gameState)
+{
+    int totalMsgs = static_cast<int>(gameState.serverMessages.size());
+    int startIdx = (totalMsgs > 5) ? totalMsgs - 5 : 0;
+    
+    float startY = static_cast<float>(GetScreenHeight()) - 150.0f;
+    DrawText("EVENT LOG", 20, startY - 30, 20, GRAY);
+    
+    for (int i = startIdx; i < totalMsgs; ++i) {
+        DrawText(gameState.serverMessages[i].c_str(), 20, startY, 16, LIGHTGRAY);
+        startY += 20.0f;
+    }
+}
+
 void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
 {
     float posX = static_cast<float>(x);
@@ -158,10 +172,8 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         EnableCursor();
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden())
-            EnableCursor();
-        else
-            DisableCursor();
+        if (IsCursorHidden()) EnableCursor();
+        else DisableCursor();
     }
     handleRaycast(gameState);
     if (IsCursorHidden()) {
@@ -174,17 +186,12 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         drawMap(gameState);
         drawEggs(gameState);
         drawPlayers(gameState);
-        for (const auto& [id, player] : gameState.players) {
-            if (player.isIncanting) {
-                Vector3 pos = { static_cast<float>(player.x), 2.0f, static_cast<float>(player.y) };
-                DrawCylinder(pos, 0.4f, 0.4f, 4.0f, 16, {0, 121, 241, 120});
-                DrawCylinderWires(pos, 0.4f, 0.4f, 4.0f, 16, BLUE);
-            }
-        }
+        drawIncantations(gameState);
     }
     EndMode3D();
     drawFloatingLevels(gameState);
     drawHUD(gameState);
+    drawEventLog(gameState);
     DrawFPS(UI_FPS_X, UI_FPS_Y);
 }
 
