@@ -87,6 +87,7 @@ TEST_SERVER_SRC	=	tests/ParsingServer/tests.cpp \
 					src/server/clients/PlayerCommands.cpp				\
 					src/server/clients/GraphicCommands.cpp				\
 					src/server/clients/Client.cpp						\
+					src/server/clients/RequirementsIncantation.cpp 		\
 					src/server/data/Team.cpp							\
 					src/server/data/Tile.cpp							\
 					src/server/data/Egg.cpp								\
