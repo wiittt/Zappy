@@ -12,7 +12,6 @@ from trantorian import trantorian_t
 from commands import forward, left, right
 
 class Strategy:
-    """base class, equivalent to a C++ abstract class with pure virtual functions"""
 
     def explore(self, player_socket: socket.socket) -> None:
         """called when nothing useful is visible"""
