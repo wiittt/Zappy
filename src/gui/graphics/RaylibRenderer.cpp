@@ -11,7 +11,10 @@ namespace zappy::gui::graphics {
 
 RaylibRenderer::RaylibRenderer() = default;
 
-RaylibRenderer::~RaylibRenderer() { close(); }
+RaylibRenderer::~RaylibRenderer()
+{
+    close();
+}
 
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
@@ -29,10 +32,24 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
 
 void RaylibRenderer::close()
 {
-    if (IsWindowReady()) CloseWindow();
+    if (IsWindowReady())
+        CloseWindow();
 }
 
-bool RaylibRenderer::shouldClose() const { return WindowShouldClose(); }
+bool RaylibRenderer::shouldClose() const
+{
+    return WindowShouldClose();
+}
+
+void RaylibRenderer::drawEggs(const data::GameState& gameState)
+{
+    for (const auto& [id, egg] : gameState.eggs) {
+        Vector3 pos = { static_cast<float>(egg.x), 0.3f, static_cast<float>(egg.y) };
+        
+        DrawSphere(pos, 0.2f, RAYWHITE);
+        DrawSphereWires(pos, 0.2f, 8, 8, LIGHTGRAY);
+    }
+}
 
 void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
 {
@@ -128,6 +145,7 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
 
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
+        drawEggs(gameState);
         drawPlayers(gameState);
     }
     EndMode3D();

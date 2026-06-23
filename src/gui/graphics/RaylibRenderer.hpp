@@ -39,9 +39,11 @@ namespace zappy::gui::graphics {
 
         void updatePlayerAnimations(const data::GameState& gameState);
         
+        // Drawing entities
         void drawMap(const data::GameState& gameState);
         void drawResources(int x, int y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
+        void drawEggs(const data::GameState& gameState);
 
         // UI Drawing methods
         void drawMenu(data::GameState& gameState);
