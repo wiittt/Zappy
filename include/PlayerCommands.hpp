@@ -38,7 +38,6 @@ class PlayerCommands {
             std::unordered_map<int, zappy::Player> &_players,
             size_t mapWidth, size_t mapHeight);
         std::string fork(const Player &player,
-            std::vector<zappy::Egg> &eggs,
             std::unordered_map<std::string, zappy::Team> &teams);
         std::string eject(const Player &player,
             std::map<std::pair<size_t, size_t>, zappy::Tile> &tiles,

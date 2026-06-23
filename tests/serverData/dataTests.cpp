@@ -19,12 +19,12 @@ Test(Player, defaultConstructor)
     cr_assert_eq(player.getLevel(), 1);
     cr_assert_eq(player.getX(), 0);
     cr_assert_eq(player.getY(), 0);
-    cr_assert_eq(player.getFood(), 10);
+    cr_assert_eq(player.getItemQuantity("food"), 10);
     cr_assert_eq(player.getFd(), -1);
     cr_assert_eq(player.getIsBusy(), false);
     cr_assert_str_eq(player.getTeamName().c_str(), "None");
-    cr_assert_eq(player.getLinemate(), 0);
-    cr_assert_eq(player.getThystame(), 0);
+    cr_assert_eq(player.getItemQuantity("linemate"), 0);
+    cr_assert_eq(player.getItemQuantity("thystame"), 0);
 }
 
 Test(Player, customConstructor)
@@ -34,7 +34,7 @@ Test(Player, customConstructor)
     cr_assert_eq(player.getX(), 2);
     cr_assert_eq(player.getY(), 3);
     cr_assert_eq(player.getFd(), 7);
-    cr_assert_eq(player.getFood(), 10);
+    cr_assert_eq(player.getItemQuantity("food"), 10);
     cr_assert_eq(player.getLevel(), 1);
     cr_assert_str_eq(player.getTeamName().c_str(), "TeamA");
 }
@@ -43,13 +43,13 @@ Test(Player, addResources)
 {
     zappy::Player player;
 
-    player.addFood(5);
-    player.addLinemate(2);
-    player.addLinemate(3);
-    player.addThystame(1);
-    cr_assert_eq(player.getFood(), 15);
-    cr_assert_eq(player.getLinemate(), 5);
-    cr_assert_eq(player.getThystame(), 1);
+    player.addToInventory("food", 5);
+    player.addToInventory("linemate", 2);
+    player.addToInventory("linemate", 3);
+    player.addToInventory("thystame", 1);
+    cr_assert_eq(player.getItemQuantity("food"), 15);
+    cr_assert_eq(player.getItemQuantity("linemate"), 5);
+    cr_assert_eq(player.getItemQuantity("thystame"), 1);
 }
 
 Test(Player, setters)

@@ -235,12 +235,11 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
 std::string zappy::PlayerCommands::fork(const Player &player,
-    std::vector<zappy::Egg> &eggs,
     std::unordered_map<std::string, zappy::Team> &teams)
 {
     std::string teamName = player.getTeamName();
 
-    eggs.emplace_back(teamName, player.getX(), player.getY());
+    teams[teamName].addEgg(player.getX(), player.getY());
     teams[teamName].addMaxPlayers(1);
     return "ok\n";
 }
@@ -286,15 +285,10 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 {
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     sleep(1);
-    if (tile.getResourceQuantity(object) <= 0)
+    if (tile.getResourceQuantity(object) <= 0
+        || player.getInventoryMap().find(object) == player.getInventoryMap().end())
         return "ko\n";
-    (object == "food") ? player.addFood(1) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
+    player.addToInventory(object, 1);
     tile.removeContent(object, 1);
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     return "ok\n";
@@ -303,21 +297,10 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::setObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    if ((object == "food" && player.getFood() < 1)
-        || (object == "linemate" && player.getLinemate() <= 0)
-        || (object == "deraumere" && player.getDeraumere() <= 0)
-        || (object == "sibur" && player.getSibur() <= 0)
-        || (object == "mendiane" && player.getMendiane() <= 0)
-        || (object == "phiras" && player.getPhiras() <= 0)
-        || (object == "thystame" && player.getThystame() <= 0))
+    if (player.getInventoryMap().find(object) == player.getInventoryMap().end()
+        || player.getItemQuantity(object) <= 0)
         return "ko\n";
-    (object == "food") ? player.addFood(-1) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(-1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(-1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(-1) : player.addThystame(0);
+    player.removeFromInventory(object, 1);
     tile.addContent(object, 1);
     return "ok\n";
 }
