@@ -41,13 +41,34 @@ bool RaylibRenderer::shouldClose() const
     return WindowShouldClose();
 }
 
+void RaylibRenderer::drawWinScreen(data::GameState& gameState)
+{
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float centerX = screenW / 2.0f;
+    float centerY = screenH / 2.0f;
+
+    std::string winText = gameState.winningTeam + " WINS !";
+    int textWidth = MeasureText(winText.c_str(), 60);
+    DrawText(winText.c_str(), centerX - (textWidth / 2.0f), centerY - 100.0f, 60, GOLD);
+
+    winMenuBtn_.setPosition(centerX - (BTN_WIDTH / 2.0f), centerY + 50.0f);
+    winMenuBtn_.draw();
+
+    if (winMenuBtn_.isClicked()) {
+        gameState.winningTeam = "";
+        gameState.currentScreen = data::AppScreen::MENU;
+        return;
+    }
+}
+
 void RaylibRenderer::drawEggs(const data::GameState& gameState)
 {
     for (const auto& [id, egg] : gameState.eggs) {
-        Vector3 pos = { static_cast<float>(egg.x), 0.3f, static_cast<float>(egg.y) };
+        Vector3 pos = { static_cast<float>(egg.x), 0.2f, static_cast<float>(egg.y) };
         
-        DrawSphere(pos, 0.2f, RAYWHITE);
-        DrawSphereWires(pos, 0.2f, 8, 8, LIGHTGRAY);
+        DrawSphere(pos, 0.15f, RAYWHITE);
+        DrawSphereWires(pos, 0.15f, 8, 8, LIGHTGRAY);
     }
 }
 
@@ -126,6 +147,11 @@ void RaylibRenderer::drawMenu(data::GameState& gameState)
 
 void RaylibRenderer::drawGame(data::GameState& gameState)
 {
+    if (!gameState.winningTeam.empty()) {
+        gameState.currentScreen = data::AppScreen::WIN_SCREEN;
+        EnableCursor();
+        return;
+    }
     if (IsKeyPressed(KEY_ESCAPE)) {
         gameState.currentScreen = data::AppScreen::MENU;
         EnableCursor();
@@ -168,6 +194,9 @@ void RaylibRenderer::draw(data::GameState& gameState)
             break;
         case data::AppScreen::GAME:
             drawGame(gameState);
+            break;
+        case data::AppScreen::WIN_SCREEN:
+            drawWinScreen(gameState);
             break;
     }
     EndDrawing();

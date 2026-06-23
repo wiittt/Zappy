@@ -17,7 +17,8 @@ namespace zappy::gui::data {
     enum class AppScreen {
         MENU,
         SETTINGS,
-        GAME
+        GAME,
+        WIN_SCREEN
     };
 
     struct Settings {

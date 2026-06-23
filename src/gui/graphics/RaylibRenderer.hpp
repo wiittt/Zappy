@@ -44,6 +44,7 @@ namespace zappy::gui::graphics {
         void drawResources(int x, int y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
+        void drawWinScreen(data::GameState& gameState);
 
         // UI Drawing methods
         void drawMenu(data::GameState& gameState);
@@ -67,6 +68,7 @@ namespace zappy::gui::graphics {
         Button settingsBtn_{ BTN_START_X, SETTINGS_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Settings" };
         Button quitBtn_{ BTN_START_X, QUIT_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Quit" };
         Button backBtn_{ BACK_BTN_X, BACK_BTN_Y, BACK_BTN_WIDTH, BTN_HEIGHT, "Back" };
+        Button winMenuBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Main Menu" };
 
         // Settings Elements
         Button res1080Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1920x1080" };
