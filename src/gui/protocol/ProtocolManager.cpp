@@ -261,14 +261,30 @@ void ProtocolManager::handlePgt(std::istringstream&, data::GameState&)
      /* TODO: Animation Pick Resource */ 
 }
 
-void ProtocolManager::handlePic(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Début Incantation */ 
+    int x = 0;
+    int y = 0;
+    int level = 1;
+    std::string idStr;
+    iss >> x >> y >> level >> idStr; 
+    int id = extractId(idStr);
+    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+        gameState.players[id].isIncanting = true;
+    }
 }
 
-void ProtocolManager::handlePie(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Fin Incantation */ 
+    int x = 0;
+    int y = 0;
+    int result = 0;
+    iss >> x >> y >> result;
+    for (auto& [id, player] : gameState.players) {
+        if (player.x == x && player.y == y) {
+            player.isIncanting = false;
+        }
+    }
 }
 
 void ProtocolManager::handlePfk(std::istringstream&, data::GameState&)

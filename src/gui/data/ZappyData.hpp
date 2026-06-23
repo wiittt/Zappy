@@ -45,6 +45,7 @@ namespace zappy::gui::data {
         int level = 1;
         std::string teamName;
         Inventory inventory;
+        bool isIncanting = false;
     };
 
     struct Tile {
