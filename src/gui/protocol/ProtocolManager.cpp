@@ -12,6 +12,15 @@
 
 namespace zappy::gui::protocol {
 
+int ProtocolManager::extractId(const std::string& str)
+{
+    if (!str.empty() && str[0] == '#')
+        return std::stoi(str.substr(1));
+    if (!str.empty())
+        return std::stoi(str);
+    return -1;
+}
+
 ProtocolManager::ProtocolManager()
 {
     commandMap_["msz"] = &ProtocolManager::handleMsz;
@@ -19,6 +28,25 @@ ProtocolManager::ProtocolManager()
     commandMap_["pnw"] = &ProtocolManager::handlePnw;
     commandMap_["pdi"] = &ProtocolManager::handlePdi;
     commandMap_["ppo"] = &ProtocolManager::handlePpo;
+    commandMap_["tna"] = &ProtocolManager::handleTna;
+    commandMap_["plv"] = &ProtocolManager::handlePlv;
+    commandMap_["pin"] = &ProtocolManager::handlePin;
+    commandMap_["enw"] = &ProtocolManager::handleEnw;
+    commandMap_["ebo"] = &ProtocolManager::handleEbo;
+    commandMap_["edi"] = &ProtocolManager::handleEdi;
+    commandMap_["sgt"] = &ProtocolManager::handleSgt;
+    commandMap_["sst"] = &ProtocolManager::handleSst;
+    commandMap_["seg"] = &ProtocolManager::handleSeg;
+    commandMap_["smg"] = &ProtocolManager::handleSmg;
+    commandMap_["pex"] = &ProtocolManager::handlePex;
+    commandMap_["pbc"] = &ProtocolManager::handlePbc;
+    commandMap_["pdr"] = &ProtocolManager::handlePdr;
+    commandMap_["pgt"] = &ProtocolManager::handlePgt;
+    commandMap_["pic"] = &ProtocolManager::handlePic;
+    commandMap_["pie"] = &ProtocolManager::handlePie;
+    commandMap_["pfk"] = &ProtocolManager::handlePfk;
+    commandMap_["suc"] = &ProtocolManager::handleSuc;
+    commandMap_["sbp"] = &ProtocolManager::handleSbp;
 }
 
 void ProtocolManager::processMessage(const std::string& message, data::GameState& gameState)
@@ -122,6 +150,128 @@ void ProtocolManager::handlePpo(std::istringstream& iss, data::GameState& gameSt
         gameState.players[id].y = y;
         gameState.players[id].orientation = orientation;
     }
+}
+
+void ProtocolManager::handleTna(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string teamName;
+    iss >> teamName;
+    if (!teamName.empty()) gameState.teamNames.push_back(teamName);
+}
+
+void ProtocolManager::handlePlv(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string idStr; int level = 1;
+    iss >> idStr >> level;
+    int id = extractId(idStr);
+    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+        gameState.players[id].level = level;
+    }
+}
+
+void ProtocolManager::handlePin(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string idStr; int x, y;
+    iss >> idStr >> x >> y;
+    int id = extractId(idStr);
+    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+        iss >> gameState.players[id].inventory.food
+            >> gameState.players[id].inventory.linemate
+            >> gameState.players[id].inventory.deraumere
+            >> gameState.players[id].inventory.sibur
+            >> gameState.players[id].inventory.mendiane
+            >> gameState.players[id].inventory.phiras
+            >> gameState.players[id].inventory.thystame;
+    }
+}
+
+void ProtocolManager::handleEnw(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string eggIdStr, playerIdStr; int x, y;
+    iss >> eggIdStr >> playerIdStr >> x >> y;
+    int eggId = extractId(eggIdStr);
+    if (eggId != -1) {
+        gameState.eggs[eggId] = {eggId, extractId(playerIdStr), x, y};
+    }
+}
+
+void ProtocolManager::handleEbo(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string eggIdStr; iss >> eggIdStr;
+    gameState.eggs.erase(extractId(eggIdStr));
+}
+
+void ProtocolManager::handleEdi(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string eggIdStr; iss >> eggIdStr;
+    gameState.eggs.erase(extractId(eggIdStr));
+}
+
+void ProtocolManager::handleSgt(std::istringstream& iss, data::GameState& gameState)
+{
+    iss >> gameState.timeUnit;
+}
+
+void ProtocolManager::handleSst(std::istringstream& iss, data::GameState& gameState)
+{
+    iss >> gameState.timeUnit;
+}
+
+void ProtocolManager::handleSeg(std::istringstream& iss, data::GameState& gameState)
+{
+    iss >> gameState.winningTeam;
+}
+
+void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string msg;
+    std::getline(iss, msg);
+    if (!msg.empty()) gameState.serverMessages.push_back(msg);
+}
+
+void ProtocolManager::handlePex(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Expulsion */ 
+}
+
+void ProtocolManager::handlePbc(std::istringstream&, data::GameState&)
+{
+     /* TODO: Afficher le broadcast UI */ 
+}
+
+void ProtocolManager::handlePdr(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Drop Resource */ 
+}
+
+void ProtocolManager::handlePgt(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Pick Resource */ 
+}
+
+void ProtocolManager::handlePic(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Début Incantation */ 
+}
+
+void ProtocolManager::handlePie(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Fin Incantation */ 
+}
+
+void ProtocolManager::handlePfk(std::istringstream&, data::GameState&)
+{
+     /* TODO: Animation Egg pondu */ 
+}
+
+void ProtocolManager::handleSuc(std::istringstream&, data::GameState&)
+{
+
+}
+
+void ProtocolManager::handleSbp(std::istringstream&, data::GameState&)
+{
+
 }
 
 }

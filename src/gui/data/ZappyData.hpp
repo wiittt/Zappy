@@ -52,6 +52,13 @@ namespace zappy::gui::data {
         Inventory resources;
     };
 
+    struct Egg {
+        int id = 0;
+        int playerId = 0;
+        int x = 0;
+        int y = 0;
+    };
+
     struct GameState {
         int mapWidth = 0;
         int mapHeight = 0;
@@ -59,6 +66,10 @@ namespace zappy::gui::data {
         std::map<int, Player> players;
         int timeUnit = 1;
         bool isRunning = true;
+        std::vector<std::string> teamNames;
+        std::map<int, Egg> eggs;
+        std::string winningTeam = "";
+        std::vector<std::string> serverMessages;
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };
