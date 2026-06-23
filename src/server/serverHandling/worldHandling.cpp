@@ -92,8 +92,8 @@ void Server::loopHunger()
             player.setNextHungerTime(now + std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::duration<double>(durationSeconds)));
         }
         if (player.getNextHungerTime() <= now) {
-            player.setFood(player.getFood() - 1);
-            if (player.getFood() <= 0) {
+            player.removeFromInventory("food", 1);
+            if (player.getItemQuantity("food") <= 0) {
                 playersToRemove.push_back(fd);
             } else {
                 double durationSeconds = FOOD_TIMER / static_cast<double>(_freq);
