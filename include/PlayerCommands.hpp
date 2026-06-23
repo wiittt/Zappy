@@ -57,13 +57,13 @@ class PlayerCommands {
         bool RequirementsIncantationLvl6(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
         bool RequirementsIncantationLvl7(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
         bool RequirementsIncantationLvl8(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl2(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl3(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl4(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl5(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl6(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl7(const Player &player);
-        bool zappy::PlayerCommands::EnoughRessourcesLvl8(const Player &player);
+        bool EnoughRessourcesLvl2(const Player &player);
+        bool EnoughRessourcesLvl3(const Player &player);
+        bool EnoughRessourcesLvl4(const Player &player);
+        bool EnoughRessourcesLvl5(const Player &player);
+        bool EnoughRessourcesLvl6(const Player &player);
+        bool EnoughRessourcesLvl7(const Player &player);
+        bool EnoughRessourcesLvl8(const Player &player);
 
     private:
         std::map<std::pair<int, int>, size_t> _Kdirection;

@@ -20,6 +20,7 @@ SERVER_SRC	=	src/server/main.cpp 								\
       			src/server/serverHandling/socket.cpp				\
 			    src/server/serverHandling/server.cpp 				\
 				src/server/clients/Player.cpp 						\
+				src/server/clients/RequirementsIncantation.cpp 		\
 				src/server/parsing/parsing.cpp						\
 				src/server/clients/Client.cpp						\
 				src/server/serverHandling/serverConnections.cpp		\

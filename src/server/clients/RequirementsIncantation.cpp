@@ -11,12 +11,12 @@
 
 int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
 {
-    int LevelPlayer = player.getLevel();
+    size_t LevelPlayer = player.getLevel();
     int nbSameLevelPlayers = 0;
 
     for (const auto &players : _players) {
         if (LevelPlayer == players.second.getLevel())
-            nbSameLevelPlayers;
+            nbSameLevelPlayers++;
     }
     return nbSameLevelPlayers;
 }
