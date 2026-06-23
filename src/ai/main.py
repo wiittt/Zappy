@@ -39,4 +39,8 @@ def main() -> int:
     return SUCCESS
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print(f"\n{bcolors.WARNING}ManuManual interrupt.{bcolors.ENDC}")
+        sys.exit(0)
