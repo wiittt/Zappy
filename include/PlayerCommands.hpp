@@ -46,9 +46,24 @@ class PlayerCommands {
             std::unordered_map<int, zappy::Player> &_players, size_t mapWidth, size_t mapHeight);
         std::string takeObject(Player &player, const std::string &object, zappy::Tile &tile);
         std::string setObject(Player &player, const std::string &object, zappy::Tile &tile);
-        std::string incantation(const Player &player);
         size_t getTrajectory(const zappy::Player &target, size_t broadCasterX,
-            size_t broadCasterY, size_t mapWidth, size_t mapHeight);
+            size_t broadCasterY, size_t mapWidth, size_t mapHeight);    
+        std::string incantation(const Player &player, std::unordered_map<int, zappy::Player> &_players);
+        int getNbSameLevelPlayers(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl2(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl3(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl4(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl5(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl6(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl7(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool RequirementsIncantationLvl8(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl2(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl3(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl4(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl5(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl6(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl7(const Player &player);
+        bool zappy::PlayerCommands::EnoughRessourcesLvl8(const Player &player);
 
     private:
         std::map<std::pair<int, int>, size_t> _Kdirection;

@@ -205,6 +205,19 @@ void Server::registerPlayerCommands()
             _clients[fd].getSocket().write(response);
         }
     };
+    _playerCommands["Incantation"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            std::string response = _playerCommandsHandler.incantation(player, _players);
+            if (response == "Elevation underway\n") {
+                response += "Current level: " + std::to_string(player.getLevel()) + "\n";
+                player.setLevel(player.getLevel() + 1);
+            }
+            _clients[fd].getSocket().write(response);
+            // Envoyer aux clients graphiques que le joueur et update son lvl
+        }
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)

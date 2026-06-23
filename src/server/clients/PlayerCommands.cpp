@@ -323,8 +323,39 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
 }
 
 // Lancer le rituel d'élévation de niveau (Temps: 300/f, Réponse: "Elevation underway" puis "Current level: k" / ko)
-std::string zappy::PlayerCommands::incantation(const Player &player)
+std::string zappy::PlayerCommands::incantation(const Player &player, std::unordered_map<int, zappy::Player> &_players)
 {
-    (void)player;
+    switch (player.getLevel()) {
+        case 1:
+            if (RequirementsIncantationLvl2(player, _players) == false)
+                return "ko\n";
+            break;
+        case 2:
+            if (RequirementsIncantationLvl3(player, _players) == false)
+                return "ko\n";
+            break;
+        case 3:
+            if (RequirementsIncantationLvl4(player, _players) == false)
+                return "ko\n";
+            break;
+        case 4:
+            if (RequirementsIncantationLvl5(player, _players) == false)
+                return "ko\n";
+            break;
+        case 5:
+            if (RequirementsIncantationLvl6(player, _players) == false)
+                return "ko\n";
+            break;
+        case 6:
+            if (RequirementsIncantationLvl7(player, _players) == false)
+                return "ko\n";
+            break;
+        case 7: 
+            if (RequirementsIncantationLvl8(player, _players) == false)
+                return "ko\n";
+            break;
+        default:
+            return "ko\n";
+    }
     return "Elevation underway\n";
 }
