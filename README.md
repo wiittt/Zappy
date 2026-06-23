@@ -8,10 +8,10 @@ The server is developed in **C++** and manages game state, client connections, a
 
 ### Prerequisites
 
-You need a standard development environment for C projects:
+You need a standard development environment for C++ projects:
 
 ```bash
-sudo apt update && sudo apt install -y build-essential git cmake
+sudo apt update && sudo apt install -y build-essential make
 ```
 
 ### Compilation
