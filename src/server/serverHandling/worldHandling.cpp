@@ -42,7 +42,6 @@ void Server::spawnRessources()
         {"phiras", _width * _height * densityTab["phiras"]},
         {"thystame", _width * _height * densityTab["thystame"]}
     };
-
     updateCurrentRessourceQuantity();
     srand(time(nullptr));
     for (auto &quantity : resourceQuantity) {
@@ -63,6 +62,20 @@ void Server::spawnRessources()
     }
 }
 
+void Server::spawnEggs()
+{
+    srand(time(nullptr));
+    for (auto &team : _teams) {
+        for (int i = 0; i < _clientsNb; i++) {
+            size_t x = rand() % _width;
+            size_t y = rand() % _height;
+            team.second.addEgg(x, y);
+            writeToAllGui(_graphicCommandsHandler.enw(team.second.getLastEgg(), zappy::Player(x, y, team.second.getName(), -1)));
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Spawned egg for team " << GREEN_TXT << team.second.getName() << RESET_TXT << " at tile x:" << x << " y:" << y << std::endl;
+        }
+    }
+}
+
 void Server::setupWorld()
 {
     _actionsDuration = {
@@ -73,6 +86,7 @@ void Server::setupWorld()
         {"food", 0.0}, {"linemate", 0.0}, {"deraumere", 0.0}, {"sibur", 0.0},
         {"mendiane", 0.0}, {"phiras", 0.0}, {"thystame", 0.0}
     };
+    spawnEggs();
     spawnRessources();
     return;
 }

@@ -22,7 +22,9 @@ class Team {
         const std::string &getName() const {return _name;}
         int getMaxPlayers() const {return _maxPlayers;}
         int getCurrentPlayers() const {return _currentPlayers;}
-        const std::vector<zappy::Egg> &getEggs() const {return _eggs;}
+        std::vector<zappy::Egg> &getEggs() {return _eggs;}
+        zappy::Egg &getLastEgg() {return _eggs.back();}
+
 
         // Setters
         void setName(const std::string &name) {_name = name;}

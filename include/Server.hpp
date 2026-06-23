@@ -63,6 +63,7 @@ class Server {
         void writeToAllGui(const std::string &message);
         int checkPlayerId(const std::vector<std::string> &args, int fd);
         void spawnRessources();
+        void spawnEggs();
         void checkRessources();
         void updateCurrentRessourceQuantity();
 
