@@ -99,12 +99,13 @@ std::string zappy::GraphicCommands::pin(const zappy::Player &player) const
     std::string message = "pin #" + std::to_string(player.getFd());
 
     message += " ";
-    message += std::to_string(player.getFood()) + " ";
-    message += std::to_string(player.getLinemate()) + " ";
-    message += std::to_string(player.getDeraumere()) + " ";
-    message += std::to_string(player.getSibur()) + " ";
-    message += std::to_string(player.getMendiane()) + " ";
-    message += std::to_string(player.getThystame()) + "\n";
+    message += std::to_string(player.getItemQuantity("food")) + " ";
+    message += std::to_string(player.getItemQuantity("linemate")) + " ";
+    message += std::to_string(player.getItemQuantity("deraumere")) + " ";
+    message += std::to_string(player.getItemQuantity("sibur")) + " ";
+    message += std::to_string(player.getItemQuantity("mendiane")) + " ";
+    message += std::to_string(player.getItemQuantity("phiras")) + " ";
+    message += std::to_string(player.getItemQuantity("thystame")) + "\n";
     return message;
 }
 

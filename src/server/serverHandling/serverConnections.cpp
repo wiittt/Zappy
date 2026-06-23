@@ -113,16 +113,17 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
             int slotsFree = _teams[teamName].getMaxPlayers() - _teams[teamName].getCurrentPlayers();
             _clients[fd].getSocket().write(std::to_string(slotsFree) + "\n");
             if (slotsFree >= 1) {
-                _players.try_emplace(fd, 0, 0, teamName, fd); // TODO: Gérer l'apparition aléatoire X,Y plus tard
+                zappy::Egg &egg = _teams[teamName].getLastEgg();
+                _players.try_emplace(fd, egg.getX(), egg.getY(), teamName, fd);
                 _clients[fd].setClientTeam(teamName);
                 std::string slotsStr = std::to_string(slotsFree - 1);
-                
                 _clients[fd].getSocket().write(std::to_string(slotsFree));
                 _clients[fd].getSocket().write(std::to_string(_width) + " " + std::to_string(_height) + "\n");
                 _teams[teamName].addCurrentPlayers(1);
-                
                 zappy::Player &p = _players[fd];
+                writeToAllGui("ebo #" + egg.getUuid() + "\n");
                 writeToAllGui(_graphicCommandsHandler.pnw(p));
+                _teams[teamName].popEgg();
                 return;
             }
         }
