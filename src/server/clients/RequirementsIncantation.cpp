@@ -25,7 +25,7 @@ int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player, const std
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl2(const Player &player)
 {
-    if (player.getLinemate() >= 1)
+    if (player.getItemQuantity("linemate") >= 1)
         return true;
     return false;
 }
@@ -44,7 +44,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl2(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl3(const Player &player)
 {
-    if (player.getLinemate() >= 1 && player.getDeraumere() >= 1 && player.getSibur() >= 1)
+    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 1 && player.getItemQuantity("sibur") >= 1)
         return true;
     return false;
 }
@@ -63,7 +63,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl3(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl4(const Player &player)
 {
-    if (player.getLinemate() >= 2 && player.getSibur() >= 1 && player.getPhiras() >= 2)
+    if (player.getItemQuantity("linemate") >= 2 && player.getItemQuantity("sibur") >= 1 && player.getItemQuantity("phiras") >= 2)
         return true;
     return false;
 }
@@ -82,7 +82,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl4(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl5(const Player &player)
 {
-    if (player.getLinemate() >= 1 && player.getDeraumere() >= 1 && player.getSibur() >= 2 && player.getPhiras() >= 1)
+    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 1 && player.getItemQuantity("sibur") >= 2 && player.getItemQuantity("phiras") >= 1)
         return true;
     return false;
 }
@@ -101,7 +101,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl5(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl6(const Player &player)
 {
-    if (player.getLinemate() >= 1 && player.getDeraumere() >= 2 && player.getSibur() >= 1 && player.getMendiane() >= 3)
+    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 1 && player.getItemQuantity("mendiane") >= 3)
         return true;
     return false;
 }
@@ -120,7 +120,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl6(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl7(const Player &player)
 {
-    if (player.getLinemate() >= 1 && player.getDeraumere() >= 2 && player.getSibur() >= 3 && player.getPhiras() >= 1)
+    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 3 && player.getItemQuantity("phiras") >= 1)
         return true;
     return false;
 }
@@ -139,7 +139,7 @@ bool zappy::PlayerCommands::RequirementsIncantationLvl7(const Player &player, co
 
 bool zappy::PlayerCommands::EnoughRessourcesLvl8(const Player &player)
 {
-    if (player.getLinemate() >= 2 && player.getDeraumere() >= 2 && player.getSibur() >= 2 && player.getMendiane() >= 2 && player.getPhiras() >= 2)
+    if (player.getItemQuantity("linemate") >= 2 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 2 && player.getItemQuantity("mendiane") >= 2 && player.getItemQuantity("phiras") >= 2)
         return true;
     return false;
 }
