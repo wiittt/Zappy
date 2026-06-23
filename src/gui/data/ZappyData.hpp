@@ -70,6 +70,11 @@ namespace zappy::gui::data {
         std::map<int, Egg> eggs;
         std::string winningTeam = "";
         std::vector<std::string> serverMessages;
+
+        int selectedPlayerId = -1;
+        int selectedTileX = -1;
+        int selectedTileY = -1;
+
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };
