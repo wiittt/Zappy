@@ -136,10 +136,10 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         else
             DisableCursor();
     }
+    handleRaycast(gameState);
     if (IsCursorHidden()) {
         UpdateCamera(&camera_, CAMERA_FREE);
     }
-
     BeginMode3D(camera_);
     DrawGrid(GRID_SLICES, GRID_SPACING);
 
@@ -149,6 +149,8 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         drawPlayers(gameState);
     }
     EndMode3D();
+    drawFloatingLevels(gameState);
+    drawHUD(gameState);
     DrawFPS(UI_FPS_X, UI_FPS_Y);
 }
 

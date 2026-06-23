@@ -49,6 +49,13 @@ namespace zappy::gui::graphics {
         void drawMenu(data::GameState& gameState);
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);
+        void handleRaycast(data::GameState& gameState);
+        void drawFloatingLevels(const data::GameState& gameState);
+        void drawTileHUD(const data::GameState& gameState);
+        void drawPlayerHUD(const data::GameState& gameState);
+        void drawHUD(const data::GameState& gameState);
+        void checkPlayerCollisions(Ray ray, float& closestDist, int& selectedPlayerId);
+        void checkTileCollisions(Ray ray, float& closestDist, int& selectedTileX, int& selectedTileY, int mapWidth, int mapHeight);
 
         // Settings methods
         void updateSettingsPositions(float centerX);
@@ -146,6 +153,30 @@ namespace zappy::gui::graphics {
         static constexpr int UI_TITLE_Y = 40;
         static constexpr int UI_TITLE_FONT_SIZE = 20;
         static constexpr const char* UI_TITLE_TEXT = "Zappy 3D";
+        // Constantes Raycast
+        static constexpr float RAYCAST_MAX_DIST = 9999.0f;
+        static constexpr float TILE_HITBOX_HEIGHT = 0.1f;
+
+        // Constantes Floating Levels
+        static constexpr float LEVEL_TAG_OFFSET_Y = 0.5f;
+        static constexpr int LEVEL_TAG_FONT_SIZE = 16;
+        static constexpr float LEVEL_TAG_PADDING_X = 4.0f;
+        static constexpr float LEVEL_TAG_PADDING_Y = 2.0f;
+        static constexpr float LEVEL_TAG_BG_HEIGHT = 20.0f;
+        static constexpr Color LEVEL_TAG_BG_COLOR = {0, 0, 0, 180}; // Noir semi-transparent
+
+        // Constantes HUD (inventory)
+        static constexpr float HUD_WIDTH = 220.0f;
+        static constexpr float HUD_HEIGHT = 280.0f;
+        static constexpr float HUD_PADDING = 10.0f;
+        static constexpr float HUD_TILE_X = 10.0f;
+        static constexpr float HUD_TILE_Y = 100.0f;
+        static constexpr float HUD_PLAYER_MARGIN_RIGHT = HUD_WIDTH + 10.0f;
+        static constexpr float HUD_PLAYER_Y = 100.0f;
+        static constexpr Color HUD_BG_COLOR = {30, 30, 30, 200};
+        static constexpr int HUD_TITLE_FONT_SIZE = 20;
+        static constexpr int HUD_TEXT_FONT_SIZE = 16;
+        static constexpr float HUD_LINE_SPACING = 25.0f;
     };
 }
 
