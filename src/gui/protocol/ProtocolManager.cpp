@@ -156,7 +156,10 @@ void ProtocolManager::handleTna(std::istringstream& iss, data::GameState& gameSt
 {
     std::string teamName;
     iss >> teamName;
-    if (!teamName.empty()) gameState.teamNames.push_back(teamName);
+    if (!teamName.empty())
+    {
+        gameState.teamNames.push_back(teamName);
+    }
 }
 
 void ProtocolManager::handlePlv(std::istringstream& iss, data::GameState& gameState)
@@ -234,7 +237,8 @@ void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameSt
 {
     std::string msg;
     std::getline(iss, msg);
-    if (!msg.empty()) gameState.serverMessages.push_back(msg);
+    if (!msg.empty())
+        gameState.serverMessages.push_back(msg);
 }
 
 void ProtocolManager::handlePex(std::istringstream&, data::GameState&)
