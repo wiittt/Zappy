@@ -21,6 +21,8 @@ ERROR_ARG = 84          #? The argument does not match the format expected.
 MAP_ERROR = 84          #? Failed to initialyze the map.
 CONNECTION_ERROR = 84   #? Failed to connect to the server.
 
+NO_SLOTS = 0            #? Fork condition, if there is enought space to add a player.
+ALIVE = 1               #? Allows the main loop to run.
 SCOUT_MIN_FOOD = 5      #? Amount of food from witch the scout will start looking for it.
 COLLECTOR_MIN_FOOD = 10
 SURVIVOR_MIN_FOOD = 25
