@@ -235,12 +235,11 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
 std::string zappy::PlayerCommands::fork(const Player &player,
-    std::vector<zappy::Egg> &eggs,
     std::unordered_map<std::string, zappy::Team> &teams)
 {
     std::string teamName = player.getTeamName();
 
-    eggs.emplace_back(teamName, player.getX(), player.getY());
+    teams[teamName].addEgg(player.getX(), player.getY());
     teams[teamName].addMaxPlayers(1);
     return "ok\n";
 }
@@ -286,7 +285,7 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 {
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     sleep(1);
-    if (tile.getResourceQuantity(object) <= 0)
+    if (tile.getResourceQuantity(object) <= 0 || object == "player" || object == "egg")
         return "ko\n";
     (object == "food") ? player.addFood(1) : player.addFood(0);
     (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
@@ -309,7 +308,8 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
         || (object == "sibur" && player.getSibur() <= 0)
         || (object == "mendiane" && player.getMendiane() <= 0)
         || (object == "phiras" && player.getPhiras() <= 0)
-        || (object == "thystame" && player.getThystame() <= 0))
+        || (object == "thystame" && player.getThystame() <= 0)
+        || (object == "player" || object == "egg"))
         return "ko\n";
     (object == "food") ? player.addFood(-1) : player.addFood(0);
     (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);

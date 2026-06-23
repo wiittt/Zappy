@@ -157,19 +157,25 @@ void Server::registerPlayerCommands()
         if (_players.find(fd) != _players.end()) {
             _clients[fd].getSocket().write(_playerCommandsHandler.eject(_players[fd],
                 _tiles, _clients, _players, _width, _height));
-            for (int i = 0; i < (int)_eggs.size(); ++i) {
-                if (_eggs[i].getX() == _players[fd].getX() && _eggs[i].getY() == _players[fd].getY()) {
-                    writeToAllGui(_graphicCommandsHandler.edi(_eggs[i].getUuid()));
-                    _eggs.erase(_eggs.begin() + i);
-                    i--;
+            for (auto &team : _teams) {
+                std::vector<zappy::Egg> teamEggs = team.second.getEggs();
+                for (size_t i = 0; i < teamEggs.size(); i++) {
+                    if (teamEggs[i].getX() == _players[fd].getX() && teamEggs[i].getY() == _players[fd].getY()) {
+                        writeToAllGui(_graphicCommandsHandler.edi(teamEggs[i].getUuid()));
+                        _tiles[{teamEggs[i].getX(), teamEggs[i].getY()}].removeContent("egg", 1);
+                        teamEggs.erase(teamEggs.begin() + i);
+                        i--;
+                    }
                 }
             }
         }
     };
     _playerCommands["Fork"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _eggs, _teams));
-        writeToAllGui(_graphicCommandsHandler.enw(_eggs.back(), _players[fd]));
+        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _teams));
+        zappy::Egg egg = _teams[_players[fd].getTeamName()].getEggs().back();
+        _tiles[{egg.getX(), egg.getY()}].addContent("egg", 1);
+        writeToAllGui(_graphicCommandsHandler.enw(egg, _players[fd]));
     };
     _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
