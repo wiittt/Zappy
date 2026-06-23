@@ -7,12 +7,16 @@
 
 import sys
 import socket
+import random
 
 from macros import *
 from parsing import *
 from zappy_map import *
 from connection import *
 from behavior import game_loop
+from scout import Scout
+from survivor import Survivor
+from collector import Collector
 
 def main() -> int:
     """handle all of the ai logic, parse the arguments then start the ai behavior"""
@@ -29,7 +33,9 @@ def main() -> int:
     zappy_map = init_map(client_socket)
     if zappy_map == CONNECTION_ERROR:
         return MAP_ERROR
-    game_loop(client_socket)
+    strategy = random.choice([Collector, Scout, Survivor])()
+    print(f"strategy choosed: {strategy}")
+    game_loop(client_socket, strategy)
     return SUCCESS
 
 if __name__ == "__main__":
