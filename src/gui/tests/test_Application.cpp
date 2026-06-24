@@ -35,3 +35,14 @@ Test(Application, run_with_invalid_flag) {
     // Without '-p', it should fail and return 84
     cr_assert_eq(ret, 84);
 }
+
+Test(Application, run_with_host_flag) {
+    int argc = 5;
+    const char* argv[] = {"./zappy_gui", "-p", "4242", "-h", "localhost"};
+    
+    cr_redirect_stderr();
+    // Assuming no server is running on port 4242, it will fail gracefully and return 84
+    int ret = Application::run(argc, (char**)argv);
+    
+    cr_assert_eq(ret, 84);
+}

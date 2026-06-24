@@ -223,7 +223,7 @@ void ProtocolManager::handleSeg(std::istringstream& iss, data::GameState& gameSt
 void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameState)
 {
     std::string msg;
-    std::getline(iss, msg);
+    std::getline(iss >> std::ws, msg);
     if (!msg.empty())
         gameState.serverMessages.push_back(msg);
 }
@@ -240,7 +240,7 @@ void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     std::string msg;
     iss >> idStr;
-    std::getline(iss, msg);
+    std::getline(iss >> std::ws, msg);
     gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " broadcasted: " + msg);
 }
 
