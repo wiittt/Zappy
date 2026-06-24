@@ -222,6 +222,8 @@ void Server::registerPlayerCommands()
                 response = "Current level: " + std::to_string(player.getLevel()) + "\n";
                 player.setLevel(player.getLevel() + 1);
                 R = 'S';
+                if (player.getLevel() == 8)
+                    checkWinCondition();
             }
             _clients[fd].getSocket().write(response);
             writeToAllGui(_graphicCommandsHandler.pie(player.getX(), player.getY(), R));
