@@ -24,6 +24,7 @@ class Team {
         int getCurrentPlayers() const {return _currentPlayers;}
         std::vector<zappy::Egg> &getEggs() {return _eggs;}
         zappy::Egg &getLastEgg() {return _eggs.back();}
+        int getFreeSlots() const {return _maxPlayers - _currentPlayers;}
 
 
         // Setters

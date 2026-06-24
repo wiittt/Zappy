@@ -150,7 +150,7 @@ void Server::registerPlayerCommands()
     };
     _playerCommands["Connect_nbr"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
+        _clients[fd].getSocket().write(std::to_string(_teams[_players[fd].getTeamName()].getFreeSlots()) + "\n");
     };
     _playerCommands["Eject"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
