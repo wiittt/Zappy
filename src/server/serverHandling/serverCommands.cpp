@@ -52,7 +52,6 @@ int Server::checkPlayerId(const std::vector<std::string> &args, int fd)
     return pFd;
 }
 
-
 void Server::registerGuiCommands()
 {
     _graphicCommands["msz"] = [this](int fd, const std::vector<std::string> &args) {
@@ -106,6 +105,16 @@ void Server::registerGuiCommands()
         std::string response = _graphicCommandsHandler.pin(_players[pFd]);
         _clients[fd].getSocket().write(response);
     };
+    _graphicCommands["sst"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (args.size() != 2 || args[1].empty() || std::stoi(args[1]) <= 0) {
+            _clients[fd].getSocket().write("sbp\n");
+            return;
+        }
+        _freq = std::stoi(args[1]);
+        _clients[fd].getSocket().write("sst " + std::to_string(_freq) + "\n");
+    };
+
 }
 
 void Server::registerPlayerCommands()
