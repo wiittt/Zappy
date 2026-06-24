@@ -44,3 +44,14 @@ Test(NetworkClient, send_and_extract_empty) {
     auto msg = client.extractMessage();
     cr_assert(msg == std::nullopt);
 }
+
+Test(NetworkClient, request_initial_data_safety) {
+    NetworkClient client;
+    
+    // Queueing the boot sequence shouldn't crash
+    client.requestInitialData();
+    
+    // Updating without connection should cleanly discard or retain the queue without faults
+    client.update();
+    cr_assert_eq(client.isConnected(), false);
+}

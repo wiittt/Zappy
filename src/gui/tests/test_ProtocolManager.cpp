@@ -13,10 +13,8 @@ Test(ProtocolManager, process_msz) {
     cr_assert_eq(state.mapWidth, 10);
     cr_assert_eq(state.mapHeight, 20);
     
-    // Check vector resizing
     cr_assert_eq(state.map.size(), 200);
     
-    // Check tile coordinates assignment
     cr_assert_eq(state.map[0].x, 0);
     cr_assert_eq(state.map[0].y, 0);
     
@@ -47,8 +45,6 @@ Test(ProtocolManager, process_bct_out_of_bounds) {
     GameState state;
     
     manager.processMessage("msz 5 5", state);
-    
-    // Attempting to modify a tile outside the map should not crash
     manager.processMessage("bct 10 10 1 1 1 1 1 1 1", state);
     
     cr_assert_eq(state.map[0].resources.food, 0);
@@ -73,7 +69,6 @@ Test(ProtocolManager, process_pnw_without_hash) {
     ProtocolManager manager;
     GameState state;
     
-    // Resilience test if the server forgets the '#' character
     manager.processMessage("pnw 42 1 1 4 8 EAZY", state);
     
     cr_assert_eq(state.players.size(), 1);
@@ -87,7 +82,6 @@ Test(ProtocolManager, process_ppo_valid) {
     manager.processMessage("pnw #5 2 2 1 1 TeamBRUH", state);
     manager.processMessage("ppo #5 3 2 2", state);
     
-    // Player should have moved
     cr_assert_eq(state.players[5].x, 3);
     cr_assert_eq(state.players[5].y, 2);
     cr_assert_eq(state.players[5].orientation, 2);
@@ -98,10 +92,8 @@ Test(ProtocolManager, process_ppo_invalid_player) {
     GameState state;
     
     manager.processMessage("pnw #5 2 2 1 1 TeamBRUH", state);
-    // Attempt to move a ghost player, should safely ignore
     manager.processMessage("ppo #999 5 5 4", state);
     
-    // Original player must remain unaffected
     cr_assert_eq(state.players[5].x, 2);
     cr_assert_eq(state.players[5].y, 2);
 }
@@ -117,13 +109,140 @@ Test(ProtocolManager, process_pdi_valid) {
     cr_assert_eq(state.players.size(), 0);
 }
 
-Test(ProtocolManager, process_pdi_invalid_player) {
+Test(ProtocolManager, process_tna) {
     ProtocolManager manager;
     GameState state;
     
-    // Killing a ghost player should not cause a segfault
-    manager.processMessage("pdi #404", state);
+    manager.processMessage("tna TeamA", state);
+    manager.processMessage("tna TeamB", state);
+    
+    cr_assert_eq(state.teamNames.size(), 2);
+    cr_assert_str_eq(state.teamNames[0].c_str(), "TeamA");
+    cr_assert_str_eq(state.teamNames[1].c_str(), "TeamB");
+}
+
+Test(ProtocolManager, process_plv_and_pin) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("pnw #1 0 0 1 1 Team", state);
+    
+    manager.processMessage("plv #1 5", state);
+    cr_assert_eq(state.players[1].level, 5);
+    
+    manager.processMessage("pin #1 0 0 10 9 8 7 6 5 4", state);
+    cr_assert_eq(state.players[1].inventory.food, 10);
+    cr_assert_eq(state.players[1].inventory.linemate, 9);
+    cr_assert_eq(state.players[1].inventory.thystame, 4);
+}
+
+Test(ProtocolManager, process_eggs) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("enw #10 #1 5 5", state);
+    cr_assert_eq(state.eggs.size(), 1);
+    cr_assert_eq(state.eggs[10].id, 10);
+    cr_assert_eq(state.eggs[10].playerId, 1);
+    cr_assert_eq(state.eggs[10].x, 5);
+    
+    manager.processMessage("ebo #10", state);
+    cr_assert_eq(state.eggs.size(), 0);
+    
+    manager.processMessage("enw #11 #1 6 6", state);
+    manager.processMessage("edi #11", state);
+    cr_assert_eq(state.eggs.size(), 0);
+}
+
+Test(ProtocolManager, process_time_and_seg) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("sgt 150", state);
+    cr_assert_eq(state.timeUnit, 150);
+    
+    manager.processMessage("sst 200", state);
+    cr_assert_eq(state.timeUnit, 200);
+    
+    manager.processMessage("seg TeamBRUH", state);
+    cr_assert_str_eq(state.winningTeam.c_str(), "TeamBRUH");
+}
+
+Test(ProtocolManager, process_event_logs) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("smg Hello World", state);
+    manager.processMessage("pex #1", state);
+    manager.processMessage("pbc #1 message text", state);
+    manager.processMessage("pfk #1", state);
+    manager.processMessage("suc", state);
+    manager.processMessage("sbp", state);
+    
+    cr_assert_eq(state.serverMessages.size(), 6);
+    cr_assert_str_eq(state.serverMessages[0].c_str(), "Hello World");
+    cr_assert_str_eq(state.serverMessages[1].c_str(), "Player #1 expelled neighbours");
+    cr_assert_str_eq(state.serverMessages[2].c_str(), "Player #1 broadcasted: message text");
+    cr_assert_str_eq(state.serverMessages[3].c_str(), "Player #1 is laying an egg");
+    cr_assert_str_eq(state.serverMessages[4].c_str(), "Unknown command");
+    cr_assert_str_eq(state.serverMessages[5].c_str(), "Command parameter");
+}
+
+Test(ProtocolManager, process_pgt_pdr_local_simulation) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("msz 10 10", state);
+    manager.processMessage("bct 5 5 10 0 0 0 0 0 0", state);
+    manager.processMessage("pnw #1 5 5 1 1 Team", state);
+    
+    int index = 5 * 10 + 5;
+    
+    // Player takes food
+    manager.processMessage("pgt #1 0", state);
+    cr_assert_eq(state.map[index].resources.food, 9);
+    cr_assert_eq(state.players[1].inventory.food, 1);
+    
+    // Player drops food
+    manager.processMessage("pdr #1 0", state);
+    cr_assert_eq(state.map[index].resources.food, 10);
+    cr_assert_eq(state.players[1].inventory.food, 0);
+}
+
+Test(ProtocolManager, process_incantation) {
+    ProtocolManager manager;
+    GameState state;
+    
+    manager.processMessage("pnw #1 5 5 1 1 Team", state);
+    manager.processMessage("pnw #2 5 5 1 1 Team", state);
+    
+    manager.processMessage("pic 5 5 2 #1 #2", state);
+    cr_assert_eq(state.players[1].isIncanting, true);
+    
+    manager.processMessage("pie 5 5 1", state);
+    cr_assert_eq(state.players[1].isIncanting, false);
+    cr_assert_eq(state.players[2].isIncanting, false);
+}
+
+Test(ProtocolManager, process_extractId_robustness) {
+    ProtocolManager manager;
+    GameState state;
+    
+    // Should safely catch the std::invalid_argument exception and not crash
+    manager.processMessage("pnw #INVALID 5 5 1 1 Team", state);
     cr_assert_eq(state.players.size(), 0);
+    
+    manager.processMessage("ppo #BAD_ID 5 5 1", state);
+    manager.processMessage("pdi #NOPLAYER", state);
+    manager.processMessage("plv #??? 5", state);
+    manager.processMessage("pin #A 5 5 0 0 0 0 0 0 0", state);
+    manager.processMessage("enw #BAD_EGG #BAD_PLAYER 5 5", state);
+    manager.processMessage("ebo #E", state);
+    manager.processMessage("edi #E", state);
+    
+    // Verify no corrupted state was inserted
+    cr_assert_eq(state.players.size(), 0);
+    cr_assert_eq(state.eggs.size(), 0);
 }
 
 Test(ProtocolManager, process_unknown_command) {
@@ -131,7 +250,6 @@ Test(ProtocolManager, process_unknown_command) {
     GameState state;
     
     manager.processMessage("msz 5 5", state);
-    // Sending garbage should just print an error and continue safely
     manager.processMessage("fakecmd 1 2 3", state);
     
     cr_assert_eq(state.mapWidth, 5);
@@ -141,7 +259,6 @@ Test(ProtocolManager, process_empty_message) {
     ProtocolManager manager;
     GameState state;
     
-    // Should not crash on empty strings or spaces
     manager.processMessage("", state);
     manager.processMessage("    ", state);
     
