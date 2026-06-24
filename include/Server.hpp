@@ -66,6 +66,7 @@ class Server {
         void spawnEggs();
         void checkRessources();
         void updateCurrentRessourceQuantity();
+        void checkWinCondition();
 
 
         // Setters
