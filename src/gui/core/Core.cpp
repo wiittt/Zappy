@@ -27,6 +27,10 @@ void Core::run(const std::string& host, int port)
             graphicSent_ = false;
         }
         network_->update();
+        if (gameState_.pendingTimeUpdate) {
+            network_->send("sst " + std::to_string(gameState_.newTime) + "\n");
+            gameState_.pendingTimeUpdate = false;
+        }
         while (auto msg = network_->extractMessage()) {
             if (*msg == "WELCOME") {
                 network_->send("GRAPHIC\n");

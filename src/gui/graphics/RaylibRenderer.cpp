@@ -7,6 +7,7 @@
 
 #include "RaylibRenderer.hpp"
 #include <raylib.h>
+#include <algorithm>
 
 namespace zappy::gui::graphics {
 
@@ -170,6 +171,14 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
     if (IsKeyPressed(KEY_ESCAPE)) {
         gameState.currentScreen = data::AppScreen::MENU;
         EnableCursor();
+    }
+    if (IsKeyPressed(KEY_UP)) {
+        gameState.newTime = std::min(gameState.timeUnit + 10, 1000);
+        gameState.pendingTimeUpdate = true;
+    }
+    if (IsKeyPressed(KEY_DOWN)) {
+        gameState.newTime = std::max(gameState.timeUnit - 10, 1);
+        gameState.pendingTimeUpdate = true;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
         if (IsCursorHidden()) EnableCursor();

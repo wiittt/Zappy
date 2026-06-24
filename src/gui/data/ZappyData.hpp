@@ -77,6 +77,9 @@ namespace zappy::gui::data {
         int selectedTileX = -1;
         int selectedTileY = -1;
 
+        bool pendingTimeUpdate = false;
+        int newTime = 0;
+
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };
