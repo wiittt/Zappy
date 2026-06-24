@@ -150,7 +150,7 @@ void Server::registerPlayerCommands()
     };
     _playerCommands["Connect_nbr"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
+        _clients[fd].getSocket().write(std::to_string(_teams[_players[fd].getTeamName()].getFreeSlots()) + "\n");
     };
     _playerCommands["Eject"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
@@ -215,14 +215,16 @@ void Server::registerPlayerCommands()
         (void)args;
         if (_players.find(fd) != _players.end()) {
             zappy::Player &player = _players[fd];
+            char R = 'F';
             zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
             std::string response = _playerCommandsHandler.incantation(player, tile);
             if (response == "Elevation underway\n") {
                 response += "Current level: " + std::to_string(player.getLevel()) + "\n";
                 player.setLevel(player.getLevel() + 1);
+                R = 'S';
             }
             _clients[fd].getSocket().write(response);
-            // Envoyer aux clients graphiques que le joueur et update son lvl
+            writeToAllGui(_graphicCommandsHandler.pie(player.getX(), player.getY(), R));
         }
     };
 }
@@ -260,6 +262,8 @@ void Server::processRequests()
                     it->second.getCmdBuffer().pop_front();
                     continue;
                 }
+                writeToAllGui(_graphicCommandsHandler.pic(player->second.getX(),
+                    player->second.getY(), player->second.getLevel(), it->first));
             }
             player->second.setIsBusy(true);
             player->second.setCurrentCommand(cmdVec);
