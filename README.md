@@ -53,8 +53,8 @@ The client follows a strict MVC separation behind interfaces:
 - **`RaylibRenderer`** — 3D scene, HUD, menus, animation system
 
 Full details are available in:
-- [`src/gui/docs/network_protocol.md`](src/gui/docs/network_protocol.md)
-- [`src/gui/docs/graphics_engine.md`](src/gui/docs/graphics_engine.md)
+- [`Docs/gui/network_protocol.md`](Docs/gui/network_protocol.md)
+- [`Docs/gui/graphics_engine.md`](Docs/gui/graphics_engine.md)
 
 ### Prerequisites: Raylib installation (Ubuntu / Linux)
 

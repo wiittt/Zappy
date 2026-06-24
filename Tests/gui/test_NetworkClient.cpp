@@ -1,6 +1,6 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>
-#include "../network/NetworkClient.hpp"
+#include "../../src/gui/network/NetworkClient.hpp"
 
 using namespace zappy::gui::network;
 

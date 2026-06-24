@@ -1,6 +1,6 @@
 #include <criterion/criterion.h>
 #include <criterion/redirect.h>
-#include "../Application.hpp"
+#include "../../src/gui/Application.hpp"
 
 using namespace zappy::gui;
 

@@ -1,5 +1,5 @@
 #include <criterion/criterion.h>
-#include "../protocol/ProtocolManager.hpp"
+#include "../../src/gui/protocol/ProtocolManager.hpp"
 
 using namespace zappy::gui::protocol;
 using namespace zappy::gui::data;
