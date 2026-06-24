@@ -8,6 +8,27 @@
 #include "Server.hpp"
 #include "Utils.hpp"
 
+void Server::checkWinCondition()
+{
+    for (const auto &team : _teams) {
+        if (team.second.getCurrentPlayers() < 6)
+            continue;
+        int MaxLvlPlayers = 0;
+        std::string teamName = team.second.getName();
+        for (const auto &player : _players) {
+            if (player.second.getTeamName() == teamName && player.second.getLevel() == 8)
+                MaxLvlPlayers++;
+        }
+        if (MaxLvlPlayers >= 6) {
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Team " << GREEN_TXT << teamName << RESET_TXT << " has won the game" << std::endl;
+            writeToAllGui("seg " + teamName + "\n");
+            _running = false;
+            return;
+        }
+    }
+    return;
+}
+
 void Server::updateCurrentRessourceQuantity()
 {
     _currentRessourceQuantity["food"] = 0.0;
