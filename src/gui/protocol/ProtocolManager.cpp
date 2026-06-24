@@ -250,8 +250,10 @@ void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     int i = 0;
     iss >> idStr >> i;
+    int id = extractId(idStr);
     const char* res = (i >= 0 && i <= 6) ? names[i] : "unknown";
-    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " dropped resource " + res);
+    updateTileResource(gameState, id, i, false);
+    gameState.serverMessages.push_back("Player #" + std::to_string(id) + " dropped resource " + res);
 }
 
 void ProtocolManager::handlePgt(std::istringstream& iss, data::GameState& gameState)
@@ -260,8 +262,10 @@ void ProtocolManager::handlePgt(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     int i = 0;
     iss >> idStr >> i;
+    int id = extractId(idStr);
     const char* res = (i >= 0 && i <= 6) ? names[i] : "unknown";
-    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " picked resource " + res);
+    updateTileResource(gameState, id, i, true);
+    gameState.serverMessages.push_back("Player #" + std::to_string(id) + " picked resource " + res);
 }
 
 void ProtocolManager::handlePfk(std::istringstream& iss, data::GameState& gameState)
@@ -269,6 +273,24 @@ void ProtocolManager::handlePfk(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     iss >> idStr;
     gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " is laying an egg");
+}
+
+void ProtocolManager::updateTileResource(data::GameState& gameState, int playerId, int resourceId, bool isTaking)
+{
+    if (playerId == -1 || resourceId < 0 || resourceId > 6)
+        return;
+    auto it = gameState.players.find(playerId);
+    if (it == gameState.players.end())
+        return;
+    int index = it->second.y * gameState.mapWidth + it->second.x;
+    if (index < 0 || index >= static_cast<int>(gameState.map.size()))
+        return;
+    auto& inv = gameState.map[index].resources;
+    int* fields[] = {&inv.food, &inv.linemate, &inv.deraumere, &inv.sibur, &inv.mendiane, &inv.phiras, &inv.thystame};
+    if (isTaking && *fields[resourceId] > 0)
+        --(*fields[resourceId]);
+    else if (!isTaking)
+        ++(*fields[resourceId]);
 }
 
 void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)

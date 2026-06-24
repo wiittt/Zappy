@@ -20,6 +20,7 @@ namespace zappy::gui::protocol {
         
     private:
         int extractId(const std::string& str);
+        void updateTileResource(data::GameState& gameState, int playerId, int resourceId, bool isTaking);
 
         void handleMsz(std::istringstream &iss, data::GameState &gameState);
         void handleBct(std::istringstream &iss, data::GameState &gameState);
