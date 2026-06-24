@@ -41,48 +41,61 @@ To launch the server:
 
 ## Graphical Client (GUI)
 
-The graphical client is developed in **C++20** and uses the **Raylib** library for rendering (currently 2D isometric, planned to evolve to 3D). It is based on a highly decoupled MVC architecture.
+The graphical client is written in **C++20** and uses [Raylib](https://www.raylib.com/) for 3D rendering. It connects to the server as a passive observer, displaying the live game world and letting the user inspect players and tiles interactively.
 
-### Prerequisites: Raylib Installation (Ubuntu / Linux)
+### Architecture
 
-To compile and run the graphical client, you first need to install Raylib and its dependencies on your machine:
+The client follows a strict MVC separation behind interfaces:
+
+- **`Core`** — main loop, owns `INetworkClient`, `IProtocolManager`, and `IRenderer`
+- **`NetworkClient`** — TCP connection, non-blocking I/O, outgoing command queue
+- **`ProtocolManager`** — parses every server message and updates `GameState`
+- **`RaylibRenderer`** — 3D scene, HUD, menus, animation system
+
+Full details are available in:
+- [`src/gui/docs/network_protocol.md`](src/gui/docs/network_protocol.md)
+- [`src/gui/docs/graphics_engine.md`](src/gui/docs/graphics_engine.md)
+
+### Prerequisites: Raylib installation (Ubuntu / Linux)
 
 ```bash
-# 1. Update packages and install required dependencies
-sudo apt update && sudo apt install -y build-essential git cmake libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libxkbcommon-dev
+sudo apt update && sudo apt install -y build-essential git cmake \
+  libasound2-dev libx11-dev libxrandr-dev libxi-dev \
+  libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev \
+  libxinerama-dev libxkbcommon-dev
 
-# 2. Clone the official raylib repository
 git clone https://github.com/raysan5/raylib.git && cd raylib
-
-# 3. Create the build folder and compile
 mkdir build && cd build
-cmake .. -DBUILD_EXAMPLES=OFF  # Optional: change OFF to ON if you want the examples
-make
-
-# 4. Install the library on the system
-sudo make install
+cmake .. -DBUILD_EXAMPLES=OFF
+make && sudo make install
 ```
 
 ### Compilation
-
-Once Raylib is installed, you can compile the graphical client with the following command at the root of the project:
 
 ```bash
 make zappy_gui
 ```
 
-*(Note: Use `make` to compile all project binaries: server, gui, ai).*
-
 ### Usage
-
-To launch the graphical client and connect to the server:
 
 ```bash
 ./zappy_gui -p <port> [-h <machine>]
 ```
 
-- `-p port`: Network port on which the server is listening.
-- `-h machine`: (Optional) The server host. Default is `127.0.0.1`.
+- `-p port`: Port the server is listening on.
+- `-h machine`: Server hostname or IP. Defaults to `127.0.0.1`.
+
+### Controls
+
+| Input | Action |
+|---|---|
+| `ESC` | Return to main menu |
+| Right click | Toggle free camera / cursor |
+| Left click | Select a player or a tile |
+| `↑` | Increase server time unit by 10 |
+| `↓` | Decrease server time unit by 10 |
+
+
 
 ## Artificial Intelligence (AI)
 
