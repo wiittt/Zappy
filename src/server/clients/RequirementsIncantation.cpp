@@ -13,143 +13,82 @@ int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player, const std
 {
     size_t LevelPlayer = player.getLevel();
     int nbSameLevelPlayers = 0;
+    size_t x = player.getX();
+    size_t y = player.getY();
 
     for (const auto &players : _players) {
-        if (LevelPlayer == players.second.getLevel())
+        if (LevelPlayer == players.second.getLevel() 
+            && x == players.second.getX() && y == players.second.getY())
             nbSameLevelPlayers++;
     }
     return nbSameLevelPlayers;
 }
 
-// Requirements for incantation level 2
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl2(const Player &player)
+bool zappy::PlayerCommands::RequirementsForIncantation(size_t level, const Player &player, const std::unordered_map<int, zappy::Player> &players)
 {
-    if (player.getItemQuantity("linemate") >= 1)
-        return true;
-    return false;
+    auto it = _incantationRequirements.find(level);
+    if (it == _incantationRequirements.end())
+        return false;
+    for (const auto &requirement : it->second) {
+        if (requirement.first == "player") {
+            if (getNbSameLevelPlayers(player, players) < requirement.second)
+                return false;
+        } else if (player.getItemQuantity(requirement.first) < requirement.second)
+            return false;
+    }
+    return true;
 }
 
-bool zappy::PlayerCommands::RequirementsIncantationLvl2(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
+// Déposer les ressources nécessaires à l'incantation sur la Tile
+void zappy::PlayerCommands::depositIncantationResources(Player &player, zappy::Tile &tile)
 {
-    bool hasEnoughResources = EnoughRessourcesLvl2(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
+    size_t level = player.getLevel() + 1;
+    auto it = _incantationRequirements.find(level);
 
-    if (nbSameLevelPlayers >= 1 && hasEnoughResources)
-        return true;
-    return false;
+    if (it == _incantationRequirements.end())
+        return;
+    for (const auto &requirement : it->second) {
+        if (requirement.first == "player") {
+            continue;
+        } else {
+            int quantity = requirement.second;
+            player.removeFromInventory(requirement.first, quantity);
+            tile.addContent(requirement.first, quantity);
+        }
+    }
+    return;
 }
 
-// Requirements for incantation level 3
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl3(const Player &player)
+// Vérifie si la Tile contient les ressources nécessaires à l'incantation
+bool zappy::PlayerCommands::hasTileResourcesForIncantation(const zappy::Tile &tile, size_t level)
 {
-    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 1 && player.getItemQuantity("sibur") >= 1)
-        return true;
-    return false;
+    auto it = _incantationRequirements.find(level);
+    if (it == _incantationRequirements.end())
+        return false;
+    for (const auto &requirement : it->second) {
+        if (requirement.first == "player") {
+            continue;
+        } else if (tile.getResourceQuantity(requirement.first) < requirement.second)
+            return false;
+    }
+    return true;
 }
 
-bool zappy::PlayerCommands::RequirementsIncantationLvl3(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
+// Retire les ressources nécessaires à l'incantation de la Tile (2ème check)
+bool zappy::PlayerCommands::removeTileResourcesForIncantation(zappy::Tile &tile, size_t level, zappy::Player &player, const std::unordered_map<int, zappy::Player> &players)
 {
-    bool hasEnoughResources = EnoughRessourcesLvl3(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
+    if (!hasTileResourcesForIncantation(tile, level)
+        || (getNbSameLevelPlayers(player, players) < _incantationRequirements[level][0].second))
+        return false;
+    auto it = _incantationRequirements.find(level);
 
-    if (nbSameLevelPlayers >= 2 && hasEnoughResources)
-        return true;
-    return false;
-}
-
-// Requirements for incantation level 4
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl4(const Player &player)
-{
-    if (player.getItemQuantity("linemate") >= 2 && player.getItemQuantity("sibur") >= 1 && player.getItemQuantity("phiras") >= 2)
-        return true;
-    return false;
-}
-
-bool zappy::PlayerCommands::RequirementsIncantationLvl4(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
-{
-    bool hasEnoughResources = EnoughRessourcesLvl4(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
-
-    if (nbSameLevelPlayers >= 2 && hasEnoughResources)
-        return true;
-    return false;
-}
-
-// Requirements for incantation level 5
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl5(const Player &player)
-{
-    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 1 && player.getItemQuantity("sibur") >= 2 && player.getItemQuantity("phiras") >= 1)
-        return true;
-    return false;
-}
-
-bool zappy::PlayerCommands::RequirementsIncantationLvl5(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
-{
-    bool hasEnoughResources = EnoughRessourcesLvl5(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
-
-    if (nbSameLevelPlayers >= 4 && hasEnoughResources)
-        return true;
-    return false;
-}
-
-// Requirements for incantation level 6
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl6(const Player &player)
-{
-    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 1 && player.getItemQuantity("mendiane") >= 3)
-        return true;
-    return false;
-}
-
-bool zappy::PlayerCommands::RequirementsIncantationLvl6(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
-{
-    bool hasEnoughResources = EnoughRessourcesLvl6(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
-
-    if (nbSameLevelPlayers >= 4 && hasEnoughResources)
-        return true;
-    return false;
-}
-
-// Requirements for incantation level 7
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl7(const Player &player)
-{
-    if (player.getItemQuantity("linemate") >= 1 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 3 && player.getItemQuantity("phiras") >= 1)
-        return true;
-    return false;
-}
-
-bool zappy::PlayerCommands::RequirementsIncantationLvl7(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
-{
-    bool hasEnoughResources = EnoughRessourcesLvl7(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
-
-    if (nbSameLevelPlayers >= 6 && hasEnoughResources)
-        return true;
-    return false;
-}
-
-// Requirements for incantation level 8
-
-bool zappy::PlayerCommands::EnoughRessourcesLvl8(const Player &player)
-{
-    if (player.getItemQuantity("linemate") >= 2 && player.getItemQuantity("deraumere") >= 2 && player.getItemQuantity("sibur") >= 2 && player.getItemQuantity("mendiane") >= 2 && player.getItemQuantity("phiras") >= 2)
-        return true;
-    return false;
-}
-
-bool zappy::PlayerCommands::RequirementsIncantationLvl8(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
-{
-    bool hasEnoughResources = EnoughRessourcesLvl8(player);
-    int nbSameLevelPlayers = getNbSameLevelPlayers(player, _players);
-
-    if (nbSameLevelPlayers >= 6 && hasEnoughResources)
-        return true;
-    return false;
+    if (it == _incantationRequirements.end())
+        return false;
+    for (const auto &requirement : it->second) {
+        if (requirement.first == "player")
+            continue;
+        else
+            tile.removeContent(requirement.first, requirement.second);
+    }
+    return true;
 }
