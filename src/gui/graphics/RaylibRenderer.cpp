@@ -67,7 +67,7 @@ void RaylibRenderer::drawWinScreen(data::GameState& gameState)
 void RaylibRenderer::drawEggs(const data::GameState& gameState)
 {
     for (const auto& [id, egg] : gameState.eggs) {
-        Vector3 pos = { static_cast<float>(egg.x), 0.2f, static_cast<float>(egg.y) };
+        Vector3 pos = { static_cast<float>(egg.x) + 0.35f, 0.65f, static_cast<float>(egg.y) + 0.35f };
         
         DrawSphere(pos, 0.15f, RAYWHITE);
         DrawSphereWires(pos, 0.15f, 8, 8, LIGHTGRAY);
