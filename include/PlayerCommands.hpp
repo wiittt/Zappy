@@ -47,7 +47,8 @@ class PlayerCommands {
         std::string setObject(Player &player, const std::string &object, zappy::Tile &tile);
         size_t getTrajectory(const zappy::Player &target, size_t broadCasterX,
             size_t broadCasterY, size_t mapWidth, size_t mapHeight);    
-        std::string incantation(const Player &player, std::unordered_map<int, zappy::Player> &_players);
+        bool beginIncantation(Player &player, zappy::Tile &tile, const std::unordered_map<int, zappy::Player> &_players);
+        std::string incantation(Player &player, zappy::Tile &tile);
         int getNbSameLevelPlayers(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
         bool RequirementsIncantationLvl2(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
         bool RequirementsIncantationLvl3(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
@@ -63,6 +64,9 @@ class PlayerCommands {
         bool EnoughRessourcesLvl6(const Player &player);
         bool EnoughRessourcesLvl7(const Player &player);
         bool EnoughRessourcesLvl8(const Player &player);
+        void depositIncantationResources(Player &player, zappy::Tile &tile);
+        bool hasTileResourcesForIncantation(const zappy::Tile &tile, size_t level);
+        bool removeTileResourcesForIncantation(zappy::Tile &tile, size_t level);
 
     private:
         std::map<std::pair<int, int>, size_t> _Kdirection;
