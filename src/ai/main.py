@@ -34,7 +34,7 @@ def main() -> int:
     if zappy_map == CONNECTION_ERROR:
         return MAP_ERROR
     strategy = random.choice([Collector, Scout, Survivor])()
-    print(f"strategy choosed: {strategy}")
+    print(f"{bcolors.OKCYAN}Strategy choosed: {strategy.__class__.__name__}.{bcolors.ENDC}")
     game_loop(client_socket, strategy)
     return SUCCESS
 
