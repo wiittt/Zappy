@@ -43,7 +43,7 @@ def receive_message(client_socket: socket.socket) -> str:
     try:
         response = client_socket.recv(MSG_SIZE).decode("utf-8").strip()
     except (BrokenPipeError, ConnectionResetError, OSError):
-        print("Connection to server lost.")
+        print("{bcolors.FAIL}Connection to server lost.{bcolors.ENDC}")
         sys.exit(0)
     if not response:
         print(f"{bcolors.WARNING}Server closed the connection.{bcolors.ENDC}")

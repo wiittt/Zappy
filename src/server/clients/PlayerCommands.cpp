@@ -235,12 +235,11 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
 std::string zappy::PlayerCommands::fork(const Player &player,
-    std::vector<zappy::Egg> &eggs,
     std::unordered_map<std::string, zappy::Team> &teams)
 {
     std::string teamName = player.getTeamName();
 
-    eggs.emplace_back(teamName, player.getX(), player.getY());
+    teams[teamName].addEgg(player.getX(), player.getY());
     teams[teamName].addMaxPlayers(1);
     return "ok\n";
 }
@@ -286,15 +285,10 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 {
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     sleep(1);
-    if (tile.getResourceQuantity(object) <= 0)
+    if (tile.getResourceQuantity(object) <= 0
+        || player.getInventoryMap().find(object) == player.getInventoryMap().end())
         return "ko\n";
-    (object == "food") ? player.addFood(1) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
+    player.addToInventory(object, 1);
     tile.removeContent(object, 1);
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     return "ok\n";
@@ -303,28 +297,215 @@ std::string zappy::PlayerCommands::takeObject(Player &player, const std::string 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::setObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    if ((object == "food" && player.getFood() < 1)
-        || (object == "linemate" && player.getLinemate() <= 0)
-        || (object == "deraumere" && player.getDeraumere() <= 0)
-        || (object == "sibur" && player.getSibur() <= 0)
-        || (object == "mendiane" && player.getMendiane() <= 0)
-        || (object == "phiras" && player.getPhiras() <= 0)
-        || (object == "thystame" && player.getThystame() <= 0))
+    if (player.getInventoryMap().find(object) == player.getInventoryMap().end()
+        || player.getItemQuantity(object) <= 0)
         return "ko\n";
-    (object == "food") ? player.addFood(-1) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(-1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(-1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(-1) : player.addThystame(0);
+    player.removeFromInventory(object, 1);
     tile.addContent(object, 1);
     return "ok\n";
 }
 
-// Lancer le rituel d'élévation de niveau (Temps: 300/f, Réponse: "Elevation underway" puis "Current level: k" / ko)
-std::string zappy::PlayerCommands::incantation(const Player &player)
+// Déposer les ressources nécessaires à l'incantation sur la Tile
+void zappy::PlayerCommands::depositIncantationResources(Player &player, zappy::Tile &tile)
 {
-    (void)player;
+    switch (player.getLevel()) {
+        case 1:
+            player.removeFromInventory("linemate", 1);
+            tile.addContent("linemate", 1);
+            break;
+        case 2:
+            player.removeFromInventory("linemate", 1);
+            player.removeFromInventory("deraumere", 1);
+            player.removeFromInventory("sibur", 1);
+            tile.addContent("linemate", 1);
+            tile.addContent("deraumere", 1);
+            tile.addContent("sibur", 1);
+            break;
+        case 3:
+            player.removeFromInventory("linemate", 2);
+            player.removeFromInventory("sibur", 1);
+            player.removeFromInventory("phiras", 2);
+            tile.addContent("linemate", 2);
+            tile.addContent("sibur", 1);
+            tile.addContent("phiras", 2);
+            break;
+        case 4:
+            player.removeFromInventory("linemate", 1);
+            player.removeFromInventory("deraumere", 1);
+            player.removeFromInventory("sibur", 2);
+            player.removeFromInventory("phiras", 1);
+            tile.addContent("linemate", 1);
+            tile.addContent("deraumere", 1);
+            tile.addContent("sibur", 2);
+            tile.addContent("phiras", 1);
+            break;
+        case 5:
+            player.removeFromInventory("linemate", 1);
+            player.removeFromInventory("deraumere", 2);
+            player.removeFromInventory("sibur", 1);
+            player.removeFromInventory("mendiane", 3);
+            tile.addContent("linemate", 1);
+            tile.addContent("deraumere", 2);
+            tile.addContent("sibur", 1);
+            tile.addContent("mendiane", 3);
+            break;
+        case 6:
+            player.removeFromInventory("linemate", 1);
+            player.removeFromInventory("deraumere", 2);
+            player.removeFromInventory("sibur", 3);
+            player.removeFromInventory("phiras", 1);
+            tile.addContent("linemate", 1);
+            tile.addContent("deraumere", 2);
+            tile.addContent("sibur", 3);
+            tile.addContent("phiras", 1);
+            break;
+        case 7:
+            player.removeFromInventory("linemate", 2);
+            player.removeFromInventory("deraumere", 2);
+            player.removeFromInventory("sibur", 2);
+            player.removeFromInventory("mendiane", 2);
+            player.removeFromInventory("phiras", 2);
+            tile.addContent("linemate", 2);
+            tile.addContent("deraumere", 2);
+            tile.addContent("sibur", 2);
+            tile.addContent("mendiane", 2);
+            tile.addContent("phiras", 2);
+            break;
+    }
+}
+
+// Vérifie si la Tile contient les ressources nécessaires à l'incantation
+bool zappy::PlayerCommands::hasTileResourcesForIncantation(const zappy::Tile &tile, size_t level)
+{
+    switch (level) {
+        case 1:
+            return tile.getResourceQuantity("linemate") >= 1;
+        case 2:
+            return tile.getResourceQuantity("linemate") >= 1 &&
+                tile.getResourceQuantity("deraumere") >= 1 &&
+                tile.getResourceQuantity("sibur") >= 1;
+        case 3:
+            return tile.getResourceQuantity("linemate") >= 2 &&
+                tile.getResourceQuantity("sibur") >= 1 &&
+                tile.getResourceQuantity("phiras") >= 2;
+        case 4:
+            return tile.getResourceQuantity("linemate") >= 1 &&
+                tile.getResourceQuantity("deraumere") >= 1 &&
+                tile.getResourceQuantity("sibur") >= 2 &&
+                tile.getResourceQuantity("phiras") >= 1;
+        case 5:
+            return tile.getResourceQuantity("linemate") >= 1 &&
+                tile.getResourceQuantity("deraumere") >= 2 &&
+                tile.getResourceQuantity("sibur") >= 1 &&
+                tile.getResourceQuantity("mendiane") >= 3;
+        case 6:
+            return tile.getResourceQuantity("linemate") >= 1 &&
+                tile.getResourceQuantity("deraumere") >= 2 &&
+                tile.getResourceQuantity("sibur") >= 3 &&
+                tile.getResourceQuantity("phiras") >= 1;
+        case 7:
+            return tile.getResourceQuantity("linemate") >= 2 &&
+                tile.getResourceQuantity("deraumere") >= 2 &&
+                tile.getResourceQuantity("sibur") >= 2 &&
+                tile.getResourceQuantity("mendiane") >= 2 &&
+                tile.getResourceQuantity("phiras") >= 2;
+        default:
+            return false;
+    }
+}
+
+// Retire les ressources nécessaires à l'incantation de la Tile (2ème check)
+bool zappy::PlayerCommands::removeTileResourcesForIncantation(zappy::Tile &tile, size_t level)
+{
+    if (!hasTileResourcesForIncantation(tile, level))
+        return false;
+    switch (level) {
+        case 1:
+            tile.removeContent("linemate", 1);
+            return true;
+        case 2:
+            tile.removeContent("linemate", 1);
+            tile.removeContent("deraumere", 1);
+            tile.removeContent("sibur", 1);
+            return true;
+        case 3:
+            tile.removeContent("linemate", 2);
+            tile.removeContent("sibur", 1);
+            tile.removeContent("phiras", 2);
+            return true;
+        case 4:
+            tile.removeContent("linemate", 1);
+            tile.removeContent("deraumere", 1);
+            tile.removeContent("sibur", 2);
+            tile.removeContent("phiras", 1);
+            return true;
+        case 5:
+            tile.removeContent("linemate", 1);
+            tile.removeContent("deraumere", 2);
+            tile.removeContent("sibur", 1);
+            tile.removeContent("mendiane", 3);
+            return true;
+        case 6:
+            tile.removeContent("linemate", 1);
+            tile.removeContent("deraumere", 2);
+            tile.removeContent("sibur", 3);
+            tile.removeContent("phiras", 1);
+            return true;
+        case 7:
+            tile.removeContent("linemate", 2);
+            tile.removeContent("deraumere", 2);
+            tile.removeContent("sibur", 2);
+            tile.removeContent("mendiane", 2);
+            tile.removeContent("phiras", 2);
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Vérifie si le joueur peut commencer l'incantation (check des ressources sur la Tile et du nombre de joueurs)
+bool zappy::PlayerCommands::beginIncantation(Player &player, zappy::Tile &tile,
+    const std::unordered_map<int, zappy::Player> &_players)
+{
+    switch (player.getLevel()) {
+        case 1:
+            if (!RequirementsIncantationLvl2(player, _players))
+                return false;
+            break;
+        case 2:
+            if (!RequirementsIncantationLvl3(player, _players))
+                return false;
+            break;
+        case 3:
+            if (!RequirementsIncantationLvl4(player, _players))
+                return false;
+            break;
+        case 4:
+            if (!RequirementsIncantationLvl5(player, _players))
+                return false;
+            break;
+        case 5:
+            if (!RequirementsIncantationLvl6(player, _players))
+                return false;
+            break;
+        case 6:
+            if (!RequirementsIncantationLvl7(player, _players))
+                return false;
+            break;
+        case 7:
+            if (!RequirementsIncantationLvl8(player, _players))
+                return false;
+            break;
+        default:
+            return false;
+    }
+    depositIncantationResources(player, tile);
+    return true;
+}
+
+std::string zappy::PlayerCommands::incantation(Player &player, zappy::Tile &tile)
+{
+    if (!removeTileResourcesForIncantation(tile, player.getLevel()))
+        return "ko\n";
     return "Elevation underway\n";
 }

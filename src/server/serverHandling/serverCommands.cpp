@@ -150,26 +150,32 @@ void Server::registerPlayerCommands()
     };
     _playerCommands["Connect_nbr"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(std::to_string(_players[fd].getTeamName().size()) + "\n");
+        _clients[fd].getSocket().write(std::to_string(_teams[_players[fd].getTeamName()].getFreeSlots()) + "\n");
     };
     _playerCommands["Eject"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
         if (_players.find(fd) != _players.end()) {
             _clients[fd].getSocket().write(_playerCommandsHandler.eject(_players[fd],
                 _tiles, _clients, _players, _width, _height));
-            for (int i = 0; i < (int)_eggs.size(); ++i) {
-                if (_eggs[i].getX() == _players[fd].getX() && _eggs[i].getY() == _players[fd].getY()) {
-                    writeToAllGui(_graphicCommandsHandler.edi(_eggs[i].getUuid()));
-                    _eggs.erase(_eggs.begin() + i);
-                    i--;
+            for (auto &team : _teams) {
+                std::vector<zappy::Egg> &teamEggs = team.second.getEggs();
+                for (size_t i = 0; i < teamEggs.size(); i++) {
+                    if (teamEggs[i].getX() == _players[fd].getX() && teamEggs[i].getY() == _players[fd].getY()) {
+                        writeToAllGui(_graphicCommandsHandler.edi(teamEggs[i].getUuid()));
+                        _tiles[{teamEggs[i].getX(), teamEggs[i].getY()}].removeContent("egg", 1);
+                        teamEggs.erase(teamEggs.begin() + i);
+                        i--;
+                    }
                 }
             }
         }
     };
     _playerCommands["Fork"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
-        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _eggs, _teams));
-        writeToAllGui(_graphicCommandsHandler.enw(_eggs.back(), _players[fd]));
+        _clients[fd].getSocket().write(_playerCommandsHandler.fork(_players[fd], _teams));
+        zappy::Egg &egg = _teams[_players[fd].getTeamName()].getLastEgg();
+        _tiles[{egg.getX(), egg.getY()}].addContent("egg", 1);
+        writeToAllGui(_graphicCommandsHandler.enw(egg, _players[fd]));
     };
     _playerCommands["Take"] = [this](int fd, const std::vector<std::string>& args) {
         (void)args;
@@ -205,6 +211,20 @@ void Server::registerPlayerCommands()
             _clients[fd].getSocket().write(response);
         }
     };
+    _playerCommands["Incantation"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
+            std::string response = _playerCommandsHandler.incantation(player, tile);
+            if (response == "Elevation underway\n") {
+                response += "Current level: " + std::to_string(player.getLevel()) + "\n";
+                player.setLevel(player.getLevel() + 1);
+            }
+            _clients[fd].getSocket().write(response);
+            // Envoyer aux clients graphiques que le joueur et update son lvl
+        }
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)
@@ -233,6 +253,14 @@ void Server::processRequests()
         } else if (_players.find(it->first) != _players.end() &&
             !_players[it->first].getIsBusy()) {
             auto player = _players.find(it->first);
+            if (cmdVec[0] == "Incantation") {
+                zappy::Tile &tile = _tiles[{player->second.getX(), player->second.getY()}];
+                if (!_playerCommandsHandler.beginIncantation(player->second, tile, _players)) {
+                    it->second.getSocket().write("ko\n");
+                    it->second.getCmdBuffer().pop_front();
+                    continue;
+                }
+            }
             player->second.setIsBusy(true);
             player->second.setCurrentCommand(cmdVec);
             player->second.setActionEndTime(std::chrono::steady_clock::now() +

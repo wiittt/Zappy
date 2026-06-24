@@ -10,6 +10,7 @@
 #include <string>
 #include <chrono>
 #include <vector>
+#include "unordered_map"
 
 enum Direction {
     NORTH,
@@ -30,14 +31,9 @@ class Player {
         size_t getX() const {return _x;}
         size_t getY() const {return _y;}
         const std::string &getTeamName() const {return _teamName;}
-        int getFood() const {return _food;}
-        int getLinemate() const {return _linemate;}
-        int getDeraumere() const {return _deraumere;}
-        int getSibur() const {return _sibur;}
-        int getMendiane() const {return _mendiane;}
-        int getPhiras() const {return _phiras;}
-        int getThystame() const {return _thystame;}
         std::string getInventory() const;
+        std::unordered_map<std::string, int> getInventoryMap() const {return _inventory;}
+        int getItemQuantity(const std::string &item) const;
         Direction getDirection() const {return _direction;}
         int getFd() const {return _fd;}
         std::chrono::steady_clock::time_point getNextHungerTime() const {return _nextHungerTime;}
@@ -50,13 +46,6 @@ class Player {
         void setX(size_t x) {_x = x;}
         void setY(size_t y) {_y = y;}
         void setTeamName(const std::string &teamName) {_teamName = teamName;}
-        void setFood(int food) {_food = food;}
-        void setLinemate(int linemate) {_linemate = linemate;}
-        void setDeraumere(int deraumere) {_deraumere = deraumere;}
-        void setSibur(int sibur) {_sibur = sibur;}
-        void setMendiane(int mendiane) {_mendiane = mendiane;}
-        void setPhiras(int phiras) {_phiras = phiras;}
-        void setThystame(int thystame) {_thystame = thystame;}
         void setDirection(Direction direction) {_direction = direction;}
         void setNextHungerTime(std::chrono::steady_clock::time_point nextHungerTime) {_nextHungerTime = nextHungerTime;}
         void setIsBusy(bool isBusy) {_isBusy = isBusy;}
@@ -64,16 +53,11 @@ class Player {
         void setCurrentCommand(const std::vector<std::string> &currentCommand) {_currentCommand = currentCommand;}
 
         // Add
-        void addFood(int food) {_food += food;}
-        void addLinemate(int linemate) {_linemate += linemate;}
-        void addDeraumere(int deraumere) {_deraumere += deraumere;}
-        void addSibur(int sibur) {_sibur += sibur;}
-        void addMendiane(int mendiane) {_mendiane += mendiane;}
-        void addPhiras(int phiras) {_phiras += phiras;}
-        void addThystame(int thystame) {_thystame += thystame;}
+        void addToInventory(const std::string &resource, int quantity);
 
         // Remove
         void removeCurrentCommand();
+        void removeFromInventory(const std::string &resource, int quantity);
 
 
     private:
@@ -83,13 +67,15 @@ class Player {
         Direction _direction;
         std::string _teamName;
         int _fd;
-        int _food;
-        int _linemate;
-        int _deraumere;
-        int _sibur;
-        int _mendiane;
-        int _phiras;
-        int _thystame;
+        std::unordered_map<std::string, int> _inventory = {
+            {"food", 0},
+            {"linemate", 0},
+            {"deraumere", 0},
+            {"sibur", 0},
+            {"mendiane", 0},
+            {"phiras", 0},
+            {"thystame", 0}
+        };
         bool _isBusy = false;
         std::chrono::steady_clock::time_point _actionEndTime;
         std::vector<std::string> _currentCommand;

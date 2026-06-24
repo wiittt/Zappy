@@ -46,7 +46,8 @@ class Tile {
             {"sibur", 0.0},
             {"mendiane", 0.0},
             {"phiras", 0.0},
-            {"thystame", 0.0}
+            {"thystame", 0.0},
+            {"egg", 0.0}
         };
 };
 }

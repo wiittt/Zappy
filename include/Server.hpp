@@ -63,6 +63,7 @@ class Server {
         void writeToAllGui(const std::string &message);
         int checkPlayerId(const std::vector<std::string> &args, int fd);
         void spawnRessources();
+        void spawnEggs();
         void checkRessources();
         void updateCurrentRessourceQuantity();
 
@@ -102,7 +103,6 @@ class Server {
         std::unordered_map<std::string, std::function<void(int, const std::vector<std::string>&)>> _playerCommands;
         std::map<std::pair<size_t, size_t>, zappy::Tile> _tiles;
         std::unordered_map<std::string, double> _actionsDuration;
-        std::vector<zappy::Egg> _eggs;
         std::chrono::steady_clock::time_point _nextRessourceSpawnTime;
         std::unordered_map<std::string, double> _currentRessourceQuantity;
 };
