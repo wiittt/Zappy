@@ -70,7 +70,6 @@ void Server::spawnEggs()
             size_t x = rand() % _width;
             size_t y = rand() % _height;
             team.second.addEgg(x, y);
-            writeToAllGui(_graphicCommandsHandler.enw(team.second.getLastEgg(), zappy::Player(x, y, team.second.getName(), -1)));
             std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Spawned egg for team " << GREEN_TXT << team.second.getName() << RESET_TXT << " at tile x:" << x << " y:" << y << std::endl;
         }
     }

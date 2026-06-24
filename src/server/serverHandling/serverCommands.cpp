@@ -215,14 +215,16 @@ void Server::registerPlayerCommands()
         (void)args;
         if (_players.find(fd) != _players.end()) {
             zappy::Player &player = _players[fd];
+            char R = 'F';
             zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
-            std::string response = _playerCommandsHandler.incantation(player, tile);
-            if (response == "Elevation underway\n") {
-                response += "Current level: " + std::to_string(player.getLevel()) + "\n";
+            std::string response = _playerCommandsHandler.incantation(player, tile, _players);
+            if (response == "ok\n") {
+                response = "Current level: " + std::to_string(player.getLevel()) + "\n";
                 player.setLevel(player.getLevel() + 1);
+                R = 'S';
             }
             _clients[fd].getSocket().write(response);
-            // Envoyer aux clients graphiques que le joueur et update son lvl
+            writeToAllGui(_graphicCommandsHandler.pie(player.getX(), player.getY(), R));
         }
     };
 }
@@ -260,6 +262,9 @@ void Server::processRequests()
                     it->second.getCmdBuffer().pop_front();
                     continue;
                 }
+                it->second.getSocket().write("elevation underway\n");
+                writeToAllGui(_graphicCommandsHandler.pic(player->second.getX(),
+                    player->second.getY(), player->second.getLevel(), it->first));
             }
             player->second.setIsBusy(true);
             player->second.setCurrentCommand(cmdVec);
