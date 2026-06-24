@@ -24,7 +24,9 @@ std::string zappy::GraphicCommands::bct(const zappy::Tile &tile) const
     message += std::to_string(tile.getResourceQuantity("deraumere")) + " ";
     message += std::to_string(tile.getResourceQuantity("sibur")) + " ";
     message += std::to_string(tile.getResourceQuantity("mendiane")) + " ";
-    message += std::to_string(tile.getResourceQuantity("thystame")) + "\n";
+    message += std::to_string(tile.getResourceQuantity("phiras")) + " ";
+    message += std::to_string(tile.getResourceQuantity("thystame")) + " ";
+    message += std::to_string(tile.getResourceQuantity("egg")) + "\n";
     return message;
 }
 
@@ -40,7 +42,9 @@ std::string zappy::GraphicCommands::mct(const std::map<std::pair<size_t, size_t>
         message += std::to_string(it.second.getResourceQuantity("deraumere")) + " ";
         message += std::to_string(it.second.getResourceQuantity("sibur")) + " ";
         message += std::to_string(it.second.getResourceQuantity("mendiane")) + " ";
-        message += std::to_string(it.second.getResourceQuantity("thystame")) + "\n";
+        message += std::to_string(it.second.getResourceQuantity("phiras")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("thystame")) + " ";
+        message += std::to_string(it.second.getResourceQuantity("egg")) + "\n";
     }
     return message;
 }
