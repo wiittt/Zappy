@@ -17,7 +17,8 @@ namespace zappy::gui::data {
     enum class AppScreen {
         MENU,
         SETTINGS,
-        GAME
+        GAME,
+        WIN_SCREEN
     };
 
     struct Settings {
@@ -44,6 +45,7 @@ namespace zappy::gui::data {
         int level = 1;
         std::string teamName;
         Inventory inventory;
+        bool isIncanting = false;
     };
 
     struct Tile {
@@ -70,6 +72,11 @@ namespace zappy::gui::data {
         std::map<int, Egg> eggs;
         std::string winningTeam = "";
         std::vector<std::string> serverMessages;
+
+        int selectedPlayerId = -1;
+        int selectedTileX = -1;
+        int selectedTileY = -1;
+
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };

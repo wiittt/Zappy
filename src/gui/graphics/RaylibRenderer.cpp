@@ -6,12 +6,16 @@
 */
 
 #include "RaylibRenderer.hpp"
+#include <raylib.h>
 
 namespace zappy::gui::graphics {
 
 RaylibRenderer::RaylibRenderer() = default;
 
-RaylibRenderer::~RaylibRenderer() { close(); }
+RaylibRenderer::~RaylibRenderer()
+{
+    close();
+}
 
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
@@ -29,10 +33,59 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
 
 void RaylibRenderer::close()
 {
-    if (IsWindowReady()) CloseWindow();
+    if (IsWindowReady())
+        CloseWindow();
 }
 
-bool RaylibRenderer::shouldClose() const { return WindowShouldClose(); }
+bool RaylibRenderer::shouldClose() const
+{
+    return WindowShouldClose();
+}
+
+void RaylibRenderer::drawWinScreen(data::GameState& gameState)
+{
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float centerX = screenW / 2.0f;
+    float centerY = screenH / 2.0f;
+
+    std::string winText = gameState.winningTeam + " WINS !";
+    int textWidth = MeasureText(winText.c_str(), 60);
+    DrawText(winText.c_str(), centerX - (textWidth / 2.0f), centerY - 100.0f, 60, GOLD);
+
+    winMenuBtn_.setPosition(centerX - (BTN_WIDTH / 2.0f), centerY + 50.0f);
+    winMenuBtn_.draw();
+
+    if (winMenuBtn_.isClicked()) {
+        gameState.winningTeam = "";
+        gameState.currentScreen = data::AppScreen::MENU;
+        return;
+    }
+}
+
+void RaylibRenderer::drawEggs(const data::GameState& gameState)
+{
+    for (const auto& [id, egg] : gameState.eggs) {
+        Vector3 pos = { static_cast<float>(egg.x), 0.2f, static_cast<float>(egg.y) };
+        
+        DrawSphere(pos, 0.15f, RAYWHITE);
+        DrawSphereWires(pos, 0.15f, 8, 8, LIGHTGRAY);
+    }
+}
+
+void RaylibRenderer::drawEventLog(const data::GameState& gameState)
+{
+    int totalMsgs = static_cast<int>(gameState.serverMessages.size());
+    int startIdx = (totalMsgs > 5) ? totalMsgs - 5 : 0;
+    
+    float startY = static_cast<float>(GetScreenHeight()) - 150.0f;
+    DrawText("EVENT LOG", 20, startY - 30, 20, GRAY);
+    
+    for (int i = startIdx; i < totalMsgs; ++i) {
+        DrawText(gameState.serverMessages[i].c_str(), 20, startY, 16, LIGHTGRAY);
+        startY += 20.0f;
+    }
+}
 
 void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
 {
@@ -109,28 +162,36 @@ void RaylibRenderer::drawMenu(data::GameState& gameState)
 
 void RaylibRenderer::drawGame(data::GameState& gameState)
 {
+    if (!gameState.winningTeam.empty()) {
+        gameState.currentScreen = data::AppScreen::WIN_SCREEN;
+        EnableCursor();
+        return;
+    }
     if (IsKeyPressed(KEY_ESCAPE)) {
         gameState.currentScreen = data::AppScreen::MENU;
         EnableCursor();
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden())
-            EnableCursor();
-        else
-            DisableCursor();
+        if (IsCursorHidden()) EnableCursor();
+        else DisableCursor();
     }
+    handleRaycast(gameState);
     if (IsCursorHidden()) {
         UpdateCamera(&camera_, CAMERA_FREE);
     }
-
     BeginMode3D(camera_);
     DrawGrid(GRID_SLICES, GRID_SPACING);
 
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
+        drawEggs(gameState);
         drawPlayers(gameState);
+        drawIncantations(gameState);
     }
     EndMode3D();
+    drawFloatingLevels(gameState);
+    drawHUD(gameState);
+    drawEventLog(gameState);
     DrawFPS(UI_FPS_X, UI_FPS_Y);
 }
 
@@ -148,6 +209,9 @@ void RaylibRenderer::draw(data::GameState& gameState)
             break;
         case data::AppScreen::GAME:
             drawGame(gameState);
+            break;
+        case data::AppScreen::WIN_SCREEN:
+            drawWinScreen(gameState);
             break;
     }
     EndDrawing();

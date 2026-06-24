@@ -102,4 +102,15 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
     }
 }
 
+void RaylibRenderer::drawIncantations(const data::GameState& gameState)
+{
+    for (const auto& [id, player] : gameState.players) {
+        if (player.isIncanting) {
+            Vector3 pos = { static_cast<float>(player.x), 2.0f, static_cast<float>(player.y) };
+            DrawCylinder(pos, 0.4f, 0.4f, 4.0f, 16, {0, 121, 241, 120});
+            DrawCylinderWires(pos, 0.4f, 0.4f, 4.0f, 16, BLUE);
+        }
+    }
+}
+
 }

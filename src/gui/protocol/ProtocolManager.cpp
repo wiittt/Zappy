@@ -241,39 +241,69 @@ void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameSt
         gameState.serverMessages.push_back(msg);
 }
 
-void ProtocolManager::handlePex(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePex(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Expulsion */ 
+    std::string idStr;
+    iss >> idStr;
+    gameState.serverMessages.push_back("Player " + idStr + " used expulsion!");
 }
 
-void ProtocolManager::handlePbc(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Afficher le broadcast UI */ 
+    std::string idStr;
+    std::string msg;
+    iss >> idStr;
+    std::getline(iss, msg);
+    gameState.serverMessages.push_back("Player " + idStr + " broadcasted:" + msg);
 }
 
-void ProtocolManager::handlePdr(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Drop Resource */ 
+    std::string idStr;
+    std::string res;
+    iss >> idStr >> res;
+    gameState.serverMessages.push_back("Player " + idStr + " dropped resource " + res);
 }
 
-void ProtocolManager::handlePgt(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePgt(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Pick Resource */ 
+    std::string idStr;
+    std::string res;
+    iss >> idStr >> res;
+    gameState.serverMessages.push_back("Player " + idStr + " picked resource " + res);
 }
 
-void ProtocolManager::handlePic(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePfk(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Début Incantation */ 
+    std::string idStr; 
+    iss >> idStr;
+    gameState.serverMessages.push_back("Player " + idStr + " is laying an egg...");
 }
 
-void ProtocolManager::handlePie(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Fin Incantation */ 
+    int x = 0;
+    int y = 0;
+    int level = 1;
+    std::string idStr;
+    iss >> x >> y >> level >> idStr; 
+    int id = extractId(idStr);
+    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+        gameState.players[id].isIncanting = true;
+    }
 }
 
-void ProtocolManager::handlePfk(std::istringstream&, data::GameState&)
+void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameState)
 {
-     /* TODO: Animation Egg pondu */ 
+    int x = 0;
+    int y = 0;
+    int result = 0;
+    iss >> x >> y >> result;
+    for (auto& [id, player] : gameState.players) {
+        if (player.x == x && player.y == y) {
+            player.isIncanting = false;
+        }
+    }
 }
 
 void ProtocolManager::handleSuc(std::istringstream&, data::GameState&)
