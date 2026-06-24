@@ -123,29 +123,16 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawMenu(data::GameState& gameState)
+void RaylibRenderer::updateMenuLayout(float centerX, float centerY)
 {
-    float screenW = static_cast<float>(GetScreenWidth());
-    float screenH = static_cast<float>(GetScreenHeight());
-    float centerX = screenW / 2.0f;
-    float centerY = screenH / 2.0f;
-
-    // update button positions
     float btnStartX = centerX - (BTN_WIDTH / 2.0f);
     playBtn_.setPosition(btnStartX, centerY - BTN_HEIGHT - BTN_SPACING);
     settingsBtn_.setPosition(btnStartX, centerY);
     quitBtn_.setPosition(btnStartX, centerY + BTN_HEIGHT + BTN_SPACING);
+}
 
-    // Draw Title
-    float titleY = centerY - 200.0f;
-    DrawText(UI_TITLE_TEXT, centerX - MeasureText(UI_TITLE_TEXT, 60) / 2.0f, titleY, 60, RAYWHITE);
-    
-    // Draw Buttons
-    playBtn_.draw();
-    settingsBtn_.draw();
-    quitBtn_.draw();
-
-    // Handle Clicks
+void RaylibRenderer::handleMenuClicks(data::GameState& gameState)
+{
     if (playBtn_.isClicked()) {
         gameState.currentScreen = data::AppScreen::GAME;
         DisableCursor();
@@ -161,13 +148,21 @@ void RaylibRenderer::drawMenu(data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawGame(data::GameState& gameState)
+void RaylibRenderer::drawMenu(data::GameState& gameState)
 {
-    if (!gameState.winningTeam.empty()) {
-        gameState.currentScreen = data::AppScreen::WIN_SCREEN;
-        EnableCursor();
-        return;
-    }
+    float centerX = static_cast<float>(GetScreenWidth()) / 2.0f;
+    float centerY = static_cast<float>(GetScreenHeight()) / 2.0f;
+
+    updateMenuLayout(centerX, centerY);
+    DrawText(UI_TITLE_TEXT, centerX - MeasureText(UI_TITLE_TEXT, 60) / 2.0f, centerY - 200.0f, 60, RAYWHITE);
+    playBtn_.draw();
+    settingsBtn_.draw();
+    quitBtn_.draw();
+    handleMenuClicks(gameState);
+}
+
+void RaylibRenderer::handleGameInput(data::GameState& gameState)
+{
     if (IsKeyPressed(KEY_ESCAPE)) {
         gameState.currentScreen = data::AppScreen::MENU;
         EnableCursor();
@@ -184,13 +179,11 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         if (IsCursorHidden()) EnableCursor();
         else DisableCursor();
     }
-    handleRaycast(gameState);
-    if (IsCursorHidden()) {
-        UpdateCamera(&camera_, CAMERA_FREE);
-    }
-    BeginMode3D(camera_);
-    DrawGrid(GRID_SLICES, GRID_SPACING);
+}
 
+void RaylibRenderer::draw3DScene(const data::GameState& gameState)
+{
+    BeginMode3D(camera_);
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
         drawEggs(gameState);
@@ -198,6 +191,20 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
         drawIncantations(gameState);
     }
     EndMode3D();
+}
+
+void RaylibRenderer::drawGame(data::GameState& gameState)
+{
+    if (!gameState.winningTeam.empty()) {
+        gameState.currentScreen = data::AppScreen::WIN_SCREEN;
+        EnableCursor();
+        return;
+    }
+    handleGameInput(gameState);
+    handleRaycast(gameState);
+    if (IsCursorHidden())
+        UpdateCamera(&camera_, CAMERA_FREE);
+    draw3DScene(gameState);
     drawFloatingLevels(gameState);
     drawHUD(gameState);
     drawEventLog(gameState);

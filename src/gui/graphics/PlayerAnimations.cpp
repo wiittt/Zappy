@@ -7,6 +7,7 @@
 
 #include "RaylibRenderer.hpp"
 #include <raymath.h>
+#include <algorithm>
 
 namespace zappy::gui::graphics {
 
@@ -24,41 +25,36 @@ static Vector3 getDirectionFromOrientation(int orientation)
     }
 }
 
-void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
+void RaylibRenderer::syncVisualPlayers(const data::GameState& gameState)
 {
-    float dt = GetFrameTime();
-
     for (const auto& [id, player] : gameState.players) {
         Vector3 logicalPos = {static_cast<float>(player.x), PLAYER_ELEVATION, static_cast<float>(player.y)};
         Vector3 logicalDir = getDirectionFromOrientation(player.orientation);
 
         if (visualPlayers_.find(id) == visualPlayers_.end()) {
-            // Init spawn animation
-            VisualPlayer vp;
-            vp.pos = logicalPos;
-            vp.targetPos = logicalPos;
-            vp.dir = logicalDir;
-            vp.targetDir = logicalDir;
-            vp.scale = 0.0f;
-            vp.isDying = false;
+            VisualPlayer vp{logicalPos, logicalPos, logicalDir, logicalDir, 0.0f, false};
             visualPlayers_[id] = vp;
         } else {
             visualPlayers_[id].targetPos = logicalPos;
             visualPlayers_[id].targetDir = logicalDir;
-            if (Vector3Distance(visualPlayers_[id].pos, logicalPos) > 2.0f) {
+            if (Vector3Distance(visualPlayers_[id].pos, logicalPos) > 2.0f)
                 visualPlayers_[id].pos = logicalPos;
-            }
         }
     }
-    for (auto& [id, vp] : visualPlayers_) {
-        if (gameState.players.find(id) == gameState.players.end()) {
-            vp.isDying = true;
-        }
-    }
+}
 
+void RaylibRenderer::markDyingPlayers(const data::GameState& gameState)
+{
+    for (auto& [id, vp] : visualPlayers_) {
+        if (gameState.players.find(id) == gameState.players.end())
+            vp.isDying = true;
+    }
+}
+
+void RaylibRenderer::animateVisualPlayers(float dt)
+{
     for (auto it = visualPlayers_.begin(); it != visualPlayers_.end();) {
         auto& vp = it->second;
-        // Spawn / Death Animation
         if (vp.isDying) {
             vp.scale -= dt * ANIM_SPEED;
             if (vp.scale <= 0.0f) {
@@ -66,15 +62,19 @@ void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
                 continue;
             }
         } else if (vp.scale < 1.0f) {
-            vp.scale += dt * ANIM_SPEED;
-            if (vp.scale > 1.0f) vp.scale = 1.0f;
+            vp.scale = std::min(vp.scale + dt * ANIM_SPEED, 1.0f);
         }
-        // Slice for movement
         vp.pos = Vector3Lerp(vp.pos, vp.targetPos, dt * ANIM_SPEED);
-        // Rotation of the player to face the target direction
         vp.dir = Vector3Lerp(vp.dir, vp.targetDir, dt * ANIM_SPEED);
         ++it;
     }
+}
+
+void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
+{
+    syncVisualPlayers(gameState);
+    markDyingPlayers(gameState);
+    animateVisualPlayers(GetFrameTime());
 }
 
 void RaylibRenderer::drawPlayers(const data::GameState& gameState)

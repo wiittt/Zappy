@@ -38,7 +38,10 @@ namespace zappy::gui::graphics {
         std::unordered_map<int, VisualPlayer> visualPlayers_;
 
         void updatePlayerAnimations(const data::GameState& gameState);
-        
+        void syncVisualPlayers(const data::GameState& gameState);
+        void markDyingPlayers(const data::GameState& gameState);
+        void animateVisualPlayers(float dt);
+
         // Drawing entities
         void drawMap(const data::GameState& gameState);
         void drawResources(int x, int y, const data::Inventory& inv);
@@ -46,6 +49,7 @@ namespace zappy::gui::graphics {
         void drawEggs(const data::GameState& gameState);
         void drawWinScreen(data::GameState& gameState);
         void drawIncantations(const data::GameState& gameState);
+        void draw3DScene(const data::GameState& gameState);
 
         // UI Drawing methods
         void drawEventLog(const data::GameState& gameState);
@@ -53,6 +57,9 @@ namespace zappy::gui::graphics {
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);
         void handleRaycast(data::GameState& gameState);
+        void handleGameInput(data::GameState& gameState);
+        void updateMenuLayout(float centerX, float centerY);
+        void handleMenuClicks(data::GameState& gameState);
         void drawFloatingLevels(const data::GameState& gameState);
         void drawTileHUD(const data::GameState& gameState);
         void drawPlayerHUD(const data::GameState& gameState);
