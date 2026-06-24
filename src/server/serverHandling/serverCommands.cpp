@@ -211,6 +211,20 @@ void Server::registerPlayerCommands()
             _clients[fd].getSocket().write(response);
         }
     };
+    _playerCommands["Incantation"] = [this](int fd, const std::vector<std::string> &args) {
+        (void)args;
+        if (_players.find(fd) != _players.end()) {
+            zappy::Player &player = _players[fd];
+            zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
+            std::string response = _playerCommandsHandler.incantation(player, tile);
+            if (response == "Elevation underway\n") {
+                response += "Current level: " + std::to_string(player.getLevel()) + "\n";
+                player.setLevel(player.getLevel() + 1);
+            }
+            _clients[fd].getSocket().write(response);
+            // Envoyer aux clients graphiques que le joueur et update son lvl
+        }
+    };
 }
 
 std::vector<std::string> Server::parseCommand(const std::string &inputUser)
@@ -239,6 +253,14 @@ void Server::processRequests()
         } else if (_players.find(it->first) != _players.end() &&
             !_players[it->first].getIsBusy()) {
             auto player = _players.find(it->first);
+            if (cmdVec[0] == "Incantation") {
+                zappy::Tile &tile = _tiles[{player->second.getX(), player->second.getY()}];
+                if (!_playerCommandsHandler.beginIncantation(player->second, tile, _players)) {
+                    it->second.getSocket().write("ko\n");
+                    it->second.getCmdBuffer().pop_front();
+                    continue;
+                }
+            }
             player->second.setIsBusy(true);
             player->second.setCurrentCommand(cmdVec);
             player->second.setActionEndTime(std::chrono::steady_clock::now() +
