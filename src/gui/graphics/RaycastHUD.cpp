@@ -61,6 +61,11 @@ void RaylibRenderer::handleRaycast(data::GameState& gameState)
         if (gameState.selectedPlayerId == -1) {
             checkTileCollisions(ray, closestDist, gameState.selectedTileX, gameState.selectedTileY, gameState.mapWidth, gameState.mapHeight);
         }
+        if (gameState.selectedPlayerId != -1 && gameState.selectedPlayerId != gameState.lastSelectedPlayerId) {
+            gameState.pendingPinRequest = true;
+            gameState.pinTargetId = gameState.selectedPlayerId;
+            gameState.lastSelectedPlayerId = gameState.selectedPlayerId;
+        }
     }
 }
 

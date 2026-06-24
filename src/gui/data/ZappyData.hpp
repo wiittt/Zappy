@@ -81,6 +81,10 @@ namespace zappy::gui::data {
         bool pendingTimeUpdate = false;
         int newTime = 0;
 
+        bool pendingPinRequest = false;
+        int pinTargetId = -1;
+        int lastSelectedPlayerId = -1;
+
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };

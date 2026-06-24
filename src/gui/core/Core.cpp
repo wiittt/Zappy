@@ -31,6 +31,10 @@ void Core::run(const std::string& host, int port)
             network_->send("sst " + std::to_string(gameState_.newTime) + "\n");
             gameState_.pendingTimeUpdate = false;
         }
+        if (gameState_.pendingPinRequest) {
+            network_->send("pin #" + std::to_string(gameState_.pinTargetId) + "\n");
+            gameState_.pendingPinRequest = false;
+        }
         while (auto msg = network_->extractMessage()) {
             if (*msg == "WELCOME") {
                 network_->send("GRAPHIC\n");

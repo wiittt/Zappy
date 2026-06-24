@@ -285,12 +285,17 @@ void ProtocolManager::updateTileResource(data::GameState& gameState, int playerI
     int index = it->second.y * gameState.mapWidth + it->second.x;
     if (index < 0 || index >= static_cast<int>(gameState.map.size()))
         return;
-    auto& inv = gameState.map[index].resources;
-    int* fields[] = {&inv.food, &inv.linemate, &inv.deraumere, &inv.sibur, &inv.mendiane, &inv.phiras, &inv.thystame};
-    if (isTaking && *fields[resourceId] > 0)
-        --(*fields[resourceId]);
-    else if (!isTaking)
-        ++(*fields[resourceId]);
+    auto& tileInv = gameState.map[index].resources;
+    int* tileFields[] = {&tileInv.food, &tileInv.linemate, &tileInv.deraumere, &tileInv.sibur, &tileInv.mendiane, &tileInv.phiras, &tileInv.thystame};
+    auto& playerInv = it->second.inventory;
+    int* playerFields[] = {&playerInv.food, &playerInv.linemate, &playerInv.deraumere, &playerInv.sibur, &playerInv.mendiane, &playerInv.phiras, &playerInv.thystame};
+    if (isTaking && *tileFields[resourceId] > 0) {
+        --(*tileFields[resourceId]);
+        ++(*playerFields[resourceId]);
+    } else if (!isTaking && *playerFields[resourceId] > 0) {
+        ++(*tileFields[resourceId]);
+        --(*playerFields[resourceId]);
+    }
 }
 
 void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)
