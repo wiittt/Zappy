@@ -49,6 +49,7 @@ GUI_SRC  = src/gui/main.cpp 						\
 		   src/gui/graphics/PlayerAnimations.cpp	\
 		   src/gui/graphics/Button.cpp				\
 		   src/gui/graphics/Settings.cpp			\
+		   src/gui/graphics/RaycastHUD.cpp			\
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 
@@ -71,6 +72,7 @@ GUI_TESTS_SRC = src/gui/tests/test_NetworkClient.cpp 	\
 		   		src/gui/graphics/PlayerAnimations.cpp	\
 				src/gui/graphics/Button.cpp				\
 		   		src/gui/graphics/Settings.cpp			\
+				src/gui/graphics/RaycastHUD.cpp			\
 
 ## TESTS SERVER
 

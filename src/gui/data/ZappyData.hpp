@@ -17,7 +17,8 @@ namespace zappy::gui::data {
     enum class AppScreen {
         MENU,
         SETTINGS,
-        GAME
+        GAME,
+        WIN_SCREEN
     };
 
     struct Settings {
@@ -25,6 +26,7 @@ namespace zappy::gui::data {
         int windowHeight = 1080;
         int targetFps = 120;
         bool isFullscreen = false;
+        bool pendingResolutionChange = false;
     };
     struct Inventory {
         int food = 0;
@@ -44,12 +46,20 @@ namespace zappy::gui::data {
         int level = 1;
         std::string teamName;
         Inventory inventory;
+        bool isIncanting = false;
     };
 
     struct Tile {
         int x = 0;
         int y = 0;
         Inventory resources;
+    };
+
+    struct Egg {
+        int id = 0;
+        int playerId = 0;
+        int x = 0;
+        int y = 0;
     };
 
     struct GameState {
@@ -59,6 +69,22 @@ namespace zappy::gui::data {
         std::map<int, Player> players;
         int timeUnit = 1;
         bool isRunning = true;
+        std::vector<std::string> teamNames;
+        std::map<int, Egg> eggs;
+        std::string winningTeam = "";
+        std::vector<std::string> serverMessages;
+
+        int selectedPlayerId = -1;
+        int selectedTileX = -1;
+        int selectedTileY = -1;
+
+        bool pendingTimeUpdate = false;
+        int newTime = 0;
+
+        bool pendingPinRequest = false;
+        int pinTargetId = -1;
+        int lastSelectedPlayerId = -1;
+
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
     };

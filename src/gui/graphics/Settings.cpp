@@ -22,6 +22,7 @@ void RaylibRenderer::updateSettingsPositions(float centerX)
     
     fps60Btn_.setPosition(centerX - BTN_WIDTH - SETTINGS_COL_GAP, row3Y);
     fps120Btn_.setPosition(centerX + SETTINGS_COL_GAP, row3Y);
+    backBtn_.setPosition(centerX - (BACK_BTN_WIDTH / 2.0f), row3Y + SETTINGS_ROW_GAP);
 }
 
 void RaylibRenderer::drawSettingsUI(float centerX)
@@ -41,28 +42,28 @@ void RaylibRenderer::handleSettingsClicks(data::GameState& gameState)
     if (res1080Btn_.isClicked()) {
         gameState.settings.windowWidth = 1920;
         gameState.settings.windowHeight = 1080;
-        SetWindowSize(1920, 1080);
+        gameState.settings.pendingResolutionChange = true;
         return;
     }
     if (res720Btn_.isClicked()) {
         gameState.settings.windowWidth = 1280;
         gameState.settings.windowHeight = 720;
-        SetWindowSize(1280, 720);
+        gameState.settings.pendingResolutionChange = true;
         return;
     }
     if (fullscreenBtn_.isClicked()) {
         gameState.settings.isFullscreen = !gameState.settings.isFullscreen;
-        ToggleFullscreen();
+        gameState.settings.pendingResolutionChange = true;
         return;
     }
     if (fps60Btn_.isClicked()) {
         gameState.settings.targetFps = 60;
-        SetTargetFPS(60);
+        gameState.settings.pendingResolutionChange = true;
         return;
     }
     if (fps120Btn_.isClicked()) {
         gameState.settings.targetFps = 120;
-        SetTargetFPS(120);
+        gameState.settings.pendingResolutionChange = true;
         return;
     }
     if (backBtn_.isClicked()) {
