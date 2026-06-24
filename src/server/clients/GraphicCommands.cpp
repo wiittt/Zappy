@@ -182,3 +182,19 @@ std::string zappy::GraphicCommands::pex(const zappy::Player &player) const
     message += "\n";
     return message;
 }
+
+std::string zappy::GraphicCommands::pic(size_t x, size_t y, size_t lvl, int fd) const
+{
+    std::string message = "pic " + std::to_string(x) + " " + std::to_string(y) 
+        + " " + std::to_string(lvl) + " #" + std::to_string(fd) + "\n";
+    
+    return message;
+}
+
+std::string zappy::GraphicCommands::pie(size_t x, size_t y, char R) const
+{
+    std::string message = "pie " + std::to_string(x) + " " + std::to_string(y) 
+        + " " + R + "\n";
+
+    return message;
+}
