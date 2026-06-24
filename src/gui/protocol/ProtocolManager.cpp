@@ -245,7 +245,7 @@ void ProtocolManager::handlePex(std::istringstream& iss, data::GameState& gameSt
 {
     std::string idStr;
     iss >> idStr;
-    gameState.serverMessages.push_back("Player " + idStr + " used expulsion!");
+    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " expelled neighbours");
 }
 
 void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameState)
@@ -254,30 +254,34 @@ void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameSt
     std::string msg;
     iss >> idStr;
     std::getline(iss, msg);
-    gameState.serverMessages.push_back("Player " + idStr + " broadcasted:" + msg);
+    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " broadcasted: " + msg);
 }
 
 void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)
 {
+    static constexpr const char* names[] = {"food", "linemate", "deraumere", "sibur", "mendiane", "phiras", "thystame"};
     std::string idStr;
-    std::string res;
-    iss >> idStr >> res;
-    gameState.serverMessages.push_back("Player " + idStr + " dropped resource " + res);
+    int i = 0;
+    iss >> idStr >> i;
+    const char* res = (i >= 0 && i <= 6) ? names[i] : "unknown";
+    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " dropped resource " + res);
 }
 
 void ProtocolManager::handlePgt(std::istringstream& iss, data::GameState& gameState)
 {
+    static constexpr const char* names[] = {"food", "linemate", "deraumere", "sibur", "mendiane", "phiras", "thystame"};
     std::string idStr;
-    std::string res;
-    iss >> idStr >> res;
-    gameState.serverMessages.push_back("Player " + idStr + " picked resource " + res);
+    int i = 0;
+    iss >> idStr >> i;
+    const char* res = (i >= 0 && i <= 6) ? names[i] : "unknown";
+    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " picked resource " + res);
 }
 
 void ProtocolManager::handlePfk(std::istringstream& iss, data::GameState& gameState)
 {
-    std::string idStr; 
+    std::string idStr;
     iss >> idStr;
-    gameState.serverMessages.push_back("Player " + idStr + " is laying an egg...");
+    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " is laying an egg");
 }
 
 void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameState)
@@ -306,14 +310,14 @@ void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameSt
     }
 }
 
-void ProtocolManager::handleSuc(std::istringstream&, data::GameState&)
+void ProtocolManager::handleSuc(std::istringstream&, data::GameState& gameState)
 {
-
+    gameState.serverMessages.push_back("Unknown command");
 }
 
-void ProtocolManager::handleSbp(std::istringstream&, data::GameState&)
+void ProtocolManager::handleSbp(std::istringstream&, data::GameState& gameState)
 {
-
+    gameState.serverMessages.push_back("Command parameter");
 }
 
 }
