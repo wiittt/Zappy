@@ -26,6 +26,7 @@ namespace zappy::gui::data {
         int windowHeight = 1080;
         int targetFps = 120;
         bool isFullscreen = false;
+        bool pendingResolutionChange = false;
     };
     struct Inventory {
         int food = 0;

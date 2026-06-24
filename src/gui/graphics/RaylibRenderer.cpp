@@ -206,6 +206,13 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
 
 void RaylibRenderer::draw(data::GameState& gameState)
 {
+    if (gameState.settings.pendingResolutionChange) {
+        SetWindowSize(gameState.settings.windowWidth, gameState.settings.windowHeight);
+        if (gameState.settings.isFullscreen != IsWindowFullscreen())
+            ToggleFullscreen();
+        SetTargetFPS(gameState.settings.targetFps);
+        gameState.settings.pendingResolutionChange = false;
+    }
     BeginDrawing();
     ClearBackground(BG_COLOR);
 
