@@ -14,10 +14,14 @@ namespace zappy::gui::protocol {
 
 int ProtocolManager::extractId(const std::string& str)
 {
-    if (!str.empty() && str[0] == '#')
-        return std::stoi(str.substr(1));
-    if (!str.empty())
-        return std::stoi(str);
+    try {
+        if (!str.empty() && str[0] == '#')
+            return std::stoi(str.substr(1));
+        if (!str.empty())
+            return std::stoi(str);
+    } catch (...) {
+        return -1;
+    }
     return -1;
 }
 
@@ -86,14 +90,9 @@ void ProtocolManager::handlePdi(std::istringstream& iss, data::GameState& gameSt
 {
     std::string idStr;
     iss >> idStr;
-    
-    if (!idStr.empty() && idStr[0] == '#') {
-        int id = std::stoi(idStr.substr(1));
+    int id = extractId(idStr);
+    if (id != -1)
         gameState.players.erase(id);
-    } else if (!idStr.empty()) {
-        int id = std::stoi(idStr);
-        gameState.players.erase(id);
-    }
 }
 
 void ProtocolManager::handleBct(std::istringstream& iss, data::GameState& gameState)
@@ -118,15 +117,10 @@ void ProtocolManager::handlePnw(std::istringstream& iss, data::GameState& gameSt
 {
     data::Player p;
     std::string idStr;
-    
     iss >> idStr >> p.x >> p.y >> p.orientation >> p.level >> p.teamName;
-    
-    if (!idStr.empty() && idStr[0] == '#') {
-        p.id = std::stoi(idStr.substr(1));
-    } else if (!idStr.empty()) {
-        p.id = std::stoi(idStr);
-    }
-    gameState.players[p.id] = p;
+    p.id = extractId(idStr);
+    if (p.id != -1)
+        gameState.players[p.id] = p;
 }
 
 void ProtocolManager::handlePpo(std::istringstream& iss, data::GameState& gameState)
@@ -137,14 +131,7 @@ void ProtocolManager::handlePpo(std::istringstream& iss, data::GameState& gameSt
     int orientation = 1;
     
     iss >> idStr >> x >> y >> orientation;
-    
-    int id = -1;
-    if (!idStr.empty() && idStr[0] == '#') {
-        id = std::stoi(idStr.substr(1));
-    } else if (!idStr.empty()) {
-        id = std::stoi(idStr);
-    }
-    
+    int id = extractId(idStr);
     if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
         gameState.players[id].x = x;
         gameState.players[id].y = y;
