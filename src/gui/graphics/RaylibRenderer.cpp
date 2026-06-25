@@ -8,6 +8,7 @@
 #include "RaylibRenderer.hpp"
 #include <raylib.h>
 #include <rlgl.h>
+#include <cmath>
 #include <algorithm>
 
 namespace zappy::gui::graphics {
@@ -101,24 +102,25 @@ void RaylibRenderer::drawResources(float x, float y, const data::Inventory& inv)
 {
     float posX = x;
     float posZ = y;
-    constexpr float BILLBOARD_Y = 0.8f;
-    constexpr float BILLBOARD_SIZE = 0.4f;
+    float timeOffset = x + y;
+    float billboardY = 0.8f + 0.1f * sinf(static_cast<float>(GetTime()) * 3.0f + timeOffset);
+    const float BILLBOARD_SIZE = 0.4f;
     const auto& textures = assetManager_.getResourceTextures();
 
     if (inv.food > 0)
-        DrawBillboard(camera_, textures[0], {posX + FOOD_OFFSET_X, BILLBOARD_Y, posZ + FOOD_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[0], {posX + FOOD_OFFSET_X, billboardY, posZ + FOOD_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.linemate > 0)
-        DrawBillboard(camera_, textures[1], {posX + LINEMATE_OFFSET_X, BILLBOARD_Y, posZ + LINEMATE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[1], {posX + LINEMATE_OFFSET_X, billboardY, posZ + LINEMATE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.deraumere > 0)
-        DrawBillboard(camera_, textures[2], {posX + DERAUMERE_OFFSET_X, BILLBOARD_Y, posZ + DERAUMERE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[2], {posX + DERAUMERE_OFFSET_X, billboardY, posZ + DERAUMERE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.sibur > 0)
-        DrawBillboard(camera_, textures[3], {posX + SIBUR_OFFSET_X, BILLBOARD_Y, posZ + SIBUR_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[3], {posX + SIBUR_OFFSET_X, billboardY, posZ + SIBUR_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.mendiane > 0)
-        DrawBillboard(camera_, textures[4], {posX + MENDIANE_OFFSET_X, BILLBOARD_Y, posZ + MENDIANE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[4], {posX + MENDIANE_OFFSET_X, billboardY, posZ + MENDIANE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.phiras > 0)
-        DrawBillboard(camera_, textures[5], {posX + PHIRAS_OFFSET_X, BILLBOARD_Y, posZ + PHIRAS_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[5], {posX + PHIRAS_OFFSET_X, billboardY, posZ + PHIRAS_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.thystame > 0)
-        DrawBillboard(camera_, textures[6], {posX + THYSTAME_OFFSET_X, BILLBOARD_Y, posZ + THYSTAME_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+        DrawBillboard(camera_, textures[6], {posX + THYSTAME_OFFSET_X, billboardY, posZ + THYSTAME_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
 }
 
 void RaylibRenderer::drawFOV(const data::GameState& gameState)
@@ -169,6 +171,7 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
             float pz = y * TILE_SPACING;
             Vector3 pos = { px, -0.5f, pz };
             DrawModel(assetManager_.getMapTile(), pos, 1.0f, Color{100, 200, 100, 255});
+            DrawCubeWires(Vector3{px, -0.5f, pz}, 1.0f, 1.0f, 1.0f, Color{0, 0, 0, 60});
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
                 drawResources(px, pz, gameState.map[index].resources);
