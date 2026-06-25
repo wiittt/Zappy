@@ -15,8 +15,8 @@
 #include "Client.hpp"
 #include <utility>
 #include <unordered_map>
-#include <Egg.hpp>
-#include <Team.hpp>
+#include "Egg.hpp"
+#include "Team.hpp"
 #include <vector>
 
 namespace zappy {

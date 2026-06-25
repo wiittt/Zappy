@@ -11,7 +11,6 @@
 #include "Utils.hpp"
 #include <cmath>
 #include <algorithm>
-#include <unistd.h>
 
 #define LEFT -1
 #define DOWN -1
@@ -289,7 +288,6 @@ std::string zappy::PlayerCommands::eject(const Player &player,
 std::string zappy::PlayerCommands::takeObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
-    sleep(1);
     if (tile.getResourceQuantity(object) <= 0
         || player.getInventoryMap().find(object) == player.getInventoryMap().end())
         return "ko\n";

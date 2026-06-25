@@ -13,15 +13,14 @@
 #include "Socket.hpp"
 #include "Client.hpp"
 #include <unordered_map>
-#include <Player.hpp>
+#include "Player.hpp"
 #include <functional>
-#include <Team.hpp>
+#include "Team.hpp"
 #include <poll.h>
 #include "PlayerCommands.hpp"
 #include <utility>
-#include <Tile.hpp>
+#include "Tile.hpp"
 #include "GraphicCommands.hpp"
-#include <iostream>
 #include "Egg.hpp"
 
 #define FOOD_TIMER 126.0

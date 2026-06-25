@@ -7,6 +7,7 @@
 
 #ifndef UTILS_HPP_
 #define UTILS_HPP_
+#include <iostream>
 
 #define RESET_TXT   "\033[0m"
 #define BLACK_TXT   "\033[30m"      /* Black */
