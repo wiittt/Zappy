@@ -33,6 +33,7 @@ namespace zappy::gui::protocol {
         void handleEnw(std::istringstream &iss, data::GameState &gameState);
         void handleEbo(std::istringstream &iss, data::GameState &gameState);
         void handleEdi(std::istringstream &iss, data::GameState &gameState);
+        void handleEht(std::istringstream &iss, data::GameState &gameState);
         void handleSgt(std::istringstream &iss, data::GameState &gameState);
         void handleSst(std::istringstream &iss, data::GameState &gameState);
         void handleSeg(std::istringstream &iss, data::GameState &gameState);

@@ -205,6 +205,13 @@ void ProtocolManager::handleEdi(std::istringstream& iss, data::GameState& gameSt
     gameState.eggs.erase(extractId(eggIdStr));
 }
 
+void ProtocolManager::handleEht(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string eggIdStr;
+    iss >> eggIdStr;
+    gameState.serverMessages.push_back("Egg #" + std::to_string(extractId(eggIdStr)) + " hatched");
+}
+
 void ProtocolManager::handleSgt(std::istringstream& iss, data::GameState& gameState)
 {
     iss >> gameState.timeUnit;
