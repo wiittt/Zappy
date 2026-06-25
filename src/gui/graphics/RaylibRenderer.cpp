@@ -7,6 +7,7 @@
 
 #include "RaylibRenderer.hpp"
 #include <raylib.h>
+#include <rlgl.h>
 #include <algorithm>
 
 namespace zappy::gui::graphics {

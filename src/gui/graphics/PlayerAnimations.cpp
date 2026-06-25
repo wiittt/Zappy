@@ -7,6 +7,7 @@
 
 #include "RaylibRenderer.hpp"
 #include <raymath.h>
+#include <rlgl.h>
 #include <algorithm>
 
 namespace zappy::gui::graphics {
@@ -103,11 +104,14 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
 void RaylibRenderer::drawIncantations(const data::GameState& gameState)
 {
     for (const auto& [id, player] : gameState.players) {
-        if (player.isIncanting) {
-            Vector3 pos = { static_cast<float>(player.x), 2.0f, static_cast<float>(player.y) };
-            DrawCylinder(pos, 0.4f, 0.4f, 4.0f, 16, {0, 121, 241, 120});
-            DrawCylinderWires(pos, 0.4f, 0.4f, 4.0f, 16, BLUE);
-        }
+        if (!player.isIncanting) continue;
+        float pulse = 0.8f + 0.2f * sinf(static_cast<float>(GetTime()) * 8.0f);
+        rlSetBlendMode(BLEND_ADDITIVE);
+        DrawCylinder(
+            Vector3{static_cast<float>(player.x) * TILE_SPACING, 0.0f, static_cast<float>(player.y) * TILE_SPACING},
+            pulse * 0.45f, pulse * 0.45f, 15.0f, 16,
+            Color{200, 100, 255, 120});
+        rlSetBlendMode(BLEND_ALPHA);
     }
 }
 
