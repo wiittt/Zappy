@@ -46,6 +46,7 @@ namespace zappy::gui::graphics {
 
         // Drawing entities
         void drawMap(const data::GameState& gameState);
+        void drawFOV(const data::GameState& gameState);
         void drawResources(float x, float y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
@@ -162,11 +163,6 @@ namespace zappy::gui::graphics {
         static constexpr float PLAYER_HEIGHT = 1.0f;
         static constexpr int PLAYER_SLICES = 16;
         static constexpr float ANIM_SPEED = 6.0f;
-        // Player Vision
-        static constexpr float VISION_CONE_LENGTH = 1.5f;
-        static constexpr float VISION_CONE_START_RADIUS = 0.0f;
-        static constexpr float VISION_CONE_END_RADIUS = 0.8f;
-        static constexpr Color VISION_CONE_COLOR = {255, 255, 0, 100};
 
         // Interface (UI)
         static constexpr int UI_FPS_X = 10;

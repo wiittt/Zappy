@@ -87,6 +87,7 @@ namespace zappy::gui::data {
 
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
+        bool showFOV = false;
     };
 }
 

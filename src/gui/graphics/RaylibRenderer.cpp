@@ -113,6 +113,44 @@ void RaylibRenderer::drawResources(float x, float y, const data::Inventory& inv)
         DrawBillboard(camera_, textures[6], {posX + THYSTAME_OFFSET_X, BILLBOARD_Y, posZ + THYSTAME_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
 }
 
+void RaylibRenderer::drawFOV(const data::GameState& gameState)
+{
+    if (!gameState.showFOV)
+        return;
+    static constexpr Color TEAM_COLORS[] = { RED, BLUE, GOLD, MAGENTA, ORANGE, PINK, LIME, SKYBLUE };
+    static constexpr int TEAM_COLOR_COUNT = sizeof(TEAM_COLORS) / sizeof(TEAM_COLORS[0]);
+
+    for (const auto& [id, player] : gameState.players) {
+        int ci = std::abs(static_cast<int>(std::hash<std::string>{}(player.teamName)) % TEAM_COLOR_COUNT);
+        Color teamColor = TEAM_COLORS[ci];
+
+        for (int row = 0; row <= player.level; ++row) {
+            for (int col = -row; col <= row; ++col) {
+                int dx = 0;
+                int dy = 0;
+                if (player.orientation == 1)
+                    { dx = col;  dy = -row; }
+                else if (player.orientation == 2)
+                    { dx = row;  dy = col;  }
+                else if (player.orientation == 3)
+                    { dx = -col; dy = row;  }
+                else
+                    { dx = -row; dy = -col; }
+
+                int mapX = (player.x + dx) % gameState.mapWidth;
+                if (mapX < 0)
+                    mapX += gameState.mapWidth;
+                int mapY = (player.y + dy) % gameState.mapHeight;
+                if (mapY < 0)
+                    mapY += gameState.mapHeight;
+
+                DrawCube(Vector3{static_cast<float>(mapX) * TILE_SPACING, 0.02f, static_cast<float>(mapY) * TILE_SPACING},
+                    1.0f, 0.01f, 1.0f, Fade(teamColor, 0.3f));
+            }
+        }
+    }
+}
+
 void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
     for (int y = 0; y < gameState.mapHeight; ++y) {
@@ -182,9 +220,13 @@ void RaylibRenderer::handleGameInput(data::GameState& gameState)
         gameState.pendingTimeUpdate = true;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden()) EnableCursor();
-        else DisableCursor();
+        if (IsCursorHidden())
+            EnableCursor();
+        else
+            DisableCursor();
     }
+    if (IsKeyPressed(KEY_U))
+        gameState.showFOV = !gameState.showFOV;
 }
 
 void RaylibRenderer::draw3DScene(const data::GameState& gameState)
@@ -192,6 +234,7 @@ void RaylibRenderer::draw3DScene(const data::GameState& gameState)
     BeginMode3D(camera_);
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
+        drawFOV(gameState);
         drawEggs(gameState);
         drawPlayers(gameState);
         drawIncantations(gameState);
