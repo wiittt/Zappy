@@ -30,6 +30,7 @@ Each command is sent in its own TCP segment (one `send()` per command, `TCP_NODE
 | `sgt\n` | Init | Request time unit |
 | `sst T\n` | KEY_UP / KEY_DOWN | Change server time unit |
 | `pin #n\n` | Player clicked in 3D view | Request player inventory |
+| `plv #n\n` | Post-Incantation (`pie`) | Automatically request new level for players who just finished incanting |
 
 ## Incoming commands handled
 
@@ -44,7 +45,7 @@ Each command is sent in its own TCP segment (one `send()` per command, `TCP_NODE
 | `ppo #n X Y O` | `handlePpo` | Updates player position and orientation |
 | `plv #n L` | `handlePlv` | Updates player level |
 | `pin #n X Y q0..q6` | `handlePin` | Overwrites player inventory |
-| `pdi #n` | `handlePdi` | Removes player from map |
+| `pdi #n` | `handlePdi` | Removes player from map, closes their HUD, and logs death |
 | `pex #n` | `handlePex` | Logs expulsion event |
 | `pbc #n M` | `handlePbc` | Logs broadcast message |
 | `pdr #n i` | `handlePdr` | Decrements tile resource, increments player inventory |
@@ -54,6 +55,7 @@ Each command is sent in its own TCP segment (one `send()` per command, `TCP_NODE
 | `pie X Y R` | `handlePie` | Clears incanting flag for players at (X, Y) |
 | `enw #e #n X Y` | `handleEnw` | Adds egg to `gameState.eggs` |
 | `ebo #e` | `handleEbo` | Removes egg (hatched) |
+| `eht #e` | `handleEht` | Logs egg hatched event |
 | `edi #e` | `handleEdi` | Removes egg (died) |
 | `seg N` | `handleSeg` | Sets `gameState.winningTeam` |
 | `smg M` | `handleSmg` | Appends server message to event log |
@@ -63,6 +65,9 @@ Each command is sent in its own TCP segment (one `send()` per command, `TCP_NODE
 ## Outgoing command queue
 
 The `NetworkClient` holds an internal `outQueue_` (a `std::queue<std::string>`). Commands like `requestInitialData()` push entries into this queue rather than sending them immediately. One command is dequeued and sent per call to `update()`, which runs once per frame. This guarantees one frame of separation between each send, preventing TCP coalescing on loopback.
+
+## Asynchronous Requests (Post-Incantation)
+When the server broadcasts the end of an incantation (`pie`), the GUI automatically queues a `plv` request for every player present on that tile via `gameState.pendingPlvRequests`. These requests are dispatched by the `Core` on the very next frame, ensuring the 3D floating level tags are instantly synchronized without manual user input.
 
 ## Error resilience
 

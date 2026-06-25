@@ -4,7 +4,7 @@ This document covers the rendering architecture of the Zappy graphical client.
 
 ## Technology
 
-The renderer uses [Raylib](https://www.raylib.com/) with a 3D perspective camera (`Camera3D`, `CAMERA_FREE` mode). Everything is drawn with Raylib primitives — no external model files are required.
+The renderer uses [Raylib](https://www.raylib.com/) with a custom-managed 3D perspective camera (`UpdateCameraPro`). Unlike earlier iterations, the engine now fully supports external 3D models (GLTF/OBJ) and 2D textures (PNG) loaded efficiently via an internal `AssetManager` using the RAII pattern.
 
 ## Architecture
 
@@ -45,17 +45,28 @@ Screen transitions are stored in `gameState.currentScreen` and handled inside th
 
 ### Map
 
-The map is a flat grid of cubes. Tile colors alternate in a checkerboard pattern. Resource spheres are drawn on top of tiles at fixed offsets per resource type:
+The map is constructed using 3D models (e.g., grass blocks). To avoid Z-fighting and provide a clean tactical look, a unified mathematical grid is drawn over the entire map using single-pixel-thick lines (`DrawLine3D`). 
 
-| Resource | Color |
-|---|---|
-| Food | Red |
-| Linemate | Blue |
-| Sibur | Green |
+Resources are rendered using a **Billboarding** technique (2D textures always facing the camera). They feature an organic, time-based sinusoidal levitation animation (`GetTime()`), offset per resource type to avoid overlapping.
+
+### Resources Mapping
+
+Les ressources sont affichées en mode Billboard en utilisant les textures suivantes :
+
+| Icon | Resource Name | Description |
+|:---:|---|---|
+| <img src="../../assets/textures/food.png" width="32"> | **Food** | Food (To keep player alive) |
+| <img src="../../assets/textures/linemate.png" width="32"> | **Linemate** | Gems for level 1+ |
+| <img src="../../assets/textures/deraumere.png" width="32"> | **Deraumere** | Gems for level 2+ |
+| <img src="../../assets/textures/sibur.png" width="32"> | **Sibur** | Gems for level 3+ |
+| <img src="../../assets/textures/mendiane.png" width="32"> | **Mendiane** | Gems for level 4+ |
+| <img src="../../assets/textures/phiras.png" width="32"> | **Phiras** | Gems for level 5+ |
+| <img src="../../assets/textures/thystame.png" width="32"> | **Thystame** | Gems for level 6+ |
 
 ### Players
 
-Each player is rendered as a purple cylinder with a yellow vision cone pointing in their orientation direction.
+Players are represented by 3D models dynamically scaled during their spawn and death. 
+A Field of View (FOV) cone can be toggled via the UI, which calculates and highlights the exact tiles the player can see based on their level and orientation directly on the ground mesh.
 
 #### Animation system
 
@@ -69,11 +80,15 @@ Each frame, `updatePlayerAnimations` runs three passes:
 
 ### Eggs
 
-Eggs are rendered as small white spheres with wireframe outlines, offset from the tile center.
+Eggs are rendered as small white egg sprite, offset from the tile center.
 
 ### Incantations
 
 A translucent blue cylinder is drawn above any player whose `isIncanting` flag is set.
+
+### VFX & Broadcasts
+
+When a player broadcasts a message (`pbc`), a visual shockwave is rendered at their position. It uses an additive blending mode (`BLEND_ADDITIVE`) to create a glowing cylinder that expands and fades out over 1.5 seconds, accompanied by floating text in 3D space.
 
 ## HUD
 
@@ -95,7 +110,11 @@ The last five server events (broadcasts, resource picks/drops, expulsions, egg e
 
 ## Camera
 
-The camera uses Raylib's built-in `CAMERA_FREE` mode when the cursor is hidden (right-click to toggle). When the cursor is visible, camera movement is disabled so the player can interact with the HUD and select entities.
+The camera uses a custom implementation based on `UpdateCameraPro` to bypass OS trackpad limitations and support simultaneous keyboard and mouse inputs.
+- It natively supports both **AZERTY (ZQSD)** and **QWERTY (WASD)** layouts simultaneously.
+- When the cursor is hidden (right-click), the user controls the camera freely.
+- When the cursor is visible, the camera freezes to allow UI interaction and raycasting selection.
+- Five predefined camera presets are available, automatically centering on the map's mathematical midpoint.
 
 ## Raycasting
 
@@ -108,5 +127,9 @@ Left-click fires a ray from the camera through the clicked screen pixel. Collisi
 | `ESC` | Return to main menu |
 | `Right click` | Toggle cursor / free camera |
 | `Left click` | Select player or tile |
+| `W/A/S/D` or `Z/Q/S/D` | Move camera on X and Z axes |
+| `Space` / `Left Shift` | Elevate / Lower camera on Y axis |
+| `1` to `5` | Trigger Camera Presets (Top, Iso, Front, Side, Global) |
+| `U` | Toggle Field of View (FOV) visualization |
 | `↑` | Increase server time unit by 10 (max 1000) |
 | `↓` | Decrease server time unit by 10 (min 1) |
