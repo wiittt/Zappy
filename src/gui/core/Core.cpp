@@ -35,6 +35,12 @@ void Core::run(const std::string& host, int port)
             network_->send("pin #" + std::to_string(gameState_.pinTargetId) + "\n");
             gameState_.pendingPinRequest = false;
         }
+        if (!gameState_.pendingPlvRequests.empty()) {
+            for (int id : gameState_.pendingPlvRequests) {
+                network_->send("plv #" + std::to_string(id) + "\n");
+            }
+            gameState_.pendingPlvRequests.clear();
+        }
         while (auto msg = network_->extractMessage()) {
             if (*msg == "WELCOME") {
                 network_->send("GRAPHIC\n");

@@ -171,12 +171,23 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
             float pz = y * TILE_SPACING;
             Vector3 pos = { px, -0.5f, pz };
             DrawModel(assetManager_.getMapTile(), pos, 1.0f, Color{100, 200, 100, 255});
-            DrawCubeWires(Vector3{px, -0.49f, pz}, 1.0f, 1.0f, 1.0f, Color{0, 0, 0, 180});
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
                 drawResources(px, pz, gameState.map[index].resources);
             }
         }
+    }
+    float startOffset = -(TILE_SPACING / 2.0f);
+    float maxX = static_cast<float>(gameState.mapWidth) * TILE_SPACING + startOffset;
+    float maxZ = static_cast<float>(gameState.mapHeight) * TILE_SPACING + startOffset;
+
+    for (int i = 0; i <= gameState.mapWidth; ++i) {
+        float x = static_cast<float>(i) * TILE_SPACING + startOffset;
+        DrawLine3D(Vector3{x, 0.51f, startOffset}, Vector3{x, 0.51f, maxZ}, Color{0, 0, 0, 180});
+    }
+    for (int i = 0; i <= gameState.mapHeight; ++i) {
+        float z = static_cast<float>(i) * TILE_SPACING + startOffset;
+        DrawLine3D(Vector3{startOffset, 0.51f, z}, Vector3{maxX, 0.51f, z}, Color{0, 0, 0, 180});
     }
 }
 

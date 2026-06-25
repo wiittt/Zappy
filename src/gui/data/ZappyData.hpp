@@ -87,6 +87,7 @@ namespace zappy::gui::data {
         bool pendingTimeUpdate = false;
         int newTime = 0;
 
+        std::vector<int> pendingPlvRequests;
         bool pendingPinRequest = false;
         int pinTargetId = -1;
         int lastSelectedPlayerId = -1;

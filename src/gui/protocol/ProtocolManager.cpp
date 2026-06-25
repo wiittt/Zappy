@@ -91,6 +91,8 @@ void ProtocolManager::handlePdi(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     iss >> idStr;
     int id = extractId(idStr);
+
+    gameState.serverMessages.push_back("Player #" + std::to_string(id) + " died.");
     if (id != -1)
         gameState.players.erase(id);
 }
@@ -328,6 +330,7 @@ void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameSt
     for (auto& [id, player] : gameState.players) {
         if (player.x == x && player.y == y) {
             player.isIncanting = false;
+            gameState.pendingPlvRequests.push_back(id);
         }
     }
 }
