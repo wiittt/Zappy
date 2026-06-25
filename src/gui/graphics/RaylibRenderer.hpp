@@ -46,7 +46,7 @@ namespace zappy::gui::graphics {
 
         // Drawing entities
         void drawMap(const data::GameState& gameState);
-        void drawResources(int x, int y, const data::Inventory& inv);
+        void drawResources(float x, float y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
         void drawWinScreen(data::GameState& gameState);
@@ -131,6 +131,7 @@ namespace zappy::gui::graphics {
 
         // Map & Grid
         static constexpr float TILE_SIZE = 1.0f;
+        static constexpr float TILE_SPACING = 1.0f;
         static constexpr int GRID_SLICES = 20;
         static constexpr float GRID_SPACING = 1.0f;
         static constexpr Color TILE_COLOR_EVEN = {100, 180, 100, 255};

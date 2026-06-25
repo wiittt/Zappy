@@ -80,25 +80,23 @@ void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
 void RaylibRenderer::drawPlayers(const data::GameState& gameState)
 {
     updatePlayerAnimations(gameState);
+    static constexpr Color TEAM_COLORS[] = { RED, BLUE, GOLD, MAGENTA, ORANGE, PINK, LIME, SKYBLUE };
+    static constexpr int TEAM_COLOR_COUNT = sizeof(TEAM_COLORS) / sizeof(TEAM_COLORS[0]);
+
     for (const auto& [id, vp] : visualPlayers_) {
-        
-        float scaledRadius = PLAYER_RADIUS * vp.scale;
-        float scaledHeight = PLAYER_HEIGHT * vp.scale;
-        Vector3 renderPos = {vp.pos.x, PLAYER_ELEVATION * vp.scale, vp.pos.z};
+        auto it = gameState.players.find(id);
+        std::string teamName = (it != gameState.players.end()) ? it->second.teamName : "Unknown";
+        int colorIndex = static_cast<int>(std::hash<std::string>{}(teamName)) % TEAM_COLOR_COUNT;
+        Color tint = TEAM_COLORS[std::abs(colorIndex)];
 
-        // Body
-        DrawCylinder(renderPos, scaledRadius, scaledRadius, scaledHeight, PLAYER_SLICES, PURPLE);
-        DrawCylinderWires(renderPos, scaledRadius, scaledRadius, scaledHeight, PLAYER_SLICES, BLACK);
-
-        // vision cone
-        Vector3 coneStart = renderPos;
-        Vector3 normDir = Vector3Normalize(vp.dir);
-        Vector3 coneEnd = {
-            renderPos.x + (normDir.x * VISION_CONE_LENGTH * vp.scale),
-            renderPos.y,
-            renderPos.z + (normDir.z * VISION_CONE_LENGTH * vp.scale)
-        };
-        DrawCylinderEx(coneStart, coneEnd, VISION_CONE_START_RADIUS, VISION_CONE_END_RADIUS * vp.scale, PLAYER_SLICES, VISION_CONE_COLOR);
+        float angle = atan2(vp.dir.x, vp.dir.z) * RAD2DEG;
+        float s = vp.scale;
+        Vector3 pos = {vp.pos.x * TILE_SPACING, 0.5f, vp.pos.z * TILE_SPACING};
+        DrawModelEx(assetManager_.getPlayer(), pos,
+            Vector3{0.0f, 1.0f, 0.0f}, angle, Vector3{0.6f * s, 0.6f * s, 0.6f * s}, WHITE);
+        Color highlight = {tint.r, tint.g, tint.b, 80};
+        DrawModelEx(assetManager_.getPlayer(), pos,
+            Vector3{0.0f, 1.0f, 0.0f}, angle, Vector3{0.68f * s, 0.68f * s, 0.68f * s}, highlight);
     }
 }
 

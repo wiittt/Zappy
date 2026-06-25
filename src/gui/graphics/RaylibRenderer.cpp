@@ -89,10 +89,10 @@ void RaylibRenderer::drawEventLog(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
+void RaylibRenderer::drawResources(float x, float y, const data::Inventory& inv)
 {
-    float posX = static_cast<float>(x);
-    float posZ = static_cast<float>(y);
+    float posX = x;
+    float posZ = y;
     constexpr float BILLBOARD_Y = 0.8f;
     constexpr float BILLBOARD_SIZE = 0.4f;
     const auto& textures = assetManager_.getResourceTextures();
@@ -117,13 +117,13 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
     for (int y = 0; y < gameState.mapHeight; ++y) {
         for (int x = 0; x < gameState.mapWidth; ++x) {
-            Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
-            
-            DrawModel(assetManager_.getMapTile(), pos, 1.0f, WHITE);
-
+            float px = x * TILE_SPACING;
+            float pz = y * TILE_SPACING;
+            Vector3 pos = { px, -0.5f, pz };
+            DrawModel(assetManager_.getMapTile(), pos, 1.0f, Color{100, 200, 100, 255});
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
-                drawResources(x, y, gameState.map[index].resources);
+                drawResources(px, pz, gameState.map[index].resources);
             }
         }
     }
