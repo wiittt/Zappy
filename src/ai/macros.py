@@ -6,6 +6,8 @@
 ##
 
 SHOW_LOG = False        #? Flag use to display the log between the AI and the server.
+PLAYER_NUMBER = 0       #? ID send by the server at the start of the program to identify the player.
+PLAYER_LEVEL = 1        #? The current level of the player.
 SUCCESS = 0             #? Everything works as excpected.
 REQUIRED_ARG = 7        #? Required arguments for the program to work.
 MAX_ARGS = 8             #? Maximum number of arguments expected.

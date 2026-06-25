@@ -15,20 +15,23 @@ from message import BROADCAST_RECEIVE
 
 def move_to_tile(index: int, player_socket: socket.socket) -> None:
     """move the player toward a tile at a given index by computing its row and position"""
+    if index == 0:
+        return
     row: int = 0
-    center_of_row: int = 0
-
+    
     while (row + 1) ** 2 <= index:
-        row += 1
-    center_of_row = row ** 2 + row
+        row += 1       
+    center_of_row: int = row ** 2 + row    
+    for _ in range(row):
+        forward(player_socket)
     if index < center_of_row:
         left(player_socket)
-        forward(player_socket)
-    if index > center_of_row:
+        for _ in range(center_of_row - index):
+            forward(player_socket)           
+    elif index > center_of_row:
         right(player_socket)
-        forward(player_socket)
-    if index == center_of_row:
-        forward(player_socket)
+        for _ in range(index - center_of_row):
+            forward(player_socket)
 
 def get_food(player_socket: socket.socket, tiles: tuple) -> bool:
     """search for food and move to the location"""
