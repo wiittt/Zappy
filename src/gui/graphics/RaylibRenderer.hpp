@@ -60,6 +60,8 @@ namespace zappy::gui::graphics {
 
         // UI Drawing methods
         void drawEventLog(const data::GameState& gameState);
+        void updateCustomCamera();
+        void drawTopHUD(const data::GameState& gameState);
         void drawMenu(data::GameState& gameState);
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);

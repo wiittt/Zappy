@@ -288,6 +288,45 @@ void RaylibRenderer::draw3DScene(data::GameState& gameState)
     EndMode3D();
 }
 
+void RaylibRenderer::updateCustomCamera()
+{
+    if (!IsCursorHidden())
+        return;
+
+    Vector3 movement = {0.0f, 0.0f, 0.0f};
+    float speed = GetFrameTime() * 15.0f;
+
+    // AZERTY && QWERTY
+    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_Z))
+        movement.x += speed;
+    if (IsKeyDown(KEY_S))
+        movement.x -= speed;
+    if (IsKeyDown(KEY_D))
+        movement.y += speed;
+    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_Q))
+        movement.y -= speed;
+
+    if (IsKeyDown(KEY_SPACE))
+        movement.z += speed;
+    if (IsKeyDown(KEY_LEFT_SHIFT))
+        movement.z -= speed;
+
+    Vector3 rotation = {0.0f, 0.0f, 0.0f};
+    Vector2 mouseDelta = GetMouseDelta();
+    rotation.x = mouseDelta.x * 0.1f;
+    rotation.y = mouseDelta.y * 0.1f;
+    rotation.z = 0.0f;
+
+    UpdateCameraPro(&camera_, movement, rotation, GetMouseWheelMove() * 2.0f);
+}
+
+void RaylibRenderer::drawTopHUD(const data::GameState& gameState)
+{
+    DrawFPS(UI_FPS_X, UI_FPS_Y);
+    DrawText(TextFormat("Server Speed: %d sgt", gameState.timeUnit), 
+             UI_FPS_X + 120, UI_FPS_Y, 20, LIGHTGRAY);
+}
+
 void RaylibRenderer::drawGame(data::GameState& gameState)
 {
     if (!gameState.winningTeam.empty()) {
@@ -297,13 +336,12 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
     }
     handleGameInput(gameState);
     handleRaycast(gameState);
-    if (IsCursorHidden())
-        UpdateCamera(&camera_, CAMERA_FREE);
+    updateCustomCamera();
     draw3DScene(gameState);
     drawFloatingLevels(gameState);
     drawHUD(gameState);
     drawEventLog(gameState);
-    DrawFPS(UI_FPS_X, UI_FPS_Y);
+    drawTopHUD(gameState);
 }
 
 void RaylibRenderer::draw(data::GameState& gameState)
