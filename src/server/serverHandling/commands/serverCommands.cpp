@@ -85,7 +85,7 @@ void Server::processRequests()
                     it->second.getCmdBuffer().pop_front();
                     continue;
                 }
-                it->second.getSocket().write("elevation underway\n");
+                it->second.getSocket().write("Elevation underway\n");
                 writeToAllGui(_graphicCommandsHandler.pic(player->second.getX(),
                     player->second.getY(), player->second.getLevel(), it->first));
             }
