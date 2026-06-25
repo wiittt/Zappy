@@ -146,7 +146,8 @@ std::string zappy::GraphicCommands::pfk(const zappy::Player &player) const
     return message;
 }
 
-std::string zappy::GraphicCommands::pdr(const zappy::Player &player, const std::string &ressource) const
+std::string zappy::GraphicCommands::pdr(const zappy::Player &player,
+    const std::string &ressource) const
 {
     std::string message = "pdr #" + std::to_string(player.getFd());
 
@@ -155,7 +156,8 @@ std::string zappy::GraphicCommands::pdr(const zappy::Player &player, const std::
     return message;
 }
 
-std::string zappy::GraphicCommands::pgt(const zappy::Player &player, const std::string &ressource) const
+std::string zappy::GraphicCommands::pgt(const zappy::Player &player,
+    const std::string &ressource) const
 {
     std::string message = "pgt #" + std::to_string(player.getFd());
 
@@ -164,7 +166,8 @@ std::string zappy::GraphicCommands::pgt(const zappy::Player &player, const std::
     return message;
 }
 
-std::string zappy::GraphicCommands::enw(const zappy::Egg &egg, const zappy::Player &player) const
+std::string zappy::GraphicCommands::enw(const zappy::Egg &egg,
+    const zappy::Player &player) const
 {
     std::string message = "enw #" + egg.getUuid();
 
