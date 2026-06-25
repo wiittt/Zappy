@@ -312,9 +312,8 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
 bool zappy::PlayerCommands::beginIncantation(Player &player, zappy::Tile &tile,
     const std::unordered_map<int, zappy::Player> &_players)
 {
-    if (!RequirementsForIncantation(player.getLevel() + 1, player, _players))
+    if (!RequirementsForIncantation(player.getLevel() + 1, player, _players, tile))
         return false;
-    depositIncantationResources(player, tile);
     return true;
 }
 
