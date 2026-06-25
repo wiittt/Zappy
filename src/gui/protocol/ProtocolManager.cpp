@@ -37,6 +37,7 @@ ProtocolManager::ProtocolManager()
     commandMap_["pin"] = &ProtocolManager::handlePin;
     commandMap_["enw"] = &ProtocolManager::handleEnw;
     commandMap_["ebo"] = &ProtocolManager::handleEbo;
+    commandMap_["eht"] = &ProtocolManager::handleEht;
     commandMap_["edi"] = &ProtocolManager::handleEdi;
     commandMap_["sgt"] = &ProtocolManager::handleSgt;
     commandMap_["sst"] = &ProtocolManager::handleSst;
@@ -313,11 +314,13 @@ void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameSt
     int x = 0;
     int y = 0;
     int level = 1;
+    iss >> x >> y >> level; 
     std::string idStr;
-    iss >> x >> y >> level >> idStr; 
-    int id = extractId(idStr);
-    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
-        gameState.players[id].isIncanting = true;
+    while (iss >> idStr) {
+        int id = extractId(idStr);
+        if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+            gameState.players[id].isIncanting = true;
+        }
     }
 }
 
