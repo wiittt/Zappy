@@ -45,7 +45,8 @@ GUI_SRC  = src/gui/main.cpp 						\
 		   src/server/serverHandling/socket.cpp 	\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
-           src/gui/graphics/RaylibRenderer.cpp		\
+           src/gui/graphics/RaylibRenderer.cpp 		\
+           src/gui/graphics/AssetManager.cpp		\
 		   src/gui/graphics/PlayerAnimations.cpp	\
 		   src/gui/graphics/Button.cpp				\
 		   src/gui/graphics/Settings.cpp			\
