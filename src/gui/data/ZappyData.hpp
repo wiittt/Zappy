@@ -21,6 +21,11 @@ namespace zappy::gui::data {
         WIN_SCREEN
     };
 
+    struct BroadcastEvent {
+        int playerId;
+        float lifetime;
+        std::string message;
+    };
     struct Settings {
         int windowWidth = 1920;
         int windowHeight = 1080;
@@ -73,6 +78,7 @@ namespace zappy::gui::data {
         std::map<int, Egg> eggs;
         std::string winningTeam = "";
         std::vector<std::string> serverMessages;
+        std::vector<BroadcastEvent> broadcasts;
 
         int selectedPlayerId = -1;
         int selectedTileX = -1;
@@ -81,12 +87,14 @@ namespace zappy::gui::data {
         bool pendingTimeUpdate = false;
         int newTime = 0;
 
+        std::vector<int> pendingPlvRequests;
         bool pendingPinRequest = false;
         int pinTargetId = -1;
         int lastSelectedPlayerId = -1;
 
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
+        bool showFOV = false;
     };
 }
 

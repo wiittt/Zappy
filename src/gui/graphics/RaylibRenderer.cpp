@@ -7,6 +7,8 @@
 
 #include "RaylibRenderer.hpp"
 #include <raylib.h>
+#include <rlgl.h>
+#include <cmath>
 #include <algorithm>
 
 namespace zappy::gui::graphics {
@@ -21,6 +23,7 @@ RaylibRenderer::~RaylibRenderer()
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
+    assetManager_.load();
     SetExitKey(KEY_NULL);
     SetTargetFPS(TARGET_FPS);
 
@@ -30,12 +33,21 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
     camera_.fovy = CAMERA_FOVY;
     camera_.projection = CAMERA_PERSPECTIVE;
     EnableCursor();
+    stars_.reserve(300);
+    for (int i = 0; i < 300; ++i)
+        stars_.push_back(Vector3{
+            static_cast<float>(GetRandomValue(-100, 100)),
+            static_cast<float>(GetRandomValue(-10, 80)),
+            static_cast<float>(GetRandomValue(-100, 100))
+        });
 }
 
 void RaylibRenderer::close()
 {
-    if (IsWindowReady())
+    if (IsWindowReady()) {
+        assetManager_.unload();
         CloseWindow();
+    }
 }
 
 bool RaylibRenderer::shouldClose() const
@@ -67,10 +79,8 @@ void RaylibRenderer::drawWinScreen(data::GameState& gameState)
 void RaylibRenderer::drawEggs(const data::GameState& gameState)
 {
     for (const auto& [id, egg] : gameState.eggs) {
-        Vector3 pos = { static_cast<float>(egg.x) + 0.35f, 0.65f, static_cast<float>(egg.y) + 0.35f };
-        
-        DrawSphere(pos, 0.15f, RAYWHITE);
-        DrawSphereWires(pos, 0.15f, 8, 8, LIGHTGRAY);
+        Vector3 pos = { static_cast<float>(egg.x) + 0.35f, 0.8f, static_cast<float>(egg.y) + 0.35f };
+        DrawBillboard(camera_, assetManager_.getEggTexture(), pos, 0.5f, WHITE);
     }
 }
 
@@ -88,19 +98,68 @@ void RaylibRenderer::drawEventLog(const data::GameState& gameState)
     }
 }
 
-void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
+void RaylibRenderer::drawResources(float x, float y, const data::Inventory& inv)
 {
-    float posX = static_cast<float>(x);
-    float posZ = static_cast<float>(y);
+    float posX = x;
+    float posZ = y;
+    float timeOffset = x + y;
+    float billboardY = 0.8f + 0.1f * sinf(static_cast<float>(GetTime()) * 3.0f + timeOffset);
+    const float BILLBOARD_SIZE = 0.4f;
+    const auto& textures = assetManager_.getResourceTextures();
 
-    if (inv.food > 0) {
-        DrawSphere(Vector3{posX + FOOD_OFFSET_X, RESOURCE_ELEVATION, posZ + FOOD_OFFSET_Z}, RESOURCE_RADIUS, RED);
-    }
-    if (inv.linemate > 0) {
-        DrawSphere(Vector3{posX + LINEMATE_OFFSET_X, RESOURCE_ELEVATION, posZ + LINEMATE_OFFSET_Z}, RESOURCE_RADIUS, BLUE);
-    }
-    if (inv.sibur > 0) {
-        DrawSphere(Vector3{posX + SIBUR_OFFSET_X, RESOURCE_ELEVATION, posZ + SIBUR_OFFSET_Z}, RESOURCE_RADIUS, GREEN);
+    if (inv.food > 0)
+        DrawBillboard(camera_, textures[0], {posX + FOOD_OFFSET_X, billboardY, posZ + FOOD_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.linemate > 0)
+        DrawBillboard(camera_, textures[1], {posX + LINEMATE_OFFSET_X, billboardY, posZ + LINEMATE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.deraumere > 0)
+        DrawBillboard(camera_, textures[2], {posX + DERAUMERE_OFFSET_X, billboardY, posZ + DERAUMERE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.sibur > 0)
+        DrawBillboard(camera_, textures[3], {posX + SIBUR_OFFSET_X, billboardY, posZ + SIBUR_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.mendiane > 0)
+        DrawBillboard(camera_, textures[4], {posX + MENDIANE_OFFSET_X, billboardY, posZ + MENDIANE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.phiras > 0)
+        DrawBillboard(camera_, textures[5], {posX + PHIRAS_OFFSET_X, billboardY, posZ + PHIRAS_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.thystame > 0)
+        DrawBillboard(camera_, textures[6], {posX + THYSTAME_OFFSET_X, billboardY, posZ + THYSTAME_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+}
+
+void RaylibRenderer::drawFOV(const data::GameState& gameState)
+{
+    if (!gameState.showFOV)
+        return;
+    static constexpr Color TEAM_COLORS[] = { RED, BLUE, GOLD, MAGENTA, ORANGE, PINK, LIME, SKYBLUE };
+    static constexpr int TEAM_COLOR_COUNT = sizeof(TEAM_COLORS) / sizeof(TEAM_COLORS[0]);
+
+    for (const auto& [id, player] : gameState.players) {
+        int ci = std::abs(static_cast<int>(std::hash<std::string>{}(player.teamName)) % TEAM_COLOR_COUNT);
+        Color teamColor = TEAM_COLORS[ci];
+
+        for (int row = 0; row <= player.level; ++row) {
+            for (int col = -row; col <= row; ++col) {
+                int dx = 0;
+                int dy = 0;
+                int visualDir = (player.orientation % 4) + 1;
+                
+                if (visualDir == 1)
+                    { dx = col;  dy = -row; }
+                else if (visualDir == 2)
+                    { dx = row;  dy = col;  }
+                else if (visualDir == 3)
+                    { dx = -col; dy = row;  }
+                else
+                    { dx = -row; dy = -col; }
+
+                int mapX = (player.x + dx) % gameState.mapWidth;
+                if (mapX < 0)
+                    mapX += gameState.mapWidth;
+                int mapY = (player.y + dy) % gameState.mapHeight;
+                if (mapY < 0)
+                    mapY += gameState.mapHeight;
+
+                DrawCube(Vector3{static_cast<float>(mapX) * TILE_SPACING, 0.52f, static_cast<float>(mapY) * TILE_SPACING},
+                    1.0f, 0.01f, 1.0f, Fade(teamColor, 0.3f));
+            }
+        }
     }
 }
 
@@ -108,18 +167,27 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
 {
     for (int y = 0; y < gameState.mapHeight; ++y) {
         for (int x = 0; x < gameState.mapWidth; ++x) {
-            Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
-            
-            Color tileColor = ((x + y) % 2 == 0) ? TILE_COLOR_EVEN : TILE_COLOR_ODD;
-            
-            DrawCube(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, tileColor);
-            DrawCubeWires(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, DARKGRAY);
-
+            float px = x * TILE_SPACING;
+            float pz = y * TILE_SPACING;
+            Vector3 pos = { px, -0.5f, pz };
+            DrawModel(assetManager_.getMapTile(), pos, 1.0f, Color{100, 200, 100, 255});
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
-                drawResources(x, y, gameState.map[index].resources);
+                drawResources(px, pz, gameState.map[index].resources);
             }
         }
+    }
+    float startOffset = -(TILE_SPACING / 2.0f);
+    float maxX = static_cast<float>(gameState.mapWidth) * TILE_SPACING + startOffset;
+    float maxZ = static_cast<float>(gameState.mapHeight) * TILE_SPACING + startOffset;
+
+    for (int i = 0; i <= gameState.mapWidth; ++i) {
+        float x = static_cast<float>(i) * TILE_SPACING + startOffset;
+        DrawLine3D(Vector3{x, 0.51f, startOffset}, Vector3{x, 0.51f, maxZ}, Color{0, 0, 0, 180});
+    }
+    for (int i = 0; i <= gameState.mapHeight; ++i) {
+        float z = static_cast<float>(i) * TILE_SPACING + startOffset;
+        DrawLine3D(Vector3{startOffset, 0.51f, z}, Vector3{maxX, 0.51f, z}, Color{0, 0, 0, 180});
     }
 }
 
@@ -176,21 +244,74 @@ void RaylibRenderer::handleGameInput(data::GameState& gameState)
         gameState.pendingTimeUpdate = true;
     }
     if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-        if (IsCursorHidden()) EnableCursor();
-        else DisableCursor();
+        if (IsCursorHidden())
+            EnableCursor();
+        else
+            DisableCursor();
     }
+    if (IsKeyPressed(KEY_U))
+        gameState.showFOV = !gameState.showFOV;
+    if (IsKeyPressed(KEY_ONE))
+        applyCameraPreset(1, gameState);
+    if (IsKeyPressed(KEY_TWO))
+        applyCameraPreset(2, gameState);
+    if (IsKeyPressed(KEY_THREE))
+        applyCameraPreset(3, gameState);
+    if (IsKeyPressed(KEY_FOUR))
+        applyCameraPreset(4, gameState);
 }
 
-void RaylibRenderer::draw3DScene(const data::GameState& gameState)
+void RaylibRenderer::drawSky()
+{
+    for (const auto& star : stars_)
+        DrawCube(star, 0.1f, 0.1f, 0.1f, WHITE);
+}
+
+void RaylibRenderer::drawBroadcasts(data::GameState& gameState)
+{
+    for (auto& event : gameState.broadcasts) {
+        auto it = gameState.players.find(event.playerId);
+        if (it != gameState.players.end()) {
+            const auto& player = it->second;
+            float px = static_cast<float>(player.x) * TILE_SPACING;
+            float pz = static_cast<float>(player.y) * TILE_SPACING;
+            float radius = event.lifetime * 8.0f;
+            unsigned char alpha = static_cast<unsigned char>(255.0f * (1.0f - (event.lifetime / 1.5f)));
+
+            rlSetBlendMode(BLEND_ADDITIVE);
+            DrawCylinderWires(Vector3{px, 0.5f, pz}, radius, radius, 0.1f, 16, Color{0, 255, 255, alpha});
+            rlSetBlendMode(BLEND_ALPHA);
+
+            Vector2 screenPos = GetWorldToScreen(Vector3{px, 1.5f, pz}, camera_);
+            int textW = MeasureText(event.message.c_str(), 16);
+            DrawText(event.message.c_str(), static_cast<int>(screenPos.x) - textW / 2,
+                static_cast<int>(screenPos.y), 16, Color{0, 255, 255, alpha});
+        }
+        event.lifetime += GetFrameTime();
+    }
+    std::erase_if(gameState.broadcasts, [](const data::BroadcastEvent& e) { return e.lifetime > 1.5f; });
+}
+
+void RaylibRenderer::draw3DScene(data::GameState& gameState)
 {
     BeginMode3D(camera_);
+    drawSky();
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
+        drawFOV(gameState);
         drawEggs(gameState);
         drawPlayers(gameState);
         drawIncantations(gameState);
+        drawBroadcasts(gameState);
     }
     EndMode3D();
+}
+
+void RaylibRenderer::drawTopHUD(const data::GameState& gameState)
+{
+    DrawFPS(UI_FPS_X, UI_FPS_Y);
+    DrawText(TextFormat("Server Speed: %d sgt", gameState.timeUnit), 
+             UI_FPS_X + 120, UI_FPS_Y, 20, LIGHTGRAY);
 }
 
 void RaylibRenderer::drawGame(data::GameState& gameState)
@@ -202,13 +323,12 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
     }
     handleGameInput(gameState);
     handleRaycast(gameState);
-    if (IsCursorHidden())
-        UpdateCamera(&camera_, CAMERA_FREE);
+    updateCustomCamera();
     draw3DScene(gameState);
     drawFloatingLevels(gameState);
     drawHUD(gameState);
     drawEventLog(gameState);
-    DrawFPS(UI_FPS_X, UI_FPS_Y);
+    drawTopHUD(gameState);
 }
 
 void RaylibRenderer::draw(data::GameState& gameState)
@@ -221,7 +341,9 @@ void RaylibRenderer::draw(data::GameState& gameState)
         gameState.settings.pendingResolutionChange = false;
     }
     BeginDrawing();
-    ClearBackground(BG_COLOR);
+    ClearBackground(Color{ 10, 15, 30, 255 });
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(),
+        Color{ 10, 15, 30, 255 }, Color{ 30, 90, 180, 255 });
 
     switch (gameState.currentScreen) {
         case data::AppScreen::MENU:

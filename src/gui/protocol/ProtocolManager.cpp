@@ -37,6 +37,7 @@ ProtocolManager::ProtocolManager()
     commandMap_["pin"] = &ProtocolManager::handlePin;
     commandMap_["enw"] = &ProtocolManager::handleEnw;
     commandMap_["ebo"] = &ProtocolManager::handleEbo;
+    commandMap_["eht"] = &ProtocolManager::handleEht;
     commandMap_["edi"] = &ProtocolManager::handleEdi;
     commandMap_["sgt"] = &ProtocolManager::handleSgt;
     commandMap_["sst"] = &ProtocolManager::handleSst;
@@ -91,6 +92,8 @@ void ProtocolManager::handlePdi(std::istringstream& iss, data::GameState& gameSt
     std::string idStr;
     iss >> idStr;
     int id = extractId(idStr);
+
+    gameState.serverMessages.push_back("Player #" + std::to_string(id) + " died.");
     if (id != -1)
         gameState.players.erase(id);
 }
@@ -205,6 +208,13 @@ void ProtocolManager::handleEdi(std::istringstream& iss, data::GameState& gameSt
     gameState.eggs.erase(extractId(eggIdStr));
 }
 
+void ProtocolManager::handleEht(std::istringstream& iss, data::GameState& gameState)
+{
+    std::string eggIdStr;
+    iss >> eggIdStr;
+    gameState.serverMessages.push_back("Egg #" + std::to_string(extractId(eggIdStr)) + " hatched");
+}
+
 void ProtocolManager::handleSgt(std::istringstream& iss, data::GameState& gameState)
 {
     iss >> gameState.timeUnit;
@@ -242,6 +252,7 @@ void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameSt
     iss >> idStr;
     std::getline(iss >> std::ws, msg);
     gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " broadcasted: " + msg);
+    gameState.broadcasts.push_back({extractId(idStr), 0.0f, msg});
 }
 
 void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)
@@ -303,11 +314,13 @@ void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameSt
     int x = 0;
     int y = 0;
     int level = 1;
+    iss >> x >> y >> level; 
     std::string idStr;
-    iss >> x >> y >> level >> idStr; 
-    int id = extractId(idStr);
-    if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
-        gameState.players[id].isIncanting = true;
+    while (iss >> idStr) {
+        int id = extractId(idStr);
+        if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
+            gameState.players[id].isIncanting = true;
+        }
     }
 }
 
@@ -320,6 +333,7 @@ void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameSt
     for (auto& [id, player] : gameState.players) {
         if (player.x == x && player.y == y) {
             player.isIncanting = false;
+            gameState.pendingPlvRequests.push_back(id);
         }
     }
 }

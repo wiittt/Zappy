@@ -10,8 +10,10 @@
 
 #include <raylib.h>
 #include <unordered_map>
+#include <vector>
 #include "IRenderer.hpp"
 #include "Button.hpp"
+#include "AssetManager.hpp"
 
 namespace zappy::gui::graphics {
     class RaylibRenderer : public IRenderer {
@@ -26,6 +28,8 @@ namespace zappy::gui::graphics {
 
     private:
         Camera3D camera_;
+        AssetManager assetManager_;
+        std::vector<Vector3> stars_;
 
         struct VisualPlayer {
             Vector3 pos;
@@ -41,18 +45,24 @@ namespace zappy::gui::graphics {
         void syncVisualPlayers(const data::GameState& gameState);
         void markDyingPlayers(const data::GameState& gameState);
         void animateVisualPlayers(float dt);
+        void applyCameraPreset(int preset, const data::GameState& gameState);
 
         // Drawing entities
         void drawMap(const data::GameState& gameState);
-        void drawResources(int x, int y, const data::Inventory& inv);
+        void drawFOV(const data::GameState& gameState);
+        void drawSky();
+        void drawResources(float x, float y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
         void drawWinScreen(data::GameState& gameState);
         void drawIncantations(const data::GameState& gameState);
-        void draw3DScene(const data::GameState& gameState);
+        void drawBroadcasts(data::GameState& gameState);
+        void draw3DScene(data::GameState& gameState);
 
         // UI Drawing methods
         void drawEventLog(const data::GameState& gameState);
+        void updateCustomCamera();
+        void drawTopHUD(const data::GameState& gameState);
         void drawMenu(data::GameState& gameState);
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);
@@ -129,6 +139,7 @@ namespace zappy::gui::graphics {
 
         // Map & Grid
         static constexpr float TILE_SIZE = 1.0f;
+        static constexpr float TILE_SPACING = 1.0f;
         static constexpr int GRID_SLICES = 20;
         static constexpr float GRID_SPACING = 1.0f;
         static constexpr Color TILE_COLOR_EVEN = {100, 180, 100, 255};
@@ -144,6 +155,14 @@ namespace zappy::gui::graphics {
         static constexpr float LINEMATE_OFFSET_Z = -0.2f;
         static constexpr float SIBUR_OFFSET_X = -0.2f;
         static constexpr float SIBUR_OFFSET_Z = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_X = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_Z = 0.2f;
+        static constexpr float MENDIANE_OFFSET_X = 0.0f;
+        static constexpr float MENDIANE_OFFSET_Z = -0.3f;
+        static constexpr float PHIRAS_OFFSET_X = -0.3f;
+        static constexpr float PHIRAS_OFFSET_Z = 0.0f;
+        static constexpr float THYSTAME_OFFSET_X = 0.3f;
+        static constexpr float THYSTAME_OFFSET_Z = 0.0f;
 
         // Players
         static constexpr float PLAYER_ELEVATION = 1.0f;
@@ -151,11 +170,6 @@ namespace zappy::gui::graphics {
         static constexpr float PLAYER_HEIGHT = 1.0f;
         static constexpr int PLAYER_SLICES = 16;
         static constexpr float ANIM_SPEED = 6.0f;
-        // Player Vision
-        static constexpr float VISION_CONE_LENGTH = 1.5f;
-        static constexpr float VISION_CONE_START_RADIUS = 0.0f;
-        static constexpr float VISION_CONE_END_RADIUS = 0.8f;
-        static constexpr Color VISION_CONE_COLOR = {255, 255, 0, 100};
 
         // Interface (UI)
         static constexpr int UI_FPS_X = 10;
