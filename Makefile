@@ -83,7 +83,7 @@ TEST_SERVER_SRC	=	Tests/server/ParsingServer/tests.cpp 							\
 					Tests/server/serverData/dataTests.cpp							\
 					src/server/parsing/parsing.cpp									\
 					src/server/serverHandling/network/socket.cpp					\
-					src/server/serverHandling/network/server.cpp					\
+					src/server/serverHandling/server.cpp							\
 					src/server/serverHandling/network/serverConnections.cpp			\
 					src/server/serverHandling/commands/serverCommands.cpp			\
 					src/server/serverHandling/commands/serverGuiCmdsHandling.cpp	\
