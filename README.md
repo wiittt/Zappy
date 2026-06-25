@@ -41,7 +41,7 @@ To launch the server:
 
 ## Graphical Client (GUI)
 
-![alt](docs/gui/key_art.png)
+![alt](Documentation/GUI/key_art.png)
 
 The graphical client is written in **C++20** and uses [Raylib](https://www.raylib.com/) for 3D rendering. It connects to the server as a passive observer, displaying the live game world and letting the user inspect players and tiles interactively.
 
