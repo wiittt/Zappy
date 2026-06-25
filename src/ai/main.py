@@ -9,20 +9,23 @@ import sys
 import socket
 import random
 
+import macros
 from macros import *
 from parsing import *
 from zappy_map import *
 from connection import *
-from behavior import game_loop
 from scout import Scout
 from survivor import Survivor
+from behavior import game_loop
 from collector import Collector
+from trantorian import trantorian_t
 
 def main() -> int:
     """handle all of the ai logic, parse the arguments then start the ai behavior"""
     zappy_map: map_t | None = None
     client_socket: socket.socket | None = None
     parse: Parsing_t = parsing(sys.argv)
+    trantorian: trantorian_t = trantorian_t()
 
     if parse is None:
         print_help()
@@ -35,12 +38,15 @@ def main() -> int:
         return MAP_ERROR
     strategy = random.choice([Collector, Scout, Survivor])()
     print(f"{bcolors.OKCYAN}Strategy choosed: {strategy.__class__.__name__}.{bcolors.ENDC}")
-    game_loop(client_socket, strategy)
+    game_loop(client_socket, strategy, trantorian)
+    print(f"{bcolors.OKGREEN}Player: {macros.PLAYER_NUMBER}, died at level: {trantorian.level}.{bcolors.ENDC}")
     return SUCCESS
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
     except KeyboardInterrupt:
+        if macros.SHOW_LOG:
+            print(f"{bcolors.OKGREEN}Killed player {macros.PLAYER_NUMBER} at level {macros.PLAYER_LEVEL}{bcolors.ENDC}.")
         print(f"\n{bcolors.WARNING}ManuManual interrupt.{bcolors.ENDC}")
         sys.exit(0)

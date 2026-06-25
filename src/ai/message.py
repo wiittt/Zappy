@@ -20,6 +20,8 @@ def handle_broadcast(response: str):
     direction: str = parts[0].split(" ")[1].strip(",")
     text: str = parts[1] if len(parts) > 1 else ""
     BROADCAST_RECEIVE.append({"direction": int(direction), "text": text})
+    if macros.SHOW_LOG:
+        print(f"{bcolors.OKBLUE}[RECV]{bcolors.ENDC} {bcolors.OKCYAN} {BROADCAST_RECEIVE}{bcolors.ENDC}")
 
 def handle_eject(response):
     """get the ejection coordinates and print it"""
@@ -51,7 +53,7 @@ def receive_message(client_socket: socket.socket) -> str:
         print(f"{bcolors.WARNING}Server closed the connection.{bcolors.ENDC}")
         sys.exit(0)
     if response == "dead":
-        print(f"{bcolors.OKCYAN}Player is dead, exiting.{bcolors.ENDC}")
+        print(f"{bcolors.OKGREEN}Player {macros.PLAYER_NUMBER} is dead at level {PLAYER_LEVEL}, exiting.{bcolors.ENDC}")
         sys.exit(0)
     if response.startswith("message"):
         handle_broadcast(response)

@@ -7,6 +7,7 @@
 
 import socket
 
+import macros
 from macros import *
 from utils import bcolors
 
@@ -44,6 +45,7 @@ def handle_connection(port: int, team_name: str, host: str) -> socket.socket | i
         client_num = receive_message(client_socket)
         if not client_num.isnumeric() or int(client_num) == 0:
             return CONNECTION_ERROR
+        macros.PLAYER_NUMBER = client_num
         return client_socket
     except Exception as error:
         print(f"{bcolors.FAIL}Unexpected error during connection: {bcolors.UNDERLINE}{error}{bcolors.ENDC}")
