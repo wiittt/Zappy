@@ -36,7 +36,7 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
     for (int i = 0; i < 300; ++i)
         stars_.push_back(Vector3{
             static_cast<float>(GetRandomValue(-100, 100)),
-            static_cast<float>(GetRandomValue(20, 80)),
+            static_cast<float>(GetRandomValue(-10, 80)),
             static_cast<float>(GetRandomValue(-100, 100))
         });
 }
@@ -136,11 +136,13 @@ void RaylibRenderer::drawFOV(const data::GameState& gameState)
             for (int col = -row; col <= row; ++col) {
                 int dx = 0;
                 int dy = 0;
-                if (player.orientation == 1)
+                int visualDir = (player.orientation % 4) + 1;
+                
+                if (visualDir == 1)
                     { dx = col;  dy = -row; }
-                else if (player.orientation == 2)
+                else if (visualDir == 2)
                     { dx = row;  dy = col;  }
-                else if (player.orientation == 3)
+                else if (visualDir == 3)
                     { dx = -col; dy = row;  }
                 else
                     { dx = -row; dy = -col; }
@@ -152,7 +154,7 @@ void RaylibRenderer::drawFOV(const data::GameState& gameState)
                 if (mapY < 0)
                     mapY += gameState.mapHeight;
 
-                DrawCube(Vector3{static_cast<float>(mapX) * TILE_SPACING, 0.02f, static_cast<float>(mapY) * TILE_SPACING},
+                DrawCube(Vector3{static_cast<float>(mapX) * TILE_SPACING, 0.52f, static_cast<float>(mapY) * TILE_SPACING},
                     1.0f, 0.01f, 1.0f, Fade(teamColor, 0.3f));
             }
         }
