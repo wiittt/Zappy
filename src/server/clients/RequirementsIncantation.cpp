@@ -9,7 +9,8 @@
 #include "Player.hpp"
 #include "PlayerCommands.hpp"
 
-int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player, const std::unordered_map<int, zappy::Player> &_players)
+int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player,
+    const std::unordered_map<int, zappy::Player> &_players)
 {
     size_t LevelPlayer = player.getLevel();
     int nbSameLevelPlayers = 0;
@@ -24,7 +25,8 @@ int zappy::PlayerCommands::getNbSameLevelPlayers(const Player &player, const std
     return nbSameLevelPlayers;
 }
 
-bool zappy::PlayerCommands::RequirementsForIncantation(size_t level, const Player &player, const std::unordered_map<int, zappy::Player> &players)
+bool zappy::PlayerCommands::RequirementsForIncantation(size_t level,
+    const Player &player, const std::unordered_map<int, zappy::Player> &players)
 {
     auto it = _incantationRequirements.find(level);
     if (it == _incantationRequirements.end())
@@ -75,7 +77,8 @@ bool zappy::PlayerCommands::hasTileResourcesForIncantation(const zappy::Tile &ti
 }
 
 // Retire les ressources nécessaires à l'incantation de la Tile (2ème check)
-bool zappy::PlayerCommands::removeTileResourcesForIncantation(zappy::Tile &tile, size_t level, zappy::Player &player, const std::unordered_map<int, zappy::Player> &players)
+bool zappy::PlayerCommands::removeTileResourcesForIncantation(zappy::Tile &tile,
+    size_t level, zappy::Player &player, const std::unordered_map<int, zappy::Player> &players)
 {
     if (!hasTileResourcesForIncantation(tile, level)
         || (getNbSameLevelPlayers(player, players) < _incantationRequirements[level][0].second))
