@@ -70,10 +70,8 @@ void RaylibRenderer::drawWinScreen(data::GameState& gameState)
 void RaylibRenderer::drawEggs(const data::GameState& gameState)
 {
     for (const auto& [id, egg] : gameState.eggs) {
-        Vector3 pos = { static_cast<float>(egg.x) + 0.35f, 0.65f, static_cast<float>(egg.y) + 0.35f };
-        
-        DrawSphere(pos, 0.15f, RAYWHITE);
-        DrawSphereWires(pos, 0.15f, 8, 8, LIGHTGRAY);
+        Vector3 pos = { static_cast<float>(egg.x) + 0.35f, 0.8f, static_cast<float>(egg.y) + 0.35f };
+        DrawBillboard(camera_, assetManager_.getEggTexture(), pos, 0.5f, WHITE);
     }
 }
 
@@ -95,21 +93,24 @@ void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
 {
     float posX = static_cast<float>(x);
     float posZ = static_cast<float>(y);
+    constexpr float BILLBOARD_Y = 0.8f;
+    constexpr float BILLBOARD_SIZE = 0.4f;
+    const auto& textures = assetManager_.getResourceTextures();
 
     if (inv.food > 0)
-        DrawSphere(Vector3{posX + FOOD_OFFSET_X, RESOURCE_ELEVATION, posZ + FOOD_OFFSET_Z}, RESOURCE_RADIUS, RED);
+        DrawBillboard(camera_, textures[0], {posX + FOOD_OFFSET_X, BILLBOARD_Y, posZ + FOOD_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.linemate > 0)
-        DrawSphere(Vector3{posX + LINEMATE_OFFSET_X, RESOURCE_ELEVATION, posZ + LINEMATE_OFFSET_Z}, RESOURCE_RADIUS, BLUE);
-    if (inv.sibur > 0)
-        DrawSphere(Vector3{posX + SIBUR_OFFSET_X, RESOURCE_ELEVATION, posZ + SIBUR_OFFSET_Z}, RESOURCE_RADIUS, GREEN);
+        DrawBillboard(camera_, textures[1], {posX + LINEMATE_OFFSET_X, BILLBOARD_Y, posZ + LINEMATE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.deraumere > 0)
-        DrawSphere(Vector3{posX + DERAUMERE_OFFSET_X, RESOURCE_ELEVATION, posZ + DERAUMERE_OFFSET_Z}, RESOURCE_RADIUS, YELLOW);
+        DrawBillboard(camera_, textures[2], {posX + DERAUMERE_OFFSET_X, BILLBOARD_Y, posZ + DERAUMERE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
+    if (inv.sibur > 0)
+        DrawBillboard(camera_, textures[3], {posX + SIBUR_OFFSET_X, BILLBOARD_Y, posZ + SIBUR_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.mendiane > 0)
-        DrawSphere(Vector3{posX + MENDIANE_OFFSET_X, RESOURCE_ELEVATION, posZ + MENDIANE_OFFSET_Z}, RESOURCE_RADIUS, PURPLE);
+        DrawBillboard(camera_, textures[4], {posX + MENDIANE_OFFSET_X, BILLBOARD_Y, posZ + MENDIANE_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.phiras > 0)
-        DrawSphere(Vector3{posX + PHIRAS_OFFSET_X, RESOURCE_ELEVATION, posZ + PHIRAS_OFFSET_Z}, RESOURCE_RADIUS, ORANGE);
+        DrawBillboard(camera_, textures[5], {posX + PHIRAS_OFFSET_X, BILLBOARD_Y, posZ + PHIRAS_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
     if (inv.thystame > 0)
-        DrawSphere(Vector3{posX + THYSTAME_OFFSET_X, RESOURCE_ELEVATION, posZ + THYSTAME_OFFSET_Z}, RESOURCE_RADIUS, WHITE);
+        DrawBillboard(camera_, textures[6], {posX + THYSTAME_OFFSET_X, BILLBOARD_Y, posZ + THYSTAME_OFFSET_Z}, BILLBOARD_SIZE, WHITE);
 }
 
 void RaylibRenderer::drawMap(const data::GameState& gameState)

@@ -6,10 +6,20 @@
 */
 
 #include "AssetManager.hpp"
+#include <filesystem>
+#include <stdexcept>
 
 namespace zappy::gui::graphics {
 
+static void checkFile(const char* path) {
+    if (!std::filesystem::exists(path))
+        throw std::runtime_error(std::string("Asset not found: ") + path);
+}
+
 void AssetManager::load() {
+    checkFile("assets/models/block-grass.glb");
+    checkFile("assets/models/player.obj");
+
     mapTile_ = LoadModel("assets/models/block-grass.glb");
     player_ = LoadModel("assets/models/player.obj");
 
@@ -22,9 +32,11 @@ void AssetManager::load() {
         "assets/textures/phiras.png",
         "assets/textures/thystame.png"
     }) {
+        checkFile(path);
         resourceTextures_.push_back(LoadTexture(path));
     }
 
+    checkFile("assets/textures/Egg.png");
     eggTexture_ = LoadTexture("assets/textures/Egg.png");
 }
 
