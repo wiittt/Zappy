@@ -21,6 +21,7 @@ RaylibRenderer::~RaylibRenderer()
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
+    assetManager_.load();
     SetExitKey(KEY_NULL);
     SetTargetFPS(TARGET_FPS);
 
@@ -34,8 +35,10 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
 
 void RaylibRenderer::close()
 {
-    if (IsWindowReady())
+    if (IsWindowReady()) {
+        assetManager_.unload();
         CloseWindow();
+    }
 }
 
 bool RaylibRenderer::shouldClose() const
@@ -93,15 +96,20 @@ void RaylibRenderer::drawResources(int x, int y, const data::Inventory& inv)
     float posX = static_cast<float>(x);
     float posZ = static_cast<float>(y);
 
-    if (inv.food > 0) {
+    if (inv.food > 0)
         DrawSphere(Vector3{posX + FOOD_OFFSET_X, RESOURCE_ELEVATION, posZ + FOOD_OFFSET_Z}, RESOURCE_RADIUS, RED);
-    }
-    if (inv.linemate > 0) {
+    if (inv.linemate > 0)
         DrawSphere(Vector3{posX + LINEMATE_OFFSET_X, RESOURCE_ELEVATION, posZ + LINEMATE_OFFSET_Z}, RESOURCE_RADIUS, BLUE);
-    }
-    if (inv.sibur > 0) {
+    if (inv.sibur > 0)
         DrawSphere(Vector3{posX + SIBUR_OFFSET_X, RESOURCE_ELEVATION, posZ + SIBUR_OFFSET_Z}, RESOURCE_RADIUS, GREEN);
-    }
+    if (inv.deraumere > 0)
+        DrawSphere(Vector3{posX + DERAUMERE_OFFSET_X, RESOURCE_ELEVATION, posZ + DERAUMERE_OFFSET_Z}, RESOURCE_RADIUS, YELLOW);
+    if (inv.mendiane > 0)
+        DrawSphere(Vector3{posX + MENDIANE_OFFSET_X, RESOURCE_ELEVATION, posZ + MENDIANE_OFFSET_Z}, RESOURCE_RADIUS, PURPLE);
+    if (inv.phiras > 0)
+        DrawSphere(Vector3{posX + PHIRAS_OFFSET_X, RESOURCE_ELEVATION, posZ + PHIRAS_OFFSET_Z}, RESOURCE_RADIUS, ORANGE);
+    if (inv.thystame > 0)
+        DrawSphere(Vector3{posX + THYSTAME_OFFSET_X, RESOURCE_ELEVATION, posZ + THYSTAME_OFFSET_Z}, RESOURCE_RADIUS, WHITE);
 }
 
 void RaylibRenderer::drawMap(const data::GameState& gameState)
@@ -110,10 +118,7 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
         for (int x = 0; x < gameState.mapWidth; ++x) {
             Vector3 pos = { static_cast<float>(x), 0.0f, static_cast<float>(y) };
             
-            Color tileColor = ((x + y) % 2 == 0) ? TILE_COLOR_EVEN : TILE_COLOR_ODD;
-            
-            DrawCube(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, tileColor);
-            DrawCubeWires(pos, TILE_SIZE, TILE_SIZE, TILE_SIZE, DARKGRAY);
+            DrawModel(assetManager_.getMapTile(), pos, 1.0f, WHITE);
 
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;

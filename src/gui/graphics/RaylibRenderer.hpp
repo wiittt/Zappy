@@ -12,6 +12,7 @@
 #include <unordered_map>
 #include "IRenderer.hpp"
 #include "Button.hpp"
+#include "AssetManager.hpp"
 
 namespace zappy::gui::graphics {
     class RaylibRenderer : public IRenderer {
@@ -26,6 +27,7 @@ namespace zappy::gui::graphics {
 
     private:
         Camera3D camera_;
+        AssetManager assetManager_;
 
         struct VisualPlayer {
             Vector3 pos;
@@ -144,6 +146,14 @@ namespace zappy::gui::graphics {
         static constexpr float LINEMATE_OFFSET_Z = -0.2f;
         static constexpr float SIBUR_OFFSET_X = -0.2f;
         static constexpr float SIBUR_OFFSET_Z = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_X = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_Z = 0.2f;
+        static constexpr float MENDIANE_OFFSET_X = 0.0f;
+        static constexpr float MENDIANE_OFFSET_Z = -0.3f;
+        static constexpr float PHIRAS_OFFSET_X = -0.3f;
+        static constexpr float PHIRAS_OFFSET_Z = 0.0f;
+        static constexpr float THYSTAME_OFFSET_X = 0.3f;
+        static constexpr float THYSTAME_OFFSET_Z = 0.0f;
 
         // Players
         static constexpr float PLAYER_ELEVATION = 1.0f;
