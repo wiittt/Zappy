@@ -41,18 +41,19 @@ SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
 
 GUI_NAME = zappy_gui
 GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-GUI_SRC  = src/gui/main.cpp 						\
-           src/gui/Application.cpp 					\
-           src/gui/core/Core.cpp 					\
+GUI_SRC  = src/gui/main.cpp 								\
+           src/gui/Application.cpp 							\
+           src/gui/core/Core.cpp 							\
 		   src/server/serverHandling/network/socket.cpp 	\
-           src/gui/network/NetworkClient.cpp 		\
-           src/gui/protocol/ProtocolManager.cpp 	\
-           src/gui/graphics/RaylibRenderer.cpp 		\
-           src/gui/graphics/AssetManager.cpp		\
-		   src/gui/graphics/PlayerAnimations.cpp	\
-		   src/gui/graphics/Button.cpp				\
-		   src/gui/graphics/Settings.cpp			\
-		   src/gui/graphics/RaycastHUD.cpp			\
+           src/gui/network/NetworkClient.cpp 				\
+           src/gui/protocol/ProtocolManager.cpp 			\
+           src/gui/graphics/RaylibRenderer.cpp 				\
+		   src/gui/graphics/CameraPresets.cpp				\
+           src/gui/graphics/AssetManager.cpp				\
+		   src/gui/graphics/PlayerAnimations.cpp			\
+		   src/gui/graphics/Button.cpp						\
+		   src/gui/graphics/Settings.cpp					\
+		   src/gui/graphics/RaycastHUD.cpp					\
 
 GUI_OBJ  = $(GUI_SRC:.cpp=.o)
 
@@ -66,16 +67,18 @@ AI_TESTS_NAME = test_ai
 GUI_TESTS_SRC = Tests/gui/test_NetworkClient.cpp 	\
 				Tests/gui/test_Application.cpp		\
 				Tests/gui/test_ProtocolManager.cpp	\
-                src/gui/Application.cpp 				\
-           		src/gui/core/Core.cpp 					\
+                src/gui/Application.cpp 						\
+           		src/gui/core/Core.cpp 							\
 		   		src/server/serverHandling/network/socket.cpp 	\
-           		src/gui/network/NetworkClient.cpp 		\
-           		src/gui/protocol/ProtocolManager.cpp 	\
-           		src/gui/graphics/RaylibRenderer.cpp		\
-		   		src/gui/graphics/PlayerAnimations.cpp	\
-				src/gui/graphics/Button.cpp				\
-		   		src/gui/graphics/Settings.cpp			\
-				src/gui/graphics/RaycastHUD.cpp			\
+           		src/gui/network/NetworkClient.cpp 				\
+           		src/gui/protocol/ProtocolManager.cpp 			\
+           		src/gui/graphics/RaylibRenderer.cpp				\
+		   		src/gui/graphics/CameraPresets.cpp				\
+				src/gui/graphics/AssetManager.cpp				\
+		   		src/gui/graphics/PlayerAnimations.cpp			\
+				src/gui/graphics/Button.cpp						\
+		   		src/gui/graphics/Settings.cpp					\
+				src/gui/graphics/RaycastHUD.cpp					\
 
 ## TESTS SERVER
 

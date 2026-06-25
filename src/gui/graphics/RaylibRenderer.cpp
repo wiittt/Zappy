@@ -171,7 +171,7 @@ void RaylibRenderer::drawMap(const data::GameState& gameState)
             float pz = y * TILE_SPACING;
             Vector3 pos = { px, -0.5f, pz };
             DrawModel(assetManager_.getMapTile(), pos, 1.0f, Color{100, 200, 100, 255});
-            DrawCubeWires(Vector3{px, -0.5f, pz}, 1.0f, 1.0f, 1.0f, Color{0, 0, 0, 60});
+            DrawCubeWires(Vector3{px, -0.49f, pz}, 1.0f, 1.0f, 1.0f, Color{0, 0, 0, 180});
             if (!gameState.map.empty()) {
                 int index = y * gameState.mapWidth + x;
                 drawResources(px, pz, gameState.map[index].resources);
@@ -240,6 +240,14 @@ void RaylibRenderer::handleGameInput(data::GameState& gameState)
     }
     if (IsKeyPressed(KEY_U))
         gameState.showFOV = !gameState.showFOV;
+    if (IsKeyPressed(KEY_ONE))
+        applyCameraPreset(1, gameState);
+    if (IsKeyPressed(KEY_TWO))
+        applyCameraPreset(2, gameState);
+    if (IsKeyPressed(KEY_THREE))
+        applyCameraPreset(3, gameState);
+    if (IsKeyPressed(KEY_FOUR))
+        applyCameraPreset(4, gameState);
 }
 
 void RaylibRenderer::drawSky()
@@ -286,38 +294,6 @@ void RaylibRenderer::draw3DScene(data::GameState& gameState)
         drawBroadcasts(gameState);
     }
     EndMode3D();
-}
-
-void RaylibRenderer::updateCustomCamera()
-{
-    if (!IsCursorHidden())
-        return;
-
-    Vector3 movement = {0.0f, 0.0f, 0.0f};
-    float speed = GetFrameTime() * 15.0f;
-
-    // AZERTY && QWERTY
-    if (IsKeyDown(KEY_W) || IsKeyDown(KEY_Z))
-        movement.x += speed;
-    if (IsKeyDown(KEY_S))
-        movement.x -= speed;
-    if (IsKeyDown(KEY_D))
-        movement.y += speed;
-    if (IsKeyDown(KEY_A) || IsKeyDown(KEY_Q))
-        movement.y -= speed;
-
-    if (IsKeyDown(KEY_SPACE))
-        movement.z += speed;
-    if (IsKeyDown(KEY_LEFT_SHIFT))
-        movement.z -= speed;
-
-    Vector3 rotation = {0.0f, 0.0f, 0.0f};
-    Vector2 mouseDelta = GetMouseDelta();
-    rotation.x = mouseDelta.x * 0.1f;
-    rotation.y = mouseDelta.y * 0.1f;
-    rotation.z = 0.0f;
-
-    UpdateCameraPro(&camera_, movement, rotation, GetMouseWheelMove() * 2.0f);
 }
 
 void RaylibRenderer::drawTopHUD(const data::GameState& gameState)
