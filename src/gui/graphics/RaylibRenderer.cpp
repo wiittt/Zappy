@@ -31,6 +31,13 @@ void RaylibRenderer::init(int width, int height, const std::string& title)
     camera_.fovy = CAMERA_FOVY;
     camera_.projection = CAMERA_PERSPECTIVE;
     EnableCursor();
+    stars_.reserve(300);
+    for (int i = 0; i < 300; ++i)
+        stars_.push_back(Vector3{
+            static_cast<float>(GetRandomValue(-100, 100)),
+            static_cast<float>(GetRandomValue(20, 80)),
+            static_cast<float>(GetRandomValue(-100, 100))
+        });
 }
 
 void RaylibRenderer::close()
@@ -229,9 +236,16 @@ void RaylibRenderer::handleGameInput(data::GameState& gameState)
         gameState.showFOV = !gameState.showFOV;
 }
 
+void RaylibRenderer::drawSky()
+{
+    for (const auto& star : stars_)
+        DrawCube(star, 0.1f, 0.1f, 0.1f, WHITE);
+}
+
 void RaylibRenderer::draw3DScene(const data::GameState& gameState)
 {
     BeginMode3D(camera_);
+    drawSky();
     if (gameState.mapWidth > 0 && gameState.mapHeight > 0) {
         drawMap(gameState);
         drawFOV(gameState);
@@ -270,7 +284,9 @@ void RaylibRenderer::draw(data::GameState& gameState)
         gameState.settings.pendingResolutionChange = false;
     }
     BeginDrawing();
-    ClearBackground(BG_COLOR);
+    ClearBackground(Color{ 10, 15, 30, 255 });
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(),
+        Color{ 10, 15, 30, 255 }, Color{ 30, 90, 180, 255 });
 
     switch (gameState.currentScreen) {
         case data::AppScreen::MENU:

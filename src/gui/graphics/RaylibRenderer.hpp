@@ -10,6 +10,7 @@
 
 #include <raylib.h>
 #include <unordered_map>
+#include <vector>
 #include "IRenderer.hpp"
 #include "Button.hpp"
 #include "AssetManager.hpp"
@@ -28,6 +29,7 @@ namespace zappy::gui::graphics {
     private:
         Camera3D camera_;
         AssetManager assetManager_;
+        std::vector<Vector3> stars_;
 
         struct VisualPlayer {
             Vector3 pos;
@@ -47,6 +49,7 @@ namespace zappy::gui::graphics {
         // Drawing entities
         void drawMap(const data::GameState& gameState);
         void drawFOV(const data::GameState& gameState);
+        void drawSky();
         void drawResources(float x, float y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
