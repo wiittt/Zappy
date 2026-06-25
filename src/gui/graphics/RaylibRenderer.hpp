@@ -140,15 +140,8 @@ namespace zappy::gui::graphics {
         // Map & Grid
         static constexpr float TILE_SIZE = 1.0f;
         static constexpr float TILE_SPACING = 1.0f;
-        static constexpr int GRID_SLICES = 20;
-        static constexpr float GRID_SPACING = 1.0f;
-        static constexpr Color TILE_COLOR_EVEN = {100, 180, 100, 255};
-        static constexpr Color TILE_COLOR_ODD = {80, 150, 80, 255};
-        static constexpr Color BG_COLOR = {30, 30, 40, 255};
 
         // Resources
-        static constexpr float RESOURCE_ELEVATION = 0.6f;
-        static constexpr float RESOURCE_RADIUS = 0.1f;
         static constexpr float FOOD_OFFSET_X = -0.2f;
         static constexpr float FOOD_OFFSET_Z = -0.2f;
         static constexpr float LINEMATE_OFFSET_X = 0.2f;
@@ -168,15 +161,11 @@ namespace zappy::gui::graphics {
         static constexpr float PLAYER_ELEVATION = 1.0f;
         static constexpr float PLAYER_RADIUS = 0.3f;
         static constexpr float PLAYER_HEIGHT = 1.0f;
-        static constexpr int PLAYER_SLICES = 16;
         static constexpr float ANIM_SPEED = 6.0f;
 
         // Interface (UI)
         static constexpr int UI_FPS_X = 10;
         static constexpr int UI_FPS_Y = 10;
-        static constexpr int UI_TITLE_X = 10;
-        static constexpr int UI_TITLE_Y = 40;
-        static constexpr int UI_TITLE_FONT_SIZE = 20;
         static constexpr const char* UI_TITLE_TEXT = "Zappy 3D";
         // Constantes Raycast
         static constexpr float RAYCAST_MAX_DIST = 9999.0f;
