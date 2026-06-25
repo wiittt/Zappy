@@ -245,7 +245,32 @@ void RaylibRenderer::drawSky()
         DrawCube(star, 0.1f, 0.1f, 0.1f, WHITE);
 }
 
-void RaylibRenderer::draw3DScene(const data::GameState& gameState)
+void RaylibRenderer::drawBroadcasts(data::GameState& gameState)
+{
+    for (auto& event : gameState.broadcasts) {
+        auto it = gameState.players.find(event.playerId);
+        if (it != gameState.players.end()) {
+            const auto& player = it->second;
+            float px = static_cast<float>(player.x) * TILE_SPACING;
+            float pz = static_cast<float>(player.y) * TILE_SPACING;
+            float radius = event.lifetime * 8.0f;
+            unsigned char alpha = static_cast<unsigned char>(255.0f * (1.0f - (event.lifetime / 1.5f)));
+
+            rlSetBlendMode(BLEND_ADDITIVE);
+            DrawCylinderWires(Vector3{px, 0.5f, pz}, radius, radius, 0.1f, 16, Color{0, 255, 255, alpha});
+            rlSetBlendMode(BLEND_ALPHA);
+
+            Vector2 screenPos = GetWorldToScreen(Vector3{px, 1.5f, pz}, camera_);
+            int textW = MeasureText(event.message.c_str(), 16);
+            DrawText(event.message.c_str(), static_cast<int>(screenPos.x) - textW / 2,
+                static_cast<int>(screenPos.y), 16, Color{0, 255, 255, alpha});
+        }
+        event.lifetime += GetFrameTime();
+    }
+    std::erase_if(gameState.broadcasts, [](const data::BroadcastEvent& e) { return e.lifetime > 1.5f; });
+}
+
+void RaylibRenderer::draw3DScene(data::GameState& gameState)
 {
     BeginMode3D(camera_);
     drawSky();
@@ -255,6 +280,7 @@ void RaylibRenderer::draw3DScene(const data::GameState& gameState)
         drawEggs(gameState);
         drawPlayers(gameState);
         drawIncantations(gameState);
+        drawBroadcasts(gameState);
     }
     EndMode3D();
 }

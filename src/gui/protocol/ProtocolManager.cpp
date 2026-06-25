@@ -242,6 +242,7 @@ void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameSt
     iss >> idStr;
     std::getline(iss >> std::ws, msg);
     gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " broadcasted: " + msg);
+    gameState.broadcasts.push_back({extractId(idStr), 0.0f, msg});
 }
 
 void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)

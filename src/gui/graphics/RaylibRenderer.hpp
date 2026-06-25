@@ -55,7 +55,8 @@ namespace zappy::gui::graphics {
         void drawEggs(const data::GameState& gameState);
         void drawWinScreen(data::GameState& gameState);
         void drawIncantations(const data::GameState& gameState);
-        void draw3DScene(const data::GameState& gameState);
+        void drawBroadcasts(data::GameState& gameState);
+        void draw3DScene(data::GameState& gameState);
 
         // UI Drawing methods
         void drawEventLog(const data::GameState& gameState);
