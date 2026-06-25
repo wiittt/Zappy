@@ -15,8 +15,8 @@
 #include "Client.hpp"
 #include <utility>
 #include <unordered_map>
-#include <Egg.hpp>
-#include <Team.hpp>
+#include "Egg.hpp"
+#include "Team.hpp"
 #include <vector>
 
 namespace zappy {
@@ -50,9 +50,8 @@ class PlayerCommands {
         bool beginIncantation(Player &player, zappy::Tile &tile, const std::unordered_map<int, zappy::Player> &_players);
         std::string incantation(Player &player, zappy::Tile &tile, const std::unordered_map<int, zappy::Player> &players);
         int getNbSameLevelPlayers(const Player &player, const std::unordered_map<int, zappy::Player> &_players);
-        bool RequirementsForIncantation(size_t level, const Player &player, const std::unordered_map<int, zappy::Player> &_players);
-        void depositIncantationResources(Player &player, zappy::Tile &tile);
-        bool hasTileResourcesForIncantation(const zappy::Tile &tile, size_t level);
+        bool RequirementsForIncantation(size_t level, const Player &player,
+            const std::unordered_map<int, zappy::Player> &_players, zappy::Tile &tile);
         bool removeTileResourcesForIncantation(zappy::Tile &tile, size_t level, zappy::Player &player, const std::unordered_map<int, zappy::Player> &players);
 
     private:

@@ -10,27 +10,29 @@ CXX     = clang++
 
 CFLAGS   = -Wall -Wextra -Werror -std=c17
 CXXFLAGS = -Wall -Wextra -Werror -std=c++20
-CPPFLAGS = -I./include
+CPPFLAGS = -I./include -I./include/server -I./include/server/data -I./include/server/commands 
 UUIDLIB  = -luuid
 
 ## SERVER COMPILATION
 
 SERVER_NAME	=	zappy_server
-SERVER_SRC	=	src/server/main.cpp 								\
-      			src/server/serverHandling/socket.cpp				\
-			    src/server/serverHandling/server.cpp 				\
-				src/server/clients/Player.cpp 						\
-				src/server/clients/RequirementsIncantation.cpp 		\
-				src/server/parsing/parsing.cpp						\
-				src/server/clients/Client.cpp						\
-				src/server/serverHandling/serverConnections.cpp		\
-				src/server/serverHandling/serverCommands.cpp		\
-				src/server/serverHandling/worldHandling.cpp			\
-				src/server/clients/GraphicCommands.cpp				\
-				src/server/clients/PlayerCommands.cpp				\
-				src/server/data/Team.cpp							\
-				src/server/data/Tile.cpp							\
-				src/server/data/Egg.cpp								\
+SERVER_SRC	=	src/server/main.cpp 											\
+			    src/server/serverHandling/server.cpp 							\
+				src/server/clients/Player.cpp 									\
+				src/server/clients/RequirementsIncantation.cpp 					\
+				src/server/parsing/parsing.cpp									\
+				src/server/clients/Client.cpp									\
+				src/server/serverHandling/network/serverConnections.cpp			\
+				src/server/serverHandling/network/socket.cpp					\
+				src/server/serverHandling/worldHandling.cpp						\
+				src/server/serverHandling/commands/serverCommands.cpp			\
+				src/server/serverHandling/commands/serverGuiCmdsHandling.cpp	\
+				src/server/serverHandling/commands/serverPlayerCmdsHandling.cpp	\
+				src/server/clients/GraphicCommands.cpp							\
+				src/server/clients/PlayerCommands.cpp							\
+				src/server/data/Team.cpp										\
+				src/server/data/Tile.cpp										\
+				src/server/data/Egg.cpp											\
 				src/Utils/help.cpp
 
 SERVER_OBJ	=	$(SERVER_SRC:.cpp=.o)
@@ -42,7 +44,7 @@ GUI_LIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
 GUI_SRC  = src/gui/main.cpp 						\
            src/gui/Application.cpp 					\
            src/gui/core/Core.cpp 					\
-		   src/server/serverHandling/socket.cpp 	\
+		   src/server/serverHandling/network/socket.cpp 	\
            src/gui/network/NetworkClient.cpp 		\
            src/gui/protocol/ProtocolManager.cpp 	\
            src/gui/graphics/RaylibRenderer.cpp 		\
@@ -66,7 +68,7 @@ GUI_TESTS_SRC = Tests/gui/test_NetworkClient.cpp 	\
 				Tests/gui/test_ProtocolManager.cpp	\
                 src/gui/Application.cpp 				\
            		src/gui/core/Core.cpp 					\
-		   		src/server/serverHandling/socket.cpp 	\
+		   		src/server/serverHandling/network/socket.cpp 	\
            		src/gui/network/NetworkClient.cpp 		\
            		src/gui/protocol/ProtocolManager.cpp 	\
            		src/gui/graphics/RaylibRenderer.cpp		\
@@ -78,22 +80,24 @@ GUI_TESTS_SRC = Tests/gui/test_NetworkClient.cpp 	\
 ## TESTS SERVER
 
 TEST_SERVER_NAME	=	Tests/server/tests
-TEST_SERVER_SRC	=	Tests/server/ParsingServer/tests.cpp 				\
-					Tests/server/serverData/dataTests.cpp				\
-					src/server/parsing/parsing.cpp						\
-					src/server/serverHandling/socket.cpp				\
-					src/server/serverHandling/server.cpp				\
-					src/server/serverHandling/serverConnections.cpp		\
-					src/server/serverHandling/serverCommands.cpp		\
-					src/server/serverHandling/worldHandling.cpp			\
-					src/server/clients/Player.cpp						\
-					src/server/clients/PlayerCommands.cpp				\
-					src/server/clients/GraphicCommands.cpp				\
-					src/server/clients/Client.cpp						\
-					src/server/clients/RequirementsIncantation.cpp 		\
-					src/server/data/Team.cpp							\
-					src/server/data/Tile.cpp							\
-					src/server/data/Egg.cpp								\
+TEST_SERVER_SRC	=	Tests/server/ParsingServer/tests.cpp 							\
+					Tests/server/serverData/dataTests.cpp							\
+					src/server/parsing/parsing.cpp									\
+					src/server/serverHandling/network/socket.cpp					\
+					src/server/serverHandling/server.cpp							\
+					src/server/serverHandling/network/serverConnections.cpp			\
+					src/server/serverHandling/commands/serverCommands.cpp			\
+					src/server/serverHandling/commands/serverGuiCmdsHandling.cpp	\
+					src/server/serverHandling/commands/serverPlayerCmdsHandling.cpp	\
+					src/server/serverHandling/worldHandling.cpp						\
+					src/server/clients/Player.cpp									\
+					src/server/clients/PlayerCommands.cpp							\
+					src/server/clients/GraphicCommands.cpp							\
+					src/server/clients/Client.cpp									\
+					src/server/clients/RequirementsIncantation.cpp 					\
+					src/server/data/Team.cpp										\
+					src/server/data/Tile.cpp										\
+					src/server/data/Egg.cpp											\
 					src/Utils/help.cpp
 
 TEST_SERVER_OBJ	=	$(TEST_SERVER_SRC:.cpp=.o)

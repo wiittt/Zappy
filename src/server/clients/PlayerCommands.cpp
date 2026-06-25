@@ -11,7 +11,6 @@
 #include "Utils.hpp"
 #include <cmath>
 #include <algorithm>
-#include <unistd.h>
 
 #define LEFT -1
 #define DOWN -1
@@ -142,8 +141,10 @@ std::string zappy::PlayerCommands::look(const Player &player, size_t mapWidth, s
                 result += ",";
             firstTile = false;
             // Calcul de la position de la tile sur la map
-            size_t tileX = calcTileCoord(playerX + forward.first * row + lateral.first * offset, static_cast<int>(mapWidth));
-            size_t tileY = calcTileCoord(playerY + forward.second * row + lateral.second * offset, static_cast<int>(mapHeight));
+            size_t tileX = calcTileCoord(playerX + forward.first * row +
+                lateral.first * offset, static_cast<int>(mapWidth));
+            size_t tileY = calcTileCoord(playerY + forward.second * row +
+                lateral.second * offset, static_cast<int>(mapHeight));
             // Ajout du contenu de la tile
             if (tiles.find({tileX, tileY}) != tiles.end()) {
                 std::string content = tiles[{tileX, tileY}].getTileContent();
@@ -180,7 +181,8 @@ size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
     } else {
         int tXRight = broadCasterX + (mapWidth - targetX);
         int tXLeft = targetX + (mapWidth - broadCasterX);
-        int tXRelative = (targetX > broadCasterX) ? targetX - broadCasterX : broadCasterX - targetX;
+        int tXRelative = (targetX > broadCasterX) ? targetX - broadCasterX
+            : broadCasterX - targetX;
         if (std::min(tXLeft, tXRight) >= tXRelative)
             directionX = (targetX > broadCasterX) ? LEFT : RIGHT;
         else
@@ -192,7 +194,8 @@ size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
     } else {
         int tYDown = broadCasterY + (mapHeight - targetY);
         int tYUp = targetY + (mapHeight - broadCasterY);
-        int tYRelative = (targetY > broadCasterY) ? targetY - broadCasterY : broadCasterY - targetY;
+        int tYRelative = (targetY > broadCasterY) ? targetY - broadCasterY
+            : broadCasterY - targetY;
         if (std::min(tYUp, tYDown) >= tYRelative)
             directionY = (targetY > broadCasterY) ? UP : DOWN;
         else
@@ -262,7 +265,8 @@ std::string zappy::PlayerCommands::eject(const Player &player,
     (player.getDirection() == Direction::WEST) ? DirX-- : DirX;
     // looping through players and updating their position as well as sending them eject msg
     for (auto &PlayerObj : _players) {
-        if (PlayerObj.first == player.getFd() || PlayerObj.second.getX() != x || PlayerObj.second.getY() != y)
+        if (PlayerObj.first == player.getFd() || PlayerObj.second.getX() != x
+            || PlayerObj.second.getY() != y)
             continue;
         // Removing player from ancient tile and adding to new one
         tiles[{x, y}].removeContent("player", 1);
@@ -284,7 +288,6 @@ std::string zappy::PlayerCommands::eject(const Player &player,
 std::string zappy::PlayerCommands::takeObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
     std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
-    sleep(1);
     if (tile.getResourceQuantity(object) <= 0
         || player.getInventoryMap().find(object) == player.getInventoryMap().end())
         return "ko\n";
@@ -309,13 +312,13 @@ std::string zappy::PlayerCommands::setObject(Player &player, const std::string &
 bool zappy::PlayerCommands::beginIncantation(Player &player, zappy::Tile &tile,
     const std::unordered_map<int, zappy::Player> &_players)
 {
-    if (!RequirementsForIncantation(player.getLevel() + 1, player, _players))
+    if (!RequirementsForIncantation(player.getLevel() + 1, player, _players, tile))
         return false;
-    depositIncantationResources(player, tile);
     return true;
 }
 
-std::string zappy::PlayerCommands::incantation(Player &player, zappy::Tile &tile, const std::unordered_map<int, zappy::Player> &players)
+std::string zappy::PlayerCommands::incantation(Player &player, zappy::Tile &tile,
+    const std::unordered_map<int, zappy::Player> &players)
 {
     if (!removeTileResourcesForIncantation(tile, player.getLevel() + 1, player, players))
         return "ko\n";
