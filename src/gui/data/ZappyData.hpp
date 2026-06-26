@@ -21,6 +21,12 @@ namespace zappy::gui::data {
         WIN_SCREEN
     };
 
+    enum class SoundType {
+        BROADCAST,
+        INCANTATION,
+        DEATH,
+        WIN
+    };
     struct BroadcastEvent {
         int playerId;
         float lifetime;
@@ -96,6 +102,8 @@ namespace zappy::gui::data {
         AppScreen currentScreen = AppScreen::MENU;
         Settings settings;
         bool showFOV = false;
+
+        std::vector<SoundType> pendingSounds;
     };
 }
 

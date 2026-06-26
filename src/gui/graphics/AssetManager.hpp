@@ -22,11 +22,23 @@ namespace zappy::gui::graphics {
         const Texture2D& getEggTexture() const;
         const std::vector<Texture2D>& getResourceTextures() const;
 
+        Music &getBgm() { return bgm_; }
+        Sound getBroadcastSfx() const { return broadcastSfx_; }
+        Sound getIncantationSfx() const { return incantationSfx_; }
+        Sound getDeathSfx() const { return deathSfx_; }
+        Sound getWinSfx() const { return winSfx_; }
+
     private:
         Model mapTile_{};
         Model player_{};
         Texture2D eggTexture_{};
         std::vector<Texture2D> resourceTextures_;
+
+        Music bgm_;
+        Sound broadcastSfx_;
+        Sound incantationSfx_;
+        Sound deathSfx_;
+        Sound winSfx_;
     };
 }
 

@@ -38,6 +38,12 @@ void AssetManager::load() {
 
     checkFile("assets/textures/Egg.png");
     eggTexture_ = LoadTexture("assets/textures/Egg.png");
+
+    bgm_ = LoadMusicStream("assets/audio/bgm.mp3");
+    broadcastSfx_ = LoadSound("assets/audio/broadcast.wav");
+    incantationSfx_ = LoadSound("assets/audio/incantation.wav");
+    deathSfx_ = LoadSound("assets/audio/death.wav");
+    winSfx_ = LoadSound("assets/audio/win.wav");
 }
 
 void AssetManager::unload()
@@ -49,6 +55,11 @@ void AssetManager::unload()
         UnloadTexture(tex);
     }
     resourceTextures_.clear();
+    UnloadMusicStream(bgm_);
+    UnloadSound(broadcastSfx_);
+    UnloadSound(incantationSfx_);
+    UnloadSound(deathSfx_);
+    UnloadSound(winSfx_);
 }
 
 const Model& AssetManager::getMapTile() const
