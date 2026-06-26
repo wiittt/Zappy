@@ -23,9 +23,11 @@ RaylibRenderer::~RaylibRenderer()
 void RaylibRenderer::init(int width, int height, const std::string& title)
 {
     InitWindow(width, height, title.c_str());
+    InitAudioDevice();
     assetManager_.load();
     SetExitKey(KEY_NULL);
     SetTargetFPS(TARGET_FPS);
+    PlayMusicStream(assetManager_.getBgm());
 
     camera_.position = Vector3{ CAMERA_INIT_POS_X, CAMERA_INIT_POS_Y, CAMERA_INIT_POS_Z };
     camera_.target = Vector3{ CAMERA_INIT_TARGET_X, CAMERA_INIT_TARGET_Y, CAMERA_INIT_TARGET_Z };
@@ -46,6 +48,7 @@ void RaylibRenderer::close()
 {
     if (IsWindowReady()) {
         assetManager_.unload();
+        CloseAudioDevice();
         CloseWindow();
     }
 }
@@ -53,6 +56,21 @@ void RaylibRenderer::close()
 bool RaylibRenderer::shouldClose() const
 {
     return WindowShouldClose();
+}
+
+void RaylibRenderer::playPendingSounds(data::GameState& gameState)
+{
+    UpdateMusicStream(assetManager_.getBgm());
+
+    for (auto soundType : gameState.pendingSounds) {
+        switch (soundType) {
+            case data::SoundType::BROADCAST: PlaySound(assetManager_.getBroadcastSfx()); break;
+            case data::SoundType::INCANTATION: PlaySound(assetManager_.getIncantationSfx()); break;
+            case data::SoundType::DEATH: PlaySound(assetManager_.getDeathSfx()); break;
+            case data::SoundType::WIN: PlaySound(assetManager_.getWinSfx()); break;
+        }
+    }
+    gameState.pendingSounds.clear();
 }
 
 void RaylibRenderer::drawWinScreen(data::GameState& gameState)
@@ -333,6 +351,7 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
 
 void RaylibRenderer::draw(data::GameState& gameState)
 {
+    playPendingSounds(gameState);
     if (gameState.settings.pendingResolutionChange) {
         SetWindowSize(gameState.settings.windowWidth, gameState.settings.windowHeight);
         if (gameState.settings.isFullscreen != IsWindowFullscreen())
