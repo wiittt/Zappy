@@ -48,6 +48,24 @@ To ensure user preferences persist between application launches, the client impl
 - **Loading (`loadConfig`)**: Executed at the very beginning of `Core::run()`. It parses `key=value` strings (e.g., `windowWidth=1920`, `cameraSensitivity=0.10`). Corrupted values or manual edits that cause parsing errors are safely ignored via `try-catch(...)` blocks, falling back to default values. It then triggers `pendingResolutionChange` to apply the loaded settings on the first frame.
 - **Saving (`saveConfig`)**: Executed safely at the end of the `Core::run()` lifecycle, writing the current `GameState::Settings` structure back to the disk.
 
+## Audio Engine
+
+The client features a lightweight, event-driven audio system powered by Raylib's native audio device. It is specifically designed to be non-intrusive, focusing only on major game events to prevent sound overlapping (cacophony) when the server runs at high speeds (`sgt`).
+
+### Architecture
+- **Asset Management**: Handled by the `AssetManager`. Background music (`Music`) is streamed directly from the disk to minimize RAM usage, while Sound Effects (`Sound`) are fully loaded into memory for zero-latency playback.
+- **Event-Driven Queue**: The pure-logic `ProtocolManager` never plays sounds directly. Instead, when a specific network event occurs, it pushes a `SoundType` enum into the `gameState.pendingSounds` vector.
+- **Playback & Cleanup**: At the start of every render frame, `RaylibRenderer::playPendingSounds()` updates the music stream, processes all requested SFX in the queue, and immediately clears it. Raylib's `PlaySound` function automatically restarts a sound if it is already playing, which naturally prevents deafening audio stacking if 10 players die on the exact same frame.
+
+### Audio Triggers
+| Event | Network Command | Sound Type |
+|-------|-----------------|------------|
+| **BGM** | *None (Init)* | Continuous ambient background music (low volume). |
+| **Broadcast** | `pbc` | Sonar or ping effect. |
+| **Incantation** | `pic` | Mystical chime (queued uniquely per tile to avoid spam). |
+| **Death** | `pdi` | Deactivation or "poof" sound. |
+| **Win Screen** | `seg` | Short triumphant fanfare. |
+
 ## 3D Scene
 
 ### Map

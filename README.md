@@ -55,8 +55,8 @@ The client follows a strict MVC separation behind interfaces:
 - **`RaylibRenderer`** — 3D scene, HUD, menus, animation system
 
 Full details are available in:
-- [`Docs/gui/network_protocol.md`](Docs/gui/network_protocol.md)
-- [`Docs/gui/graphics_engine.md`](Docs/gui/graphics_engine.md)
+- [`Documentation/GUI/network_protocol.md`](Documentation/GUI/network_protocol.md)
+- [`Documentation/GUI/graphics_engine.md`](Documentation/GUI/graphics_engine.md)
 
 ### Prerequisites: Raylib installation (Ubuntu / Linux)
 
@@ -148,3 +148,13 @@ The test suite covers:
 - Server commands (`test_commands.py`)
 - Message handling and broadcast (`test_message.py`)
 - Elevation logic (`test_elevation.py`)
+
+
+## Authors
+
+- Gabriel Witkiewicz&emsp;&emsp;-&emsp;&emsp;gabriel.witkiewicz@epitech.eu
+- Alaric Fiou &nbsp;&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;alaric.fiou@epitech.eu
+- Leandre Rocher&nbsp;&emsp;&emsp;&emsp;-&emsp;&emsp;leandre.rocher@epitech.eu
+- Robin Wipff&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;robin.wipff@epitech.eu
+
+
