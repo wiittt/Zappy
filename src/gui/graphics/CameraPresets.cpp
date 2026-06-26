@@ -10,7 +10,7 @@
 namespace zappy::gui::graphics {
 
 
-void RaylibRenderer::updateCustomCamera()
+void RaylibRenderer::updateCustomCamera(const data::GameState& gameState)
 {
     if (!IsCursorHidden())
         return;
@@ -35,8 +35,8 @@ void RaylibRenderer::updateCustomCamera()
 
     Vector3 rotation = {0.0f, 0.0f, 0.0f};
     Vector2 mouseDelta = GetMouseDelta();
-    rotation.x = mouseDelta.x * 0.1f;
-    rotation.y = mouseDelta.y * 0.1f;
+    rotation.x = mouseDelta.x * gameState.settings.cameraSensitivity;
+    rotation.y = mouseDelta.y * gameState.settings.cameraSensitivity;
     rotation.z = 0.0f;
 
     UpdateCameraPro(&camera_, movement, rotation, GetMouseWheelMove() * 2.0f);

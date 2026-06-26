@@ -323,7 +323,7 @@ void RaylibRenderer::drawGame(data::GameState& gameState)
     }
     handleGameInput(gameState);
     handleRaycast(gameState);
-    updateCustomCamera();
+    updateCustomCamera(gameState);
     draw3DScene(gameState);
     drawFloatingLevels(gameState);
     drawHUD(gameState);

@@ -32,6 +32,7 @@ namespace zappy::gui::data {
         int targetFps = 120;
         bool isFullscreen = false;
         bool pendingResolutionChange = false;
+        float cameraSensitivity = 0.1f;
     };
     struct Inventory {
         int food = 0;
