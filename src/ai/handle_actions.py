@@ -9,6 +9,7 @@ import socket
 
 from macros import *
 from commands import *
+from strategy import Strategy
 from trantorian import trantorian_t
 from elevation import missing_stone
 from message import BROADCAST_RECEIVE
@@ -72,13 +73,19 @@ def get_inventory(trantorian: trantorian_t, player_socket: socket.socket) -> tra
             trantorian.stones.stones_name[name] = count
     return trantorian
 
-def search_for_player(player_socket: socket.socket, trantorian: trantorian_t) -> bool:
-    """Send it's level and see if other players of the same level are nearby. If so, move towards them to try to elevate."""
+def search_for_player(player_socket: socket.socket,
+                      trantorian: trantorian_t, strategy: Strategy) -> bool:
+    """Send it's level and see if other players of the same level are nearby.
+    If so, move towards them to try to elevate."""
     broadcast_text(player_socket, f"level {trantorian.level}")
     for broadcast in BROADCAST_RECEIVE:
         if f"level {trantorian.level}" in broadcast["text"]:
             move_to_tile(broadcast["direction"], player_socket)
             BROADCAST_RECEIVE.clear()
+            return True
+        elif f"level {trantorian.level - 1}" in broadcast["text"]:
+            move_to_tile(broadcast["direction"], player_socket)
+            eject_player_from_this_tile(player_socket)
             return True
     BROADCAST_RECEIVE.clear()
     return False

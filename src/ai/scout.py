@@ -26,3 +26,7 @@ class Scout(Strategy):
     def should_coordinate(self, trantorian: trantorian_t) -> bool:
         """never try to coordinate with teammates for elevation"""
         return False
+
+    def should_kick(self, trantorian: trantorian_t) -> bool:
+        """never push away other player"""
+        return False
