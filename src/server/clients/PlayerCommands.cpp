@@ -141,8 +141,10 @@ std::string zappy::PlayerCommands::look(const Player &player, size_t mapWidth, s
                 result += ",";
             firstTile = false;
             // Calcul de la position de la tile sur la map
-            size_t tileX = calcTileCoord(playerX + forward.first * row + lateral.first * offset, static_cast<int>(mapWidth));
-            size_t tileY = calcTileCoord(playerY + forward.second * row + lateral.second * offset, static_cast<int>(mapHeight));
+            size_t tileX = calcTileCoord(playerX + forward.first * row +
+                lateral.first * offset, static_cast<int>(mapWidth));
+            size_t tileY = calcTileCoord(playerY + forward.second * row +
+                lateral.second * offset, static_cast<int>(mapHeight));
             // Ajout du contenu de la tile
             if (tiles.find({tileX, tileY}) != tiles.end()) {
                 std::string content = tiles[{tileX, tileY}].getTileContent();
@@ -179,7 +181,8 @@ size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
     } else {
         int tXRight = broadCasterX + (mapWidth - targetX);
         int tXLeft = targetX + (mapWidth - broadCasterX);
-        int tXRelative = (targetX > broadCasterX) ? targetX - broadCasterX : broadCasterX - targetX;
+        int tXRelative = (targetX > broadCasterX) ? targetX - broadCasterX
+            : broadCasterX - targetX;
         if (std::min(tXLeft, tXRight) >= tXRelative)
             directionX = (targetX > broadCasterX) ? LEFT : RIGHT;
         else
@@ -191,7 +194,8 @@ size_t zappy::PlayerCommands::getTrajectory(const zappy::Player &target,
     } else {
         int tYDown = broadCasterY + (mapHeight - targetY);
         int tYUp = targetY + (mapHeight - broadCasterY);
-        int tYRelative = (targetY > broadCasterY) ? targetY - broadCasterY : broadCasterY - targetY;
+        int tYRelative = (targetY > broadCasterY) ? targetY - broadCasterY
+            : broadCasterY - targetY;
         if (std::min(tYUp, tYDown) >= tYRelative)
             directionY = (targetY > broadCasterY) ? UP : DOWN;
         else
@@ -234,12 +238,11 @@ std::string zappy::PlayerCommands::broadcast(const Player player, const std::str
 
 // Pondre un œuf / créer un slot de connexion (Temps: 42/f, Réponse: ok)
 std::string zappy::PlayerCommands::fork(const Player &player,
-    std::vector<zappy::Egg> &eggs,
     std::unordered_map<std::string, zappy::Team> &teams)
 {
     std::string teamName = player.getTeamName();
 
-    eggs.emplace_back(teamName, player.getX(), player.getY());
+    teams[teamName].addEgg(player.getX(), player.getY());
     teams[teamName].addMaxPlayers(1);
     return "ok\n";
 }
@@ -262,7 +265,8 @@ std::string zappy::PlayerCommands::eject(const Player &player,
     (player.getDirection() == Direction::WEST) ? DirX-- : DirX;
     // looping through players and updating their position as well as sending them eject msg
     for (auto &PlayerObj : _players) {
-        if (PlayerObj.first == player.getFd() || PlayerObj.second.getX() != x || PlayerObj.second.getY() != y)
+        if (PlayerObj.first == player.getFd() || PlayerObj.second.getX() != x
+            || PlayerObj.second.getY() != y)
             continue;
         // Removing player from ancient tile and adding to new one
         tiles[{x, y}].removeContent("player", 1);
@@ -283,44 +287,40 @@ std::string zappy::PlayerCommands::eject(const Player &player,
 // Ramasser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::takeObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    if (tile.getResourceQuantity(object) <= 0)
+    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
+    if (tile.getResourceQuantity(object) <= 0
+        || player.getInventoryMap().find(object) == player.getInventoryMap().end())
         return "ko\n";
-    (object == "food") ? player.addFood(126) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(1) : player.addThystame(0);
+    player.addToInventory(object, 1);
     tile.removeContent(object, 1);
+    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Player: " << player.getFd() << ", Commands: take, Object: " << GREEN_TXT << object << RESET_TXT << std::endl;
     return "ok\n";
 }
 
 // Poser une ressource au sol (Temps: 7/f, Réponse: ok / ko)
 std::string zappy::PlayerCommands::setObject(Player &player, const std::string &object, zappy::Tile &tile)
 {
-    if ((object == "food" && player.getFood() < 126)
-        || (object == "linemate" && player.getLinemate() <= 0)
-        || (object == "deraumere" && player.getDeraumere() <= 0)
-        || (object == "sibur" && player.getSibur() <= 0)
-        || (object == "mendiane" && player.getMendiane() <= 0)
-        || (object == "phiras" && player.getPhiras() <= 0)
-        || (object == "thystame" && player.getThystame() <= 0))
+    if (player.getInventoryMap().find(object) == player.getInventoryMap().end()
+        || player.getItemQuantity(object) <= 0)
         return "ko\n";
-    (object == "food") ? player.addFood(-126) : player.addFood(0);
-    (object == "linemate") ? player.addLinemate(-1) : player.addLinemate(0);
-    (object == "deraumere") ? player.addDeraumere(-1) : player.addDeraumere(0);
-    (object == "sibur") ? player.addSibur(-1) : player.addSibur(0);
-    (object == "mendiane") ? player.addMendiane(-1) : player.addMendiane(0);
-    (object == "phiras") ? player.addPhiras(-1) : player.addPhiras(0);
-    (object == "thystame") ? player.addThystame(-1) : player.addThystame(0);
+    player.removeFromInventory(object, 1);
     tile.addContent(object, 1);
     return "ok\n";
 }
 
-// Lancer le rituel d'élévation de niveau (Temps: 300/f, Réponse: "Elevation underway" puis "Current level: k" / ko)
-std::string zappy::PlayerCommands::incantation(const Player &player)
+// Vérifie si le joueur peut commencer l'incantation (check des ressources sur la Tile et du nombre de joueurs)
+bool zappy::PlayerCommands::beginIncantation(Player &player, zappy::Tile &tile,
+    const std::unordered_map<int, zappy::Player> &_players)
 {
-    (void)player;
-    return "Elevation underway\n";
+    if (!RequirementsForIncantation(player.getLevel() + 1, player, _players, tile))
+        return false;
+    return true;
+}
+
+std::string zappy::PlayerCommands::incantation(Player &player, zappy::Tile &tile,
+    const std::unordered_map<int, zappy::Player> &players)
+{
+    if (!removeTileResourcesForIncantation(tile, player.getLevel() + 1, player, players))
+        return "ko\n";
+    return "ok\n";
 }

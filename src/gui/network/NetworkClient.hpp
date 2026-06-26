@@ -9,7 +9,7 @@
 #define NETWORKCLIENT_HPP_
 
 #include "INetworkClient.hpp"
-#include "Socket.hpp" // Inclusion de la classe Socket de l'équipe serveur
+#include "Socket.hpp"
 #include <string>
 #include <queue>
 #include <poll.h>
@@ -23,8 +23,7 @@ namespace zappy::gui::network {
         void connect(const std::string& host, int port) override;
         void disconnect() override;
         void send(const std::string& message) override;
-        void sendMsz() override;
-        void sendMct() override;
+        void requestInitialData() override;
         void update() override;
         std::optional<std::string> extractMessage() override;
         bool isConnected() const override;
@@ -38,6 +37,7 @@ namespace zappy::gui::network {
         bool connected_;
         std::string bufferIn_;
         std::queue<std::string> messages_;
+        std::queue<std::string> outQueue_;
     };
 }
 

@@ -5,13 +5,12 @@
 ** NetworkClient.cpp
 */
 
-#include <iostream>
 #include <fcntl.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#include <netinet/tcp.h>
 #include <stdexcept>
 #include "NetworkClient.hpp"
-#include "Utils.hpp"
 
 namespace zappy::gui::network {
 
@@ -39,7 +38,10 @@ void NetworkClient::connect(const std::string& host, int port)
 
     int flags = fcntl(socket_.getFd(), F_GETFL, 0);
     fcntl(socket_.getFd(), F_SETFL, flags | O_NONBLOCK);
-    
+
+    int nodelay = 1;
+    setsockopt(socket_.getFd(), IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
+
     connected_ = true;
 }
 
@@ -56,26 +58,23 @@ void NetworkClient::send(const std::string& message)
     }
 }
 
-void NetworkClient::sendMsz()
+void NetworkClient::requestInitialData()
 {
-    if (connected_ && socket_.getFd() >= 0) {
-        socket_.write("msz\n");
-        std::cout << BLUE_TXT << "[NetworkClient] Sent msz\n" << RESET_TXT;
-    }
-}
-
-void NetworkClient::sendMct()
-{
-    if (connected_ && socket_.getFd() >= 0) {
-        socket_.write("mct\n");
-        std::cout << BLUE_TXT << "[NetworkClient] Sent mct\n" << RESET_TXT;
-    }
+    outQueue_.push("msz\n");
+    outQueue_.push("mct\n");
+    outQueue_.push("tna\n");
+    outQueue_.push("sgt\n");
 }
 
 void NetworkClient::update()
 {
     if (!connected_ || socket_.getFd() < 0)
         return;
+
+    if (!outQueue_.empty()) {
+        send(outQueue_.front());
+        outQueue_.pop();
+    }
 
     struct pollfd pfd{};
     pfd.fd = socket_.getFd();

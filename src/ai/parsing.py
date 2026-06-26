@@ -5,6 +5,7 @@
 ## get the arguments and check the errors
 ##
 
+import macros
 from macros import *
 from utils import bcolors
 class Parsing_t:
@@ -18,32 +19,42 @@ class Parsing_t:
         self.machine = machine
 
 def print_help():
-    print(f"{bcolors.WARNING}USAGE: ./zappy_ai -p port -n name -h machine{bcolors.ENDC}")
+    print(f"{bcolors.WARNING}USAGE: ./zappy_ai -p port -n name -h machine -l display logs{bcolors.ENDC}")
 
 def parsing(argv):
     """assure the program can be safely lauched and
     retreive the starting arguments"""
+    index: int = 1
     port: int | None = None
     name: str = None
     machine: str = None
     nb_args: int = len(argv)
 
-    if nb_args != 7:
+    if nb_args != REQUIRED_ARG and nb_args != MAX_ARGS:
         return None
-    for i in range(nb_args):
-        if i + 1 >= nb_args:
-            break
-        if argv[i] == "-p":
-            if not argv[i + 1].isnumeric():
+    while index < nb_args:
+        if argv[index] == "-p":
+            if index + 1 >= nb_args or not argv[index + 1].isnumeric():
                 return None
-            port = int(argv[i + 1])
-            if port <= 0 or port > 65535:
+            port = int(argv[index + 1])
+            if port <= MIN_PORT or port > MAX_PORT:
                 return None
-        if argv[i] == "-n":
-            name = argv[i + 1]
-        if argv[i] == "-h":
-            machine = argv[i + 1]
+            index += 2
+        elif argv[index] == "-n":
+            if index + 1 >= nb_args:
+                return None
+            name = argv[index + 1]
+            index += 2  
+        elif argv[index] == "-h":
+            if index + 1 >= nb_args:
+                return None
+            machine = argv[index + 1]
+            index += 2   
+        elif argv[index] == "-l":
+            macros.SHOW_LOG = True
+            index += 1
+        else:
+            return None
     if port is None or machine is None or name is None:
         return None
-
     return Parsing_t(port, name, machine)

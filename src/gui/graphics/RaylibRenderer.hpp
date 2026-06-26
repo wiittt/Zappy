@@ -10,8 +10,10 @@
 
 #include <raylib.h>
 #include <unordered_map>
+#include <vector>
 #include "IRenderer.hpp"
 #include "Button.hpp"
+#include "AssetManager.hpp"
 
 namespace zappy::gui::graphics {
     class RaylibRenderer : public IRenderer {
@@ -26,6 +28,8 @@ namespace zappy::gui::graphics {
 
     private:
         Camera3D camera_;
+        AssetManager assetManager_;
+        std::vector<Vector3> stars_;
 
         struct VisualPlayer {
             Vector3 pos;
@@ -38,28 +42,58 @@ namespace zappy::gui::graphics {
         std::unordered_map<int, VisualPlayer> visualPlayers_;
 
         void updatePlayerAnimations(const data::GameState& gameState);
-        
+        void syncVisualPlayers(const data::GameState& gameState);
+        void markDyingPlayers(const data::GameState& gameState);
+        void animateVisualPlayers(float dt);
+        void applyCameraPreset(int preset, const data::GameState& gameState);
+        void playPendingSounds(data::GameState& gameState);
+
+        // Drawing entities
         void drawMap(const data::GameState& gameState);
-        void drawResources(int x, int y, const data::Inventory& inv);
+        void drawFOV(const data::GameState& gameState);
+        void drawSky();
+        void drawResources(float x, float y, const data::Inventory& inv);
         void drawPlayers(const data::GameState& gameState);
+        void drawEggs(const data::GameState& gameState);
+        void drawWinScreen(data::GameState& gameState);
+        void drawIncantations(const data::GameState& gameState);
+        void drawBroadcasts(data::GameState& gameState);
+        void draw3DScene(data::GameState& gameState);
 
         // UI Drawing methods
+        void drawEventLog(const data::GameState& gameState);
+        void updateCustomCamera(const data::GameState& gameState);
+        void drawTopHUD(const data::GameState& gameState);
         void drawMenu(data::GameState& gameState);
         void drawSettings(data::GameState& gameState);
         void drawGame(data::GameState& gameState);
+        void handleRaycast(data::GameState& gameState);
+        void handleGameInput(data::GameState& gameState);
+        void updateMenuLayout(float centerX, float centerY);
+        void handleMenuClicks(data::GameState& gameState);
+        void drawFloatingLevels(const data::GameState& gameState);
+        void drawTileHUD(const data::GameState& gameState);
+        void drawPlayerHUD(const data::GameState& gameState);
+        void drawHUD(const data::GameState& gameState);
+        void checkPlayerCollisions(Ray ray, float& closestDist, int& selectedPlayerId);
+        void checkTileCollisions(Ray ray, float& closestDist, int& selectedTileX, int& selectedTileY, int mapWidth, int mapHeight);
 
         // Settings methods
         void updateSettingsPositions(float centerX);
         void drawSettingsUI(float centerX);
         void handleSettingsClicks(data::GameState& gameState);
 
-        // UI Elements
+        // Settings Elements
         Button playBtn_{ BTN_START_X, PLAY_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Play" };
         Button settingsBtn_{ BTN_START_X, SETTINGS_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Settings" };
         Button quitBtn_{ BTN_START_X, QUIT_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Quit" };
         Button backBtn_{ BACK_BTN_X, BACK_BTN_Y, BACK_BTN_WIDTH, BTN_HEIGHT, "Back" };
+        Button winMenuBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Main Menu" };
 
-        // Settings Elements
+        Button sensMinusBtn_{ 0, 0, 50.0f, BTN_HEIGHT, "-" };
+        Button sensResetBtn_{ 0, 0, 150.0f, BTN_HEIGHT, "Reset" };
+        Button sensPlusBtn_{ 0, 0, 50.0f, BTN_HEIGHT, "+" };
+
         Button res1080Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1920x1080" };
         Button res720Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1280x720" };
         Button fullscreenBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Toggle Fullscreen" };
@@ -109,41 +143,58 @@ namespace zappy::gui::graphics {
 
         // Map & Grid
         static constexpr float TILE_SIZE = 1.0f;
-        static constexpr int GRID_SLICES = 20;
-        static constexpr float GRID_SPACING = 1.0f;
-        static constexpr Color TILE_COLOR_EVEN = {100, 180, 100, 255};
-        static constexpr Color TILE_COLOR_ODD = {80, 150, 80, 255};
-        static constexpr Color BG_COLOR = {30, 30, 40, 255};
+        static constexpr float TILE_SPACING = 1.0f;
 
         // Resources
-        static constexpr float RESOURCE_ELEVATION = 0.6f;
-        static constexpr float RESOURCE_RADIUS = 0.1f;
         static constexpr float FOOD_OFFSET_X = -0.2f;
         static constexpr float FOOD_OFFSET_Z = -0.2f;
         static constexpr float LINEMATE_OFFSET_X = 0.2f;
         static constexpr float LINEMATE_OFFSET_Z = -0.2f;
         static constexpr float SIBUR_OFFSET_X = -0.2f;
         static constexpr float SIBUR_OFFSET_Z = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_X = 0.2f;
+        static constexpr float DERAUMERE_OFFSET_Z = 0.2f;
+        static constexpr float MENDIANE_OFFSET_X = 0.0f;
+        static constexpr float MENDIANE_OFFSET_Z = -0.3f;
+        static constexpr float PHIRAS_OFFSET_X = -0.3f;
+        static constexpr float PHIRAS_OFFSET_Z = 0.0f;
+        static constexpr float THYSTAME_OFFSET_X = 0.3f;
+        static constexpr float THYSTAME_OFFSET_Z = 0.0f;
 
         // Players
         static constexpr float PLAYER_ELEVATION = 1.0f;
         static constexpr float PLAYER_RADIUS = 0.3f;
         static constexpr float PLAYER_HEIGHT = 1.0f;
-        static constexpr int PLAYER_SLICES = 16;
         static constexpr float ANIM_SPEED = 6.0f;
-        // Player Vision
-        static constexpr float VISION_CONE_LENGTH = 1.5f;
-        static constexpr float VISION_CONE_START_RADIUS = 0.0f;
-        static constexpr float VISION_CONE_END_RADIUS = 0.8f;
-        static constexpr Color VISION_CONE_COLOR = {255, 255, 0, 100};
 
         // Interface (UI)
         static constexpr int UI_FPS_X = 10;
         static constexpr int UI_FPS_Y = 10;
-        static constexpr int UI_TITLE_X = 10;
-        static constexpr int UI_TITLE_Y = 40;
-        static constexpr int UI_TITLE_FONT_SIZE = 20;
         static constexpr const char* UI_TITLE_TEXT = "Zappy 3D";
+        // Constantes Raycast
+        static constexpr float RAYCAST_MAX_DIST = 9999.0f;
+        static constexpr float TILE_HITBOX_HEIGHT = 0.1f;
+
+        // Constantes Floating Levels
+        static constexpr float LEVEL_TAG_OFFSET_Y = 0.5f;
+        static constexpr int LEVEL_TAG_FONT_SIZE = 16;
+        static constexpr float LEVEL_TAG_PADDING_X = 4.0f;
+        static constexpr float LEVEL_TAG_PADDING_Y = 2.0f;
+        static constexpr float LEVEL_TAG_BG_HEIGHT = 20.0f;
+        static constexpr Color LEVEL_TAG_BG_COLOR = {0, 0, 0, 180}; // Noir semi-transparent
+
+        // Constantes HUD (inventory)
+        static constexpr float HUD_WIDTH = 220.0f;
+        static constexpr float HUD_HEIGHT = 280.0f;
+        static constexpr float HUD_PADDING = 10.0f;
+        static constexpr float HUD_TILE_X = 10.0f;
+        static constexpr float HUD_TILE_Y = 100.0f;
+        static constexpr float HUD_PLAYER_MARGIN_RIGHT = HUD_WIDTH + 10.0f;
+        static constexpr float HUD_PLAYER_Y = 100.0f;
+        static constexpr Color HUD_BG_COLOR = {30, 30, 30, 200};
+        static constexpr int HUD_TITLE_FONT_SIZE = 20;
+        static constexpr int HUD_TEXT_FONT_SIZE = 16;
+        static constexpr float HUD_LINE_SPACING = 25.0f;
     };
 }
 

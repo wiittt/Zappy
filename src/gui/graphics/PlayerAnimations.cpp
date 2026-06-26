@@ -7,6 +7,8 @@
 
 #include "RaylibRenderer.hpp"
 #include <raymath.h>
+#include <rlgl.h>
+#include <algorithm>
 
 namespace zappy::gui::graphics {
 
@@ -24,41 +26,36 @@ static Vector3 getDirectionFromOrientation(int orientation)
     }
 }
 
-void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
+void RaylibRenderer::syncVisualPlayers(const data::GameState& gameState)
 {
-    float dt = GetFrameTime();
-
     for (const auto& [id, player] : gameState.players) {
         Vector3 logicalPos = {static_cast<float>(player.x), PLAYER_ELEVATION, static_cast<float>(player.y)};
         Vector3 logicalDir = getDirectionFromOrientation(player.orientation);
 
         if (visualPlayers_.find(id) == visualPlayers_.end()) {
-            // Init spawn animation
-            VisualPlayer vp;
-            vp.pos = logicalPos;
-            vp.targetPos = logicalPos;
-            vp.dir = logicalDir;
-            vp.targetDir = logicalDir;
-            vp.scale = 0.0f;
-            vp.isDying = false;
+            VisualPlayer vp{logicalPos, logicalPos, logicalDir, logicalDir, 0.0f, false};
             visualPlayers_[id] = vp;
         } else {
             visualPlayers_[id].targetPos = logicalPos;
             visualPlayers_[id].targetDir = logicalDir;
-            if (Vector3Distance(visualPlayers_[id].pos, logicalPos) > 2.0f) {
+            if (Vector3Distance(visualPlayers_[id].pos, logicalPos) > 2.0f)
                 visualPlayers_[id].pos = logicalPos;
-            }
         }
     }
-    for (auto& [id, vp] : visualPlayers_) {
-        if (gameState.players.find(id) == gameState.players.end()) {
-            vp.isDying = true;
-        }
-    }
+}
 
+void RaylibRenderer::markDyingPlayers(const data::GameState& gameState)
+{
+    for (auto& [id, vp] : visualPlayers_) {
+        if (gameState.players.find(id) == gameState.players.end())
+            vp.isDying = true;
+    }
+}
+
+void RaylibRenderer::animateVisualPlayers(float dt)
+{
     for (auto it = visualPlayers_.begin(); it != visualPlayers_.end();) {
         auto& vp = it->second;
-        // Spawn / Death Animation
         if (vp.isDying) {
             vp.scale -= dt * ANIM_SPEED;
             if (vp.scale <= 0.0f) {
@@ -66,39 +63,55 @@ void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
                 continue;
             }
         } else if (vp.scale < 1.0f) {
-            vp.scale += dt * ANIM_SPEED;
-            if (vp.scale > 1.0f) vp.scale = 1.0f;
+            vp.scale = std::min(vp.scale + dt * ANIM_SPEED, 1.0f);
         }
-        // Slice for movement
         vp.pos = Vector3Lerp(vp.pos, vp.targetPos, dt * ANIM_SPEED);
-        // Rotation of the player to face the target direction
         vp.dir = Vector3Lerp(vp.dir, vp.targetDir, dt * ANIM_SPEED);
         ++it;
     }
 }
 
+void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
+{
+    syncVisualPlayers(gameState);
+    markDyingPlayers(gameState);
+    animateVisualPlayers(GetFrameTime());
+}
+
 void RaylibRenderer::drawPlayers(const data::GameState& gameState)
 {
     updatePlayerAnimations(gameState);
+    static constexpr Color TEAM_COLORS[] = { RED, BLUE, GOLD, MAGENTA, ORANGE, PINK, LIME, SKYBLUE };
+    static constexpr int TEAM_COLOR_COUNT = sizeof(TEAM_COLORS) / sizeof(TEAM_COLORS[0]);
+
     for (const auto& [id, vp] : visualPlayers_) {
-        
-        float scaledRadius = PLAYER_RADIUS * vp.scale;
-        float scaledHeight = PLAYER_HEIGHT * vp.scale;
-        Vector3 renderPos = {vp.pos.x, PLAYER_ELEVATION * vp.scale, vp.pos.z};
+        auto it = gameState.players.find(id);
+        std::string teamName = (it != gameState.players.end()) ? it->second.teamName : "Unknown";
+        int colorIndex = static_cast<int>(std::hash<std::string>{}(teamName)) % TEAM_COLOR_COUNT;
+        Color tint = TEAM_COLORS[std::abs(colorIndex)];
 
-        // Body
-        DrawCylinder(renderPos, scaledRadius, scaledRadius, scaledHeight, PLAYER_SLICES, PURPLE);
-        DrawCylinderWires(renderPos, scaledRadius, scaledRadius, scaledHeight, PLAYER_SLICES, BLACK);
+        float angle = atan2(vp.dir.x, vp.dir.z) * RAD2DEG;
+        float s = vp.scale;
+        Vector3 pos = {vp.pos.x * TILE_SPACING, 0.5f, vp.pos.z * TILE_SPACING};
+        DrawModelEx(assetManager_.getPlayer(), pos,
+            Vector3{0.0f, 1.0f, 0.0f}, angle, Vector3{0.6f * s, 0.6f * s, 0.6f * s}, WHITE);
+        Color highlight = {tint.r, tint.g, tint.b, 80};
+        DrawModelEx(assetManager_.getPlayer(), pos,
+            Vector3{0.0f, 1.0f, 0.0f}, angle, Vector3{0.68f * s, 0.68f * s, 0.68f * s}, highlight);
+    }
+}
 
-        // vision cone
-        Vector3 coneStart = renderPos;
-        Vector3 normDir = Vector3Normalize(vp.dir);
-        Vector3 coneEnd = {
-            renderPos.x + (normDir.x * VISION_CONE_LENGTH * vp.scale),
-            renderPos.y,
-            renderPos.z + (normDir.z * VISION_CONE_LENGTH * vp.scale)
-        };
-        DrawCylinderEx(coneStart, coneEnd, VISION_CONE_START_RADIUS, VISION_CONE_END_RADIUS * vp.scale, PLAYER_SLICES, VISION_CONE_COLOR);
+void RaylibRenderer::drawIncantations(const data::GameState& gameState)
+{
+    for (const auto& [id, player] : gameState.players) {
+        if (!player.isIncanting) continue;
+        float pulse = 0.8f + 0.2f * sinf(static_cast<float>(GetTime()) * 8.0f);
+        rlSetBlendMode(BLEND_ADDITIVE);
+        DrawCylinder(
+            Vector3{static_cast<float>(player.x) * TILE_SPACING, 0.0f, static_cast<float>(player.y) * TILE_SPACING},
+            pulse * 0.45f, pulse * 0.45f, 15.0f, 16,
+            Color{200, 100, 255, 120});
+        rlSetBlendMode(BLEND_ALPHA);
     }
 }
 
