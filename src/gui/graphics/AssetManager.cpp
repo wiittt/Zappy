@@ -39,7 +39,7 @@ void AssetManager::load() {
     checkFile("assets/textures/Egg.png");
     eggTexture_ = LoadTexture("assets/textures/Egg.png");
 
-    bgm_ = LoadMusicStream("assets/audio/bgm.mp3");
+    bgm_ = LoadMusicStream("assets/audio/bgm.wav");
     broadcastSfx_ = LoadSound("assets/audio/broadcast.wav");
     incantationSfx_ = LoadSound("assets/audio/incantation.wav");
     deathSfx_ = LoadSound("assets/audio/death.wav");
