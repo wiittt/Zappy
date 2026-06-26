@@ -335,8 +335,9 @@ void ProtocolManager::handlePie(std::istringstream& iss, data::GameState& gameSt
 {
     int x = 0;
     int y = 0;
-    int result = 0;
+    char result = ' ';
     iss >> x >> y >> result;
+    
     for (auto& [id, player] : gameState.players) {
         if (player.x == x && player.y == y) {
             player.isIncanting = false;

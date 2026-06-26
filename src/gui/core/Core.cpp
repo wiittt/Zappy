@@ -39,10 +39,9 @@ void Core::run(const std::string& host, int port)
             gameState_.pendingPinRequest = false;
         }
         if (!gameState_.pendingPlvRequests.empty()) {
-            for (int id : gameState_.pendingPlvRequests) {
-                network_->send("plv #" + std::to_string(id) + "\n");
-            }
-            gameState_.pendingPlvRequests.clear();
+            int id = gameState_.pendingPlvRequests.back();
+            gameState_.pendingPlvRequests.pop_back();
+            network_->send("plv #" + std::to_string(id) + "\n");
         }
         while (auto msg = network_->extractMessage()) {
             if (*msg == "WELCOME") {
