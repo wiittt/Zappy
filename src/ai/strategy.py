@@ -24,3 +24,7 @@ class Strategy:
     def should_coordinate(self, trantorian: trantorian_t) -> bool:
         """returns True if the AI should broadcast and seek teammates"""
         raise NotImplementedError
+    
+    def should_kick(self, trantorian: trantorian_t) -> bool:
+        """return True if the AI should kick other Ai when finding one"""
+        raise NotImplementedError

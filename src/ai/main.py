@@ -18,6 +18,7 @@ from scout import Scout
 from survivor import Survivor
 from behavior import game_loop
 from collector import Collector
+from spartacus import Spartacus
 from trantorian import trantorian_t
 
 def main() -> int:
@@ -36,7 +37,7 @@ def main() -> int:
     zappy_map = init_map(client_socket)
     if zappy_map == CONNECTION_ERROR:
         return MAP_ERROR
-    strategy = random.choice([Collector, Scout, Survivor])()
+    strategy = random.choice([Collector, Scout, Survivor, Spartacus])()
     print(f"{bcolors.OKCYAN}Strategy choosed: {strategy.__class__.__name__}.{bcolors.ENDC}")
     game_loop(client_socket, strategy, trantorian)
     print(f"{bcolors.OKGREEN}Player: {macros.PLAYER_NUMBER}, died at level: {trantorian.level}.{bcolors.ENDC}")
