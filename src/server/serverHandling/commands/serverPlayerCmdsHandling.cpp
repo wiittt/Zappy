@@ -119,8 +119,18 @@ void Server::registerPlayerCommands()
             zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
             std::string response = _playerCommandsHandler.incantation(player, tile, _players);
             if (response == "ok\n") {
-                player.setLevel(player.getLevel() + 1);
-                response = "Current level: " + std::to_string(player.getLevel()) + "\n";
+                int currentLevel = player.getLevel();
+                for (auto& p : _players) {
+                    if (p.second.getX() == player.getX() && 
+                        p.second.getY() == player.getY() && 
+                        p.second.getLevel() == static_cast<size_t>(currentLevel)) {
+                        p.second.setLevel(currentLevel + 1);
+                        if (p.first != fd) {
+                            _clients[p.first].getSocket().write("Current level: " + std::to_string(currentLevel + 1) + "\n");
+                        }
+                    }
+                }
+                response = "Current level: " + std::to_string(currentLevel + 1) + "\n";
                 R = 'S';
                 if (player.getLevel() == 8)
                     checkWinCondition();
