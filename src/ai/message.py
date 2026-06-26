@@ -27,15 +27,15 @@ def handle_eject(response):
     """get the ejection coordinates and print it"""
     parts: tuple = response.split(": ")
     direction: str = parts[1] if len(parts) > 1 else "unknown" 
-
-    print(f"{bcolors.OKBLUE}Ejected from direction {direction}{bcolors.ENDC}")
+    if macros.SHOW_LOG:
+        print(f"{bcolors.OKBLUE}[INFO]{bcolors.ENDC} {bcolors.OKGREEN}Ejected from direction {direction}{bcolors.ENDC}")
 
 def send_message(client_socket: socket.socket, data: bytes) -> None:
     """send data to the server and exit cleanly if the connection is lost"""
     try:
         client_socket.send(data)
         if macros.SHOW_LOG:
-            print(f"{bcolors.OKBLUE}[SEND]{bcolors.ENDC} {bcolors.OKGREEN}{data.decode().strip()}{bcolors.ENDC}")
+            print(f"{bcolors.OKBLUE}[SEND]{bcolors.ENDC} {bcolors.OKCYAN}{data.decode().strip()}{bcolors.ENDC}")
     except (BrokenPipeError, OSError):
         print(f"{bcolors.FAIL}Connection to server lost.{bcolors.ENDC}")
         sys.exit(0)
