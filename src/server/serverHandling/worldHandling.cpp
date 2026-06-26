@@ -66,19 +66,17 @@ void Server::spawnRessources()
     updateCurrentRessourceQuantity();
     srand(time(nullptr));
     for (auto &quantity : resourceQuantity) {
-        for (int ressources = quantity.second - _currentRessourceQuantity[quantity.first]; ressources > 0;) {
-            for (auto &x : _tiles) {
-                if (ressources <= 0)
-                    break;
-                int randomValue = rand() % 100;
-                if (randomValue <= (densityTab[quantity.first] * 100)) {
-                    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Spawned " << GREEN_TXT << quantity.first << RESET_TXT << " at tile (" << x.first.first << ", " << x.first.second << ")" << std::endl;
-                    _tiles[{x.first.first, x.first.second}].addContent(quantity.first, 1);
-                    writeToAllGui(_graphicCommandsHandler.bct(_tiles[{x.first.first, x.first.second}]));
-                    std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Tile (" << x.first.first << ", " << x.first.second << ") now has " << GREEN_TXT << _tiles[{x.first.first, x.first.second}].getTileContent() << RESET_TXT << " " << GREEN_TXT << quantity.first << RESET_TXT << std::endl;
-                    ressources--;
-                }
-            }
+        int ressources = static_cast<int>(quantity.second - _currentRessourceQuantity[quantity.first]);
+        if (ressources <= 0)
+            continue;
+        while (ressources > 0) {
+            size_t x = rand() % _width;
+            size_t y = rand() % _height;
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Spawned " << GREEN_TXT << quantity.first << RESET_TXT << " at tile (" << x << ", " << y << ")" << std::endl;
+            _tiles[{x, y}].addContent(quantity.first, 1);
+            writeToAllGui(_graphicCommandsHandler.bct(_tiles[{x, y}]));
+            std::cout << RED_TXT << "[DEBUG]" << RESET_TXT << " Tile (" << x << ", " << y << ") now has " << GREEN_TXT << _tiles[{x, y}].getTileContent() << RESET_TXT << " " << GREEN_TXT << quantity.first << RESET_TXT << std::endl;
+            ressources--;
         }
     }
 }
