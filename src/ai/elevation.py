@@ -48,9 +48,11 @@ def missing_stone(trantorian: trantorian_t, tile_contents: list) -> str | None:
     """return True if the tile contains the stone needed for the next elevation"""
     needed: str | None = check_elevation(trantorian)
 
-    if needed is None or needed == "max_level":
+    if needed is None:
+        return None
+    if needed == "max_level":
         if macros.SHOW_LOG:
-            print(f"{bcolors.OKGREEN} Player {macros.PLAYER_NUMBER} reach max level.{bcolors.ENDC}")
+            print(f"{bcolors.OKBLUE}[INFO]: {bcolors.OKGREEN} Player {macros.PLAYER_NUMBER} reach max level.{bcolors.ENDC}")
         return None
     return needed if needed in tile_contents else None
 
@@ -65,7 +67,10 @@ def handle_elevation(trantorian: trantorian_t, player_socket: socket.socket) -> 
             set_object_down(player_socket, stone)
             trantorian.stones.stones_name[stone] -= 1
     response = start_incantation(player_socket)        
-    if response and response.startswith("Elevation underway"):
-        trantorian.level += 1   
-        macros.PLAYER_LEVEL = trantorian.level     
+    if response and "Current level:" in response:
+        level_part = response.split("Current level:")[1]
+        trantorian.level = int(''.join(filter(str.isdigit, level_part)))
+        macros.PLAYER_LEVEL = trantorian.level   
+        if macros.SHOW_LOG:
+            print(f"{bcolors.OKBLUE}[INFO] {bcolors.OKGREEN}Elevation success, current level: {trantorian.level}.{bcolors.ENDC}")
     return trantorian
