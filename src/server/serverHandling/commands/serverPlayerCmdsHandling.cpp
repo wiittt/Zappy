@@ -119,15 +119,13 @@ void Server::registerPlayerCommands()
             zappy::Tile &tile = _tiles[{player.getX(), player.getY()}];
             std::string response = _playerCommandsHandler.incantation(player, tile, _players);
             if (response == "ok\n") {
-                int currentLevel = player.getLevel();
-                for (auto& p : _players) {
-                    if (p.second.getX() == player.getX() && 
-                        p.second.getY() == player.getY() && 
-                        p.second.getLevel() == static_cast<size_t>(currentLevel)) {
+                size_t currentLevel = player.getLevel();
+                for (auto &p : _players) {
+                    if (p.second.getX() == player.getX() &&  p.second.getY() == player.getY() && 
+                        p.second.getLevel() == currentLevel) {
                         p.second.setLevel(currentLevel + 1);
-                        if (p.first != fd) {
+                        if (p.first != fd)
                             _clients[p.first].getSocket().write("Current level: " + std::to_string(currentLevel + 1) + "\n");
-                        }
                     }
                 }
                 response = "Current level: " + std::to_string(currentLevel + 1) + "\n";

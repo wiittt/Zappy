@@ -40,7 +40,7 @@ class GraphicCommands {
         std::string pgt(const zappy::Player &player, const std::string &ressource) const;
         std::string enw(const zappy::Egg &egg, const zappy::Player &player) const;
         std::string pex(const zappy::Player &player) const;
-        std::string pic(size_t x, size_t y, size_t lvl, int fd) const;
+        std::string pic(size_t x, size_t y, size_t lvl, std::unordered_map<int, zappy::Player> players) const;
         std::string pie(size_t x, size_t y, char R) const;
 
         private:

@@ -186,11 +186,16 @@ std::string zappy::GraphicCommands::pex(const zappy::Player &player) const
     return message;
 }
 
-std::string zappy::GraphicCommands::pic(size_t x, size_t y, size_t lvl, int fd) const
+std::string zappy::GraphicCommands::pic(size_t x, size_t y, size_t lvl, std::unordered_map<int, zappy::Player> players) const
 {
     std::string message = "pic " + std::to_string(x) + " " + std::to_string(y) 
-        + " " + std::to_string(lvl) + " #" + std::to_string(fd) + "\n";
+        + " " + std::to_string(lvl);
     
+    for (const auto& p : players) {
+        if (p.second.getX() == x && p.second.getY() == y && p.second.getLevel() == lvl)
+            message += " #" + std::to_string(p.first);
+    }
+    message += "\n";
     return message;
 }
 

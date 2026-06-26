@@ -86,18 +86,8 @@ void Server::processRequests()
                     continue;
                 }
                 it->second.getSocket().write("Elevation underway\n");
-                std::string picCmd = "pic " + std::to_string(player->second.getX()) + " " + 
-                                     std::to_string(player->second.getY()) + " " + 
-                                     std::to_string(player->second.getLevel());
-                for (const auto& p : _players) {
-                    if (p.second.getX() == player->second.getX() && 
-                        p.second.getY() == player->second.getY() && 
-                        p.second.getLevel() == player->second.getLevel()) {
-                        picCmd += " #" + std::to_string(p.first);
-                    }
-                }
-                picCmd += "\n";
-                writeToAllGui(picCmd);
+                writeToAllGui(_graphicCommandsHandler.pic(player->second.getX(),
+                    player->second.getY(), player->second.getLevel(), _players));
             }
             player->second.setIsBusy(true);
             player->second.setCurrentCommand(cmdVec);
