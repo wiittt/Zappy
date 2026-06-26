@@ -93,6 +93,7 @@ void Server::removeClient(int fd)
     if (_players.find(fd) != _players.end()) {
         writeToAllGui(_graphicCommandsHandler.pdi(_players[fd]));
         std::string teamName = _players[fd].getTeamName();
+        _tiles[{_players[fd].getX(), _players[fd].getY()}].removeContent("player", 1);
         _players.erase(fd);
         _teams[teamName].subCurrentPlayers(1);
         _teams[teamName].subMaxPlayers(1);
@@ -115,6 +116,7 @@ void Server::setPlayerTeamAndInit(std::string teamName, int fd)
             if (slotsFree >= 1) {
                 zappy::Egg &egg = _teams[teamName].getLastEgg();
                 _players.try_emplace(fd, egg.getX(), egg.getY(), teamName, fd);
+                _tiles[{egg.getX(), egg.getY()}].setContent("player", 1);
                 _clients[fd].setClientTeam(teamName);
                 std::string slotsStr = std::to_string(slotsFree - 1);
                 _clients[fd].getSocket().write(std::to_string(slotsFree));
