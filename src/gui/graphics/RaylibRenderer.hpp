@@ -46,6 +46,7 @@ namespace zappy::gui::graphics {
         void markDyingPlayers(const data::GameState& gameState);
         void animateVisualPlayers(float dt);
         void applyCameraPreset(int preset, const data::GameState& gameState);
+        void playPendingSounds(data::GameState& gameState);
 
         // Drawing entities
         void drawMap(const data::GameState& gameState);
