@@ -73,7 +73,7 @@ def test_get_inventory_wrong_input_returns_none():
     assert result is None
 
 def test_get_food_found():
-    sock = make_socket(["ok\n", "ok\n", "ok\n"])
+    sock = make_socket(["ok\n", "ok\n", "ok\n", "ok\n"])
     tiles = [["player"], ["food"], [""]]
     result = get_food(sock, tiles)
 
@@ -87,7 +87,7 @@ def test_get_food_not_found():
     assert result is False
 
 def test_get_stone_found():
-    sock = make_socket(["ok\n", "ok\n", "ok\n"])
+    sock = make_socket(["ok\n", "ok\n", "ok\n", "ok\n"])
     t = make_trantorian(stones={"linemate": 0})
     tiles = [["player"], ["linemate"]]
     result = get_stone(sock, t, tiles)
@@ -105,7 +105,7 @@ def test_get_stone_not_found():
 #? Behavior
 
 def test_find_ressources_seeks_food_when_low():
-    sock = make_socket(["ok\n", "ok\n", "ok\n"])
+    sock = make_socket(["ok\n", "ok\n", "ok\n", "ok\n"])
     t = make_trantorian(food=5)
     tiles = [["player"], ["food"], [""]]
     strategy = Collector()
