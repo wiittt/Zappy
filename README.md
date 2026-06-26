@@ -154,7 +154,7 @@ The test suite covers:
 
 - Gabriel Witkiewicz&emsp;&emsp;-&emsp;&emsp;gabriel.witkiewicz@epitech.eu
 - Alaric Fiou &nbsp;&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;alaric.fiou@epitech.eu
-- Leandre Rocher&nbsp;&emsp;&emsp;&emsp;-&emsp;&emsp;leandre.Rocher@epitech.eu
+- Leandre Rocher&nbsp;&emsp;&emsp;&emsp;-&emsp;&emsp;leandre.rocher@epitech.eu
 - Robin Wipff&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;robin.wipff@epitech.eu
 
 
