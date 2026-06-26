@@ -7,6 +7,7 @@
 
 #include <iostream>
 #include <raylib.h>
+#include <algorithm>
 #include "Utils.hpp"
 #include "ProtocolManager.hpp"
 
@@ -96,6 +97,7 @@ void ProtocolManager::handlePdi(std::istringstream& iss, data::GameState& gameSt
     gameState.serverMessages.push_back("Player #" + std::to_string(id) + " died.");
     if (id != -1)
         gameState.players.erase(id);
+    gameState.pendingSounds.push_back(data::SoundType::DEATH);
 }
 
 void ProtocolManager::handleBct(std::istringstream& iss, data::GameState& gameState)
@@ -228,6 +230,7 @@ void ProtocolManager::handleSst(std::istringstream& iss, data::GameState& gameSt
 void ProtocolManager::handleSeg(std::istringstream& iss, data::GameState& gameState)
 {
     iss >> gameState.winningTeam;
+    gameState.pendingSounds.push_back(data::SoundType::WIN);
 }
 
 void ProtocolManager::handleSmg(std::istringstream& iss, data::GameState& gameState)
@@ -253,6 +256,7 @@ void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameSt
     std::getline(iss >> std::ws, msg);
     gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " broadcasted: " + msg);
     gameState.broadcasts.push_back({extractId(idStr), 0.0f, msg});
+    gameState.pendingSounds.push_back(data::SoundType::BROADCAST);
 }
 
 void ProtocolManager::handlePdr(std::istringstream& iss, data::GameState& gameState)
@@ -321,6 +325,9 @@ void ProtocolManager::handlePic(std::istringstream& iss, data::GameState& gameSt
         if (id != -1 && gameState.players.find(id) != gameState.players.end()) {
             gameState.players[id].isIncanting = true;
         }
+    }
+    if (std::find(gameState.pendingSounds.begin(), gameState.pendingSounds.end(), data::SoundType::INCANTATION) == gameState.pendingSounds.end()) {
+        gameState.pendingSounds.push_back(data::SoundType::INCANTATION);
     }
 }
 
