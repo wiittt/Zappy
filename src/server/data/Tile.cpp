@@ -15,7 +15,7 @@ std::string zappy::Tile::getTileContent() const
           for (double quantity = it.second; quantity > 0; quantity--)
                contentStr += it.first + " ";
      }
-     if (contentStr.back() == ' ')
+     if (!contentStr.empty() && contentStr.back() == ' ')
           contentStr.pop_back();
      return contentStr;
 }

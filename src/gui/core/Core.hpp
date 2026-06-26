@@ -29,6 +29,10 @@ namespace zappy::gui::core {
         std::unique_ptr<protocol::IProtocolManager> protocol_;
         std::unique_ptr<graphics::IRenderer> renderer_;
         data::GameState gameState_;
+        bool graphicSent_ = false;
+
+        void loadConfig();
+        void saveConfig();
     };
 }
 
