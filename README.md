@@ -148,3 +148,13 @@ The test suite covers:
 - Server commands (`test_commands.py`)
 - Message handling and broadcast (`test_message.py`)
 - Elevation logic (`test_elevation.py`)
+
+
+## Authors
+
+- Gabriel Witkiewicz&emsp;&emsp;-&emsp;&emsp;gabriel.witkiewicz@epitech.eu
+- Alaric Fiou &nbsp;&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;alaric.fiou@epitech.eu
+- Leandre Rocher&nbsp;&emsp;&emsp;&emsp;-&emsp;&emsp;leandre.Rocher@epitech.eu
+- Robin Wipff&emsp;&emsp;&emsp;&emsp;&emsp;-&emsp;&emsp;robin.wipff@epitech.eu
+
+
