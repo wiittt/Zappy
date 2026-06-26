@@ -7,7 +7,6 @@
 
 import socket 
 
-import macros
 from utils import *
 from handle_actions import *
 from strategy import Strategy
@@ -18,10 +17,12 @@ def find_ressources(trantorian: trantorian_t, tiles: tuple,
     if trantorian.food <= strategy.prioritize(trantorian):
         if not get_food(player_socket, tiles):
             strategy.explore(player_socket)
+    elif strategy.should_kick(trantorian) and tiles[0].count("player") > 1:
+        eject_player_from_this_tile(player_socket)
     elif get_stone(player_socket, trantorian, tiles):
         pass
     elif strategy.should_coordinate(trantorian):
-        if not search_for_player(player_socket, trantorian):
+        if not search_for_player(player_socket, trantorian, strategy):
             strategy.explore(player_socket)
     else:
         strategy.explore(player_socket)

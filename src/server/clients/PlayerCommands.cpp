@@ -278,8 +278,13 @@ std::string zappy::PlayerCommands::eject(const Player &player,
             + "\n");
         // Sending eject msg to all graphic clients
         for (auto &it : _clients)
-            if (it.second.getClientTeam() == "GRAPHIC")
-                it.second.getSocket().write("pex #" + std::to_string(player.getFd()) + "\n");
+            if (it.second.getClientTeam() == "GRAPHIC") {
+                it.second.getSocket().write("pex #" + std::to_string(PlayerObj.first) + "\n");
+                it.second.getSocket().write("ppo #" + std::to_string(PlayerObj.first) 
+                    + " " + std::to_string(PlayerObj.second.getX()) + " "
+                    + std::to_string(PlayerObj.second.getY()) + " " 
+                    + std::to_string(PlayerObj.second.getDirection()) + "\n");
+            }
     }
     return "ok\n";
 }

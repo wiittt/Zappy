@@ -245,7 +245,18 @@ void ProtocolManager::handlePex(std::istringstream& iss, data::GameState& gameSt
 {
     std::string idStr;
     iss >> idStr;
-    gameState.serverMessages.push_back("Player #" + std::to_string(extractId(idStr)) + " expelled neighbours");
+    int expellerId = extractId(idStr);
+
+    if (expellerId != -1 && gameState.players.find(expellerId) != gameState.players.end()) {
+        int ex = gameState.players[expellerId].x;
+        int ey = gameState.players[expellerId].y;
+        for (auto& [id, player] : gameState.players) {
+            if (id != expellerId && player.x == ex && player.y == ey) {
+                player.isKicked = true;
+            }
+        }
+    }
+    gameState.serverMessages.push_back("Player #" + std::to_string(expellerId) + " expelled neighbours");
 }
 
 void ProtocolManager::handlePbc(std::istringstream& iss, data::GameState& gameState)

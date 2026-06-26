@@ -16,6 +16,7 @@ from scout import Scout
 from strategy import Strategy
 from survivor import Survivor
 from collector import Collector
+from spartacus import Spartacus
 from elevation import trantorian_t
 from macros import COLLECTOR_MIN_FOOD, SCOUT_MIN_FOOD, SURVIVOR_MIN_FOOD
 
@@ -40,6 +41,12 @@ def test_strategy_raises_not_implemented():
         s.prioritize(make_trantorian())
     with pytest.raises(NotImplementedError):
         s.should_coordinate(make_trantorian())
+
+def test_strategy_should_kick_raises_not_implemented():
+    s = Strategy()
+
+    with pytest.raises(NotImplementedError):
+        s.should_kick(make_trantorian())
 
 #?Collector
 def test_collector_prioritize():
@@ -84,4 +91,23 @@ def test_survivor_should_not_coordinate():
 
 def test_survivor_explore_does_not_crash():
     s = Survivor()
+    s.explore(make_socket())
+
+#?Spartacus
+def test_spartacus_prioritize():
+    s = Spartacus()
+    assert s.prioritize(make_trantorian()) == COLLECTOR_MIN_FOOD
+
+def test_spartacus_should_coordinate():
+    s = Spartacus()
+    assert s.should_coordinate(make_trantorian()) is True
+
+def test_spartacus_should_kick():
+    s = Spartacus()
+
+    assert s.should_kick(make_trantorian()) is True
+
+def test_spartacus_explore_does_not_crash():
+    s = Spartacus()
+
     s.explore(make_socket())

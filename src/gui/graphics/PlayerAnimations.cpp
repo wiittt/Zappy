@@ -26,14 +26,14 @@ static Vector3 getDirectionFromOrientation(int orientation)
     }
 }
 
-void RaylibRenderer::syncVisualPlayers(const data::GameState& gameState)
+void RaylibRenderer::syncVisualPlayers(data::GameState& gameState)
 {
-    for (const auto& [id, player] : gameState.players) {
+    for (auto& [id, player] : gameState.players) {
         Vector3 logicalPos = {static_cast<float>(player.x), PLAYER_ELEVATION, static_cast<float>(player.y)};
         Vector3 logicalDir = getDirectionFromOrientation(player.orientation);
 
         if (visualPlayers_.find(id) == visualPlayers_.end()) {
-            VisualPlayer vp{logicalPos, logicalPos, logicalDir, logicalDir, 0.0f, false};
+            VisualPlayer vp{logicalPos, logicalPos, logicalDir, logicalDir, 0.0f, false, false, 0.0f};
             visualPlayers_[id] = vp;
         } else {
             visualPlayers_[id].targetPos = logicalPos;
@@ -41,10 +41,14 @@ void RaylibRenderer::syncVisualPlayers(const data::GameState& gameState)
             if (Vector3Distance(visualPlayers_[id].pos, logicalPos) > 2.0f)
                 visualPlayers_[id].pos = logicalPos;
         }
+        if (player.isKicked && Vector3Distance(visualPlayers_[id].pos, logicalPos) > 0.1f) {
+            visualPlayers_[id].isKicked = true;
+            player.isKicked = false;
+        }
     }
 }
 
-void RaylibRenderer::markDyingPlayers(const data::GameState& gameState)
+void RaylibRenderer::markDyingPlayers(data::GameState& gameState)
 {
     for (auto& [id, vp] : visualPlayers_) {
         if (gameState.players.find(id) == gameState.players.end())
@@ -67,18 +71,28 @@ void RaylibRenderer::animateVisualPlayers(float dt)
         }
         vp.pos = Vector3Lerp(vp.pos, vp.targetPos, dt * ANIM_SPEED);
         vp.dir = Vector3Lerp(vp.dir, vp.targetDir, dt * ANIM_SPEED);
+        // kick animation
+        if (vp.isKicked) {
+            vp.spinAngle += dt * 1500.0f;
+            if (Vector3Distance(vp.pos, vp.targetPos) < 0.05f) {
+                vp.isKicked = false;
+                vp.spinAngle = 0.0f;
+            }
+        } else {
+            vp.spinAngle = 0.0f;
+        }
         ++it;
     }
 }
 
-void RaylibRenderer::updatePlayerAnimations(const data::GameState& gameState)
+void RaylibRenderer::updatePlayerAnimations(data::GameState& gameState)
 {
     syncVisualPlayers(gameState);
     markDyingPlayers(gameState);
     animateVisualPlayers(GetFrameTime());
 }
 
-void RaylibRenderer::drawPlayers(const data::GameState& gameState)
+void RaylibRenderer::drawPlayers(data::GameState& gameState)
 {
     updatePlayerAnimations(gameState);
     static constexpr Color TEAM_COLORS[] = { RED, BLUE, GOLD, MAGENTA, ORANGE, PINK, LIME, SKYBLUE };
@@ -91,6 +105,8 @@ void RaylibRenderer::drawPlayers(const data::GameState& gameState)
         Color tint = TEAM_COLORS[std::abs(colorIndex)];
 
         float angle = atan2(vp.dir.x, vp.dir.z) * RAD2DEG;
+        angle += vp.spinAngle;
+
         float s = vp.scale;
         Vector3 pos = {vp.pos.x * TILE_SPACING, 0.5f, vp.pos.z * TILE_SPACING};
         DrawModelEx(assetManager_.getPlayer(), pos,

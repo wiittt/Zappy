@@ -38,12 +38,14 @@ namespace zappy::gui::graphics {
             Vector3 targetDir; 
             float scale;          
             bool isDying;
+            bool isKicked;
+            float spinAngle;
         };
         std::unordered_map<int, VisualPlayer> visualPlayers_;
 
-        void updatePlayerAnimations(const data::GameState& gameState);
-        void syncVisualPlayers(const data::GameState& gameState);
-        void markDyingPlayers(const data::GameState& gameState);
+        void updatePlayerAnimations(data::GameState& gameState);
+        void syncVisualPlayers(data::GameState& gameState);
+        void markDyingPlayers(data::GameState& gameState);
         void animateVisualPlayers(float dt);
         void applyCameraPreset(int preset, const data::GameState& gameState);
         void playPendingSounds(data::GameState& gameState);
@@ -53,7 +55,7 @@ namespace zappy::gui::graphics {
         void drawFOV(const data::GameState& gameState);
         void drawSky();
         void drawResources(float x, float y, const data::Inventory& inv);
-        void drawPlayers(const data::GameState& gameState);
+        void drawPlayers(data::GameState& gameState);
         void drawEggs(const data::GameState& gameState);
         void drawWinScreen(data::GameState& gameState);
         void drawIncantations(const data::GameState& gameState);
