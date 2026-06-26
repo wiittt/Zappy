@@ -36,4 +36,5 @@ def test_level2_missing_sibur():
 
 def test_max_level():
     t = make_trantorian(8, {})
-    assert check_elevation(t) is None
+
+    assert check_elevation(t) == "max_level"
