@@ -61,7 +61,7 @@ namespace zappy::gui::graphics {
 
         // UI Drawing methods
         void drawEventLog(const data::GameState& gameState);
-        void updateCustomCamera();
+        void updateCustomCamera(const data::GameState& gameState);
         void drawTopHUD(const data::GameState& gameState);
         void drawMenu(data::GameState& gameState);
         void drawSettings(data::GameState& gameState);
@@ -82,14 +82,17 @@ namespace zappy::gui::graphics {
         void drawSettingsUI(float centerX);
         void handleSettingsClicks(data::GameState& gameState);
 
-        // UI Elements
+        // Settings Elements
         Button playBtn_{ BTN_START_X, PLAY_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Play" };
         Button settingsBtn_{ BTN_START_X, SETTINGS_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Settings" };
         Button quitBtn_{ BTN_START_X, QUIT_BTN_Y, BTN_WIDTH, BTN_HEIGHT, "Quit" };
         Button backBtn_{ BACK_BTN_X, BACK_BTN_Y, BACK_BTN_WIDTH, BTN_HEIGHT, "Back" };
         Button winMenuBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Main Menu" };
 
-        // Settings Elements
+        Button sensMinusBtn_{ 0, 0, 50.0f, BTN_HEIGHT, "-" };
+        Button sensResetBtn_{ 0, 0, 150.0f, BTN_HEIGHT, "Reset" };
+        Button sensPlusBtn_{ 0, 0, 50.0f, BTN_HEIGHT, "+" };
+
         Button res1080Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1920x1080" };
         Button res720Btn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "1280x720" };
         Button fullscreenBtn_{ 0, 0, BTN_WIDTH, BTN_HEIGHT, "Toggle Fullscreen" };
