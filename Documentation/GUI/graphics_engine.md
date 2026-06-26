@@ -35,11 +35,18 @@ Core
 | Screen | Description |
 |---|---|
 | `MENU` | Main menu with Play, Settings, Quit buttons |
-| `SETTINGS` | Resolution, fullscreen toggle, FPS selector |
+| `SETTINGS` | Resolution, fullscreen toggle, FPS selector, Camera Sensitivity (+, -, Reset) |
 | `GAME` | Full 3D world view with HUD |
 | `WIN_SCREEN` | Displays the winning team name |
 
 Screen transitions are stored in `gameState.currentScreen` and handled inside the renderer. Window and FPS changes from the settings screen are deferred via `pendingResolutionChange` and applied before `BeginDrawing()` on the next frame, preventing OpenGL state corruption.
+
+## Configuration Serialization (Save/Load)
+
+To ensure user preferences persist between application launches, the client implements a native, dependency-free configuration serializer reading and writing to a local `config.cfg` file.
+
+- **Loading (`loadConfig`)**: Executed at the very beginning of `Core::run()`. It parses `key=value` strings (e.g., `windowWidth=1920`, `cameraSensitivity=0.10`). Corrupted values or manual edits that cause parsing errors are safely ignored via `try-catch(...)` blocks, falling back to default values. It then triggers `pendingResolutionChange` to apply the loaded settings on the first frame.
+- **Saving (`saveConfig`)**: Executed safely at the end of the `Core::run()` lifecycle, writing the current `GameState::Settings` structure back to the disk.
 
 ## 3D Scene
 
