@@ -2,6 +2,9 @@
 
 Zappy is a multiplayer network game. This repository contains the code for the server, the graphical client (GUI), and the artificial intelligence (AI).
 
+<img width="728" height="406" alt="KeyNote Zappy" src="https://github.com/user-attachments/assets/f9832de4-854e-439f-b3b7-e46de7303427" />
+
+
 ## Server
 
 The server is developed in **C++** and manages game state, client connections, and synchronization between all players.
